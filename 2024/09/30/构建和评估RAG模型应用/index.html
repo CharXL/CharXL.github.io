@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"charxl.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":256,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"github","dark":"atom-one-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"flat"},"fold":{"enable":false,"height":500},"language":true},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="RAG Pipeline · 基础的RAG Pipeline · 通过答案相关性、上下文相关性和立足性进行评估">
+<meta property="og:type" content="article">
+<meta property="og:title" content="RAG 应用构建与 TruLens 评估实战笔记">
+<meta property="og:url" content="https://charxl.github.io/2024/09/30/%E6%9E%84%E5%BB%BA%E5%92%8C%E8%AF%84%E4%BC%B0RAG%E6%A8%A1%E5%9E%8B%E5%BA%94%E7%94%A8/index.html">
+<meta property="og:site_name" content="CharXL&#39;s Tech Notes">
+<meta property="og:description" content="RAG Pipeline · 基础的RAG Pipeline · 通过答案相关性、上下文相关性和立足性进行评估">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2024-09-30T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-23T08:15:48.689Z">
+<meta property="article:author" content="CharXL">
+<meta property="article:tag" content="LLM">
+<meta property="article:tag" content="RAG">
+<meta property="article:tag" content="TruLens">
+<meta property="article:tag" content="检索增强">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://charxl.github.io/2024/09/30/%E6%9E%84%E5%BB%BA%E5%92%8C%E8%AF%84%E4%BC%B0RAG%E6%A8%A1%E5%9E%8B%E5%BA%94%E7%94%A8/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://charxl.github.io/2024/09/30/%E6%9E%84%E5%BB%BA%E5%92%8C%E8%AF%84%E4%BC%B0RAG%E6%A8%A1%E5%9E%8B%E5%BA%94%E7%94%A8/","path":"2024/09/30/构建和评估RAG模型应用/","title":"RAG 应用构建与 TruLens 评估实战笔记"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>RAG 应用构建与 TruLens 评估实战笔记 | CharXL's Tech Notes</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/medium-zoom/1.1.0/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
+  <script async src="https://events.vercount.one/js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.18.4/katex.min.css" integrity="sha256-GAwtd9Q019pR1mJcUKlk1P1v29ubyHlqCgFsMMSZMfs=" crossorigin="anonymous">
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">CharXL's Tech Notes</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">底层系统 / 固件 / 驱动 / 异构计算笔记</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类<span class="badge">5</span></a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档<span class="badge">49</span></a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签<span class="badge">109</span></a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+<div class="profile-header-card">
+  <a href="/" class="ph-avatar-link" aria-label="CharXL's Tech Notes">
+    <img class="ph-avatar" src="/images/avatar.jpg" alt="CharXL">
+  </a>
+  <a href="/" class="ph-title">CharXL's Tech Notes</a>
+    <p class="ph-desc">底层系统 / 固件 / 驱动 / 异构计算笔记</p>
+
+  <nav class="ph-stats" aria-label="站点统计">
+    <a class="ph-stat-item" href="/archives/">
+      <span class="ph-stat-count">49</span>
+      <span class="ph-stat-name">日志</span>
+    </a>
+    <a class="ph-stat-item" href="/categories/">
+      <span class="ph-stat-count">5</span>
+      <span class="ph-stat-name">分类</span>
+    </a>
+    <a class="ph-stat-item" href="/tags/">
+      <span class="ph-stat-count">109</span>
+      <span class="ph-stat-name">标签</span>
+    </a>
+  </nav>
+    <div class="ph-social">
+        <a class="ph-social-link" href="https://github.com/CharXL" title="GitHub" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>
+          <span>GitHub</span>
+        </a>
+    </div>
+</div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#RAG-Pipeline"><span class="nav-number">1.</span> <span class="nav-text">RAG Pipeline</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#RAG-Triad-of-metrics"><span class="nav-number">2.</span> <span class="nav-text">RAG Triad of metrics</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AD%94%E6%A1%88%E7%9B%B8%E5%85%B3%E6%80%A7Answer-relevance"><span class="nav-number">2.1.</span> <span class="nav-text">答案相关性Answer relevance</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%8A%E4%B8%8B%E6%96%87%E7%9B%B8%E5%85%B3%E6%80%A7Context-relevance"><span class="nav-number">2.2.</span> <span class="nav-text">上下文相关性Context relevance</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9F%BA%E7%A1%80%E6%80%A7Groundedness"><span class="nav-number">2.3.</span> <span class="nav-text">基础性Groundedness</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Sentence-Window-Retrieval"><span class="nav-number">3.</span> <span class="nav-text">Sentence Window Retrieval</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BD%BF%E7%94%A8%E5%8F%A5%E7%AA%97%E6%A3%80%E7%B4%A2"><span class="nav-number">3.1.</span> <span class="nav-text">使用句窗检索</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AF%B9%E5%8F%A5%E7%AA%97%E6%A3%80%E7%B4%A2%E8%BF%9B%E8%A1%8C%E8%AF%84%E4%BC%B0"><span class="nav-number">3.2.</span> <span class="nav-text">对句窗检索进行评估</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Auto-merging-Retrieval"><span class="nav-number">4.</span> <span class="nav-text">Auto-merging Retrieval</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%87%AA%E5%8A%A8%E5%90%88%E5%B9%B6%E6%A3%80%E7%B4%A2%E7%9A%84%E4%BD%BF%E7%94%A8"><span class="nav-number">4.1.</span> <span class="nav-text">自动合并检索的使用</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%AF%84%E4%BC%B0%E8%87%AA%E5%8A%A8%E5%90%88%E5%B9%B6%E6%A3%80%E7%B4%A2%E5%99%A8"><span class="nav-number">4.2.</span> <span class="nav-text">评估自动合并检索器</span></a></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="CharXL"
+      src="/images/avatar.jpg">
+  <p class="site-author-name" itemprop="name">CharXL</p>
+  <div class="site-description" itemprop="description">个人技术学习笔记与系统架构沉淀</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">49</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+        <span class="site-state-item-count">5</span>
+        <span class="site-state-item-name">分类</span>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">109</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/CharXL" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;CharXL" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://charxl.github.io/2024/09/30/%E6%9E%84%E5%BB%BA%E5%92%8C%E8%AF%84%E4%BC%B0RAG%E6%A8%A1%E5%9E%8B%E5%BA%94%E7%94%A8/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.jpg">
+      <meta itemprop="name" content="CharXL">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="CharXL's Tech Notes">
+      <meta itemprop="description" content="个人技术学习笔记与系统架构沉淀">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="RAG 应用构建与 TruLens 评估实战笔记 | CharXL's Tech Notes">
+      <meta itemprop="description" content="RAG Pipeline · 基础的RAG Pipeline · 通过答案相关性、上下文相关性和立足性进行评估">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          RAG 应用构建与 TruLens 评估实战笔记
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2024-09-30 12:00:00" itemprop="dateCreated datePublished" datetime="2024-09-30T12:00:00+08:00">2024-09-30</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-23 16:15:48" itemprop="dateModified" datetime="2026-12-23T16:15:48+08:00">2026-12-23</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E5%BC%82%E6%9E%84%E8%BD%AF%E4%BB%B6%E4%B8%8E%E5%B7%A5%E5%85%B7%E6%A0%88/" itemprop="url" rel="index"><span itemprop="name">异构软件与工具栈</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>17k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>43 分钟</span>
+    </span>
+</div>
+
+            <div class="post-description">RAG Pipeline · 基础的RAG Pipeline · 通过答案相关性、上下文相关性和立足性进行评估</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h2 id="RAG-Pipeline"><a href="#RAG-Pipeline" class="headerlink" title="RAG Pipeline"></a>RAG Pipeline</h2><p>基础的RAG Pipeline</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 设置RGA基本管道</span></span><br><span class="line"><span class="keyword">from</span> llama_index <span class="keyword">import</span> SimpleDirectoryReader</span><br><span class="line"><span class="keyword">from</span> llama_index <span class="keyword">import</span> Document</span><br><span class="line"><span class="keyword">from</span> llama_index <span class="keyword">import</span> VectorStoreIndex</span><br><span class="line"><span class="keyword">from</span> llama_index <span class="keyword">import</span> ServiceContext</span><br><span class="line"><span class="keyword">from</span> llama_index.llms <span class="keyword">import</span> OpenAI</span><br><span class="line"><span class="comment"># 加载文档documents</span></span><br><span class="line">documents = SimpleDirectoryReader(</span><br><span class="line">    input_files=[<span class="string">&quot;./eBook-How-to-Build-a-Career-in-AI.pdf&quot;</span>]</span><br><span class="line">).<span class="title function_ invoke__">load_data</span>()</span><br><span class="line"><span class="comment"># 分块chunk</span></span><br><span class="line">document = Document(text=<span class="string">&quot;\n\n&quot;</span>.<span class="title function_ invoke__">join</span>([doc.<span class="property">text</span> <span class="keyword">for</span> doc <span class="keyword">in</span> documents]))</span><br><span class="line"><span class="comment"># 编码embedding</span></span><br><span class="line">llm = OpenAI(model=<span class="string">&quot;gpt-3.5-turbo&quot;</span>, temperature=<span class="number">0.1</span>)</span><br><span class="line">service_context = ServiceContext.<span class="title function_ invoke__">from_defaults</span>(</span><br><span class="line">    llm=llm, embed_model=<span class="string">&quot;local:BAAI/bge-small-en-v1.5&quot;</span></span><br><span class="line">)</span><br><span class="line"><span class="comment"># 转为索引index</span></span><br><span class="line">index = VectorStoreIndex.<span class="title function_ invoke__">from_documents</span>([document],</span><br><span class="line">                                        service_context=service_context)</span><br><span class="line"><span class="comment"># 从索引中获取Query</span></span><br><span class="line">query_engine = index.<span class="title function_ invoke__">as_query_engine</span>()</span><br><span class="line"><span class="comment"># 发送请求response</span></span><br><span class="line">response = query_engine.<span class="title function_ invoke__">query</span>(</span><br><span class="line">    <span class="string">&quot;What are steps to take when finding projects to build your experience?&quot;</span></span><br><span class="line">)</span><br></pre></td></tr></table></figure>
+
+<p>通过答案相关性、上下文相关性和立足性进行评估</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 对RAG管道进行评估</span></span><br><span class="line"><span class="comment"># 创建进行评估的问题</span></span><br><span class="line">eval_questions = []</span><br><span class="line"><span class="keyword">with</span> <span class="built_in">open</span>(<span class="string">&#x27;eval_questions.txt&#x27;</span>, <span class="string">&#x27;r&#x27;</span>) <span class="keyword">as</span> file:</span><br><span class="line">    <span class="keyword">for</span> line <span class="keyword">in</span> file:</span><br><span class="line">        <span class="comment"># Remove newline character and convert to integer</span></span><br><span class="line">        item = line.<span class="title function_ invoke__">strip</span>()</span><br><span class="line">        <span class="built_in">print</span>(item)</span><br><span class="line">        eval_questions.<span class="title function_ invoke__">append</span>(item)</span><br><span class="line"><span class="comment"># You can try your own question:</span></span><br><span class="line">new_question = <span class="string">&quot;What is the right AI job for me?&quot;</span></span><br><span class="line">eval_questions.<span class="title function_ invoke__">append</span>(new_question)</span><br><span class="line"><span class="comment"># 初始化数据库和评估模块</span></span><br><span class="line"><span class="keyword">from</span> trulens_eval <span class="keyword">import</span> Tru</span><br><span class="line">tru = Tru()</span><br><span class="line">tru.<span class="title function_ invoke__">reset_database</span>()</span><br><span class="line"><span class="comment"># recorder记录的三项评估要求</span></span><br><span class="line"><span class="keyword">from</span> utils <span class="keyword">import</span> get_prebuilt_trulens_recorder</span><br><span class="line">tru_recorder = get_prebuilt_trulens_recorder(query_engine,</span><br><span class="line">                                             app_id=<span class="string">&quot;Direct Query Engine&quot;</span>)</span><br><span class="line"><span class="comment"># 记录器进行评估</span></span><br><span class="line"><span class="keyword">with</span> tru_recorder <span class="keyword">as</span> recording:</span><br><span class="line">    <span class="keyword">for</span> question <span class="keyword">in</span> eval_questions:</span><br><span class="line">        response = query_engine.<span class="title function_ invoke__">query</span>(question)</span><br><span class="line"><span class="comment"># 利用ID来实现跟踪、查看结果</span></span><br><span class="line">records, feedback = tru.<span class="title function_ invoke__">get_records_and_feedback</span>(app_ids=[])</span><br></pre></td></tr></table></figure>
+
+<p>句窗检索Sentence Window retrieval</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 使用其他检索方式来提高匹配精度</span></span><br><span class="line"><span class="comment"># 1.句窗检索</span></span><br><span class="line"><span class="keyword">from</span> utils <span class="keyword">import</span> build_sentence_window_index</span><br><span class="line"><span class="keyword">from</span> utils <span class="keyword">import</span> get_sentence_window_query_engine</span><br><span class="line"><span class="comment">## 创建索引</span></span><br><span class="line">sentence_index = build_sentence_window_index(</span><br><span class="line">    document,</span><br><span class="line">    llm,</span><br><span class="line">    embed_model=<span class="string">&quot;local:BAAI/bge-small-en-v1.5&quot;</span>,</span><br><span class="line">    save_dir=<span class="string">&quot;sentence_index&quot;</span></span><br><span class="line">)</span><br><span class="line"><span class="comment">## 从索引中获取Query</span></span><br><span class="line">sentence_window_engine = get_sentence_window_query_engine(sentence_index)</span><br><span class="line"><span class="comment">## 设置记录器进行评估，设置问答的例子</span></span><br><span class="line">tru.<span class="title function_ invoke__">reset_database</span>()</span><br><span class="line">tru_recorder_sentence_window = get_prebuilt_trulens_recorder(</span><br><span class="line">    sentence_window_engine,</span><br><span class="line">    app_id = <span class="string">&quot;Sentence Window Query Engine&quot;</span></span><br><span class="line">)</span><br><span class="line"><span class="comment">## 运行句窗检索器</span></span><br><span class="line"><span class="keyword">for</span> question <span class="keyword">in</span> eval_questions:</span><br><span class="line">    <span class="keyword">with</span> tru_recorder_sentence_window <span class="keyword">as</span> recording:</span><br><span class="line">        response = sentence_window_engine.<span class="title function_ invoke__">query</span>(question)</span><br><span class="line">        <span class="built_in">print</span>(question)</span><br><span class="line">        <span class="built_in">print</span>(<span class="built_in">str</span>(response))</span><br><span class="line"><span class="comment">## 查看结果榜单</span></span><br><span class="line">tru.<span class="title function_ invoke__">get_leaderboard</span>(app_ids=[])</span><br><span class="line"><span class="comment">## 通过仪表盘显示</span></span><br><span class="line">tru.<span class="title function_ invoke__">run_dashboard</span>()</span><br></pre></td></tr></table></figure>
+
+<p>自动合并检索Auto-merging retrieval</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> utils <span class="keyword">import</span> build_automerging_index</span><br><span class="line"><span class="comment"># 2.自动更新检索</span></span><br><span class="line"><span class="comment">## 创建索引</span></span><br><span class="line">automerging_index = build_automerging_index(</span><br><span class="line">    documents,</span><br><span class="line">    llm,</span><br><span class="line">    embed_model=<span class="string">&quot;local:BAAI/bge-small-en-v1.5&quot;</span>,</span><br><span class="line">    save_dir=<span class="string">&quot;merging_index&quot;</span></span><br><span class="line">)</span><br><span class="line"><span class="comment">## 从索引中获取Query</span></span><br><span class="line">automerging_query_engine = get_automerging_query_engine(</span><br><span class="line">    automerging_index,</span><br><span class="line">)</span><br><span class="line"><span class="comment">## 提问过程中进行merging</span></span><br><span class="line">auto_merging_response = automerging_query_engine.<span class="title function_ invoke__">query</span>(</span><br><span class="line">    <span class="string">&quot;How do I build a portfolio of AI projects?&quot;</span></span><br><span class="line">)</span><br><span class="line"><span class="comment">## 设置记录器进行评估，设置问答的例子</span></span><br><span class="line">tru.<span class="title function_ invoke__">reset_database</span>()</span><br><span class="line">tru_recorder_automerging = get_prebuilt_trulens_recorder(automerging_query_engine,</span><br><span class="line">                                                         app_id=<span class="string">&quot;Automerging Query Engine&quot;</span>)</span><br><span class="line"><span class="comment">## 运行句窗检索器</span></span><br><span class="line"><span class="keyword">for</span> question <span class="keyword">in</span> eval_questions:</span><br><span class="line">    <span class="keyword">with</span> tru_recorder_automerging <span class="keyword">as</span> recording:</span><br><span class="line">        response = automerging_query_engine.<span class="title function_ invoke__">query</span>(question)</span><br><span class="line">        <span class="built_in">print</span>(question)</span><br><span class="line">        <span class="built_in">print</span>(response)</span><br><span class="line">        </span><br><span class="line"><span class="comment">## 查看结果榜单</span></span><br><span class="line">tru.<span class="title function_ invoke__">get_leaderboard</span>(app_ids=[])</span><br><span class="line"><span class="comment">## 通过仪表盘显示</span></span><br><span class="line">tru.<span class="title function_ invoke__">run_dashboard</span>()</span><br></pre></td></tr></table></figure>
+
+<h2 id="RAG-Triad-of-metrics"><a href="#RAG-Triad-of-metrics" class="headerlink" title="RAG Triad of metrics"></a>RAG Triad of metrics</h2><h3 id="答案相关性Answer-relevance"><a href="#答案相关性Answer-relevance" class="headerlink" title="答案相关性Answer relevance"></a>答案相关性Answer relevance</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1.答案相关性</span></span><br><span class="line"><span class="comment">## 初始化设置</span></span><br><span class="line"><span class="keyword">import</span> nest_asyncio</span><br><span class="line"><span class="keyword">from</span> trulens_eval <span class="keyword">import</span> OpenAI <span class="keyword">as</span> fOpenAI</span><br><span class="line"><span class="keyword">from</span> trulens_eval <span class="keyword">import</span> Feedback</span><br><span class="line">nest_asyncio.<span class="title function_ invoke__">apply</span>()</span><br><span class="line">provider = fOpenAI()</span><br><span class="line"><span class="comment">## 设置答案相关性</span></span><br><span class="line">f_qa_relevance = Feedback(</span><br><span class="line">    provider.<span class="property">relevance_with_cot_reasons</span>,</span><br><span class="line">    name=<span class="string">&quot;Answer Relevance&quot;</span></span><br><span class="line">).<span class="title function_ invoke__">on_input_output</span>()</span><br></pre></td></tr></table></figure>
+
+<h3 id="上下文相关性Context-relevance"><a href="#上下文相关性Context-relevance" class="headerlink" title="上下文相关性Context relevance"></a>上下文相关性Context relevance</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 2.上下文相关性</span></span><br><span class="line"><span class="keyword">from</span> trulens_eval <span class="keyword">import</span> TruLlama</span><br><span class="line"><span class="keyword">import</span> numpy <span class="keyword">as</span> np</span><br><span class="line">context_selection = TruLlama.<span class="title function_ invoke__">select_source_nodes</span>().<span class="property">node</span>.<span class="property">text</span></span><br><span class="line"><span class="comment">## 实际设置1</span></span><br><span class="line">f_qs_relevance = (</span><br><span class="line">    Feedback(provider.<span class="property">qs_relevance</span>,</span><br><span class="line">             name=<span class="string">&quot;Context Relevance&quot;</span>)</span><br><span class="line">    .<span class="title function_ invoke__">on_input</span>()</span><br><span class="line">    .<span class="title function_ invoke__">on</span>(context_selection)</span><br><span class="line">    .<span class="title function_ invoke__">aggregate</span>(np.<span class="property">mean</span>)</span><br><span class="line">)</span><br><span class="line"><span class="comment"># 实际设置2 增加思维链reason在评估时提供分数的理由</span></span><br><span class="line">f_qs_relevance = (</span><br><span class="line">    Feedback(provider.<span class="property">qs_relevance_with_cot_reasons</span>,</span><br><span class="line">             name=<span class="string">&quot;Context Relevance&quot;</span>)</span><br><span class="line">    .<span class="title function_ invoke__">on_input</span>()</span><br><span class="line">    .<span class="title function_ invoke__">on</span>(context_selection)</span><br><span class="line">    .<span class="title function_ invoke__">aggregate</span>(np.<span class="property">mean</span>)</span><br><span class="line">)</span><br></pre></td></tr></table></figure>
+
+<h3 id="基础性Groundedness"><a href="#基础性Groundedness" class="headerlink" title="基础性Groundedness"></a>基础性Groundedness</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> trulens_eval.feedback <span class="keyword">import</span> Groundedness</span><br><span class="line">grounded = Groundedness(groundedness_provider=provider)</span><br><span class="line"></span><br><span class="line">f_groundedness = (</span><br><span class="line">    Feedback(grounded.<span class="property">groundedness_measure_with_cot_reasons</span>,</span><br><span class="line">             name=<span class="string">&quot;Groundedness&quot;</span></span><br><span class="line">            )</span><br><span class="line">    .<span class="title function_ invoke__">on</span>(context_selection)</span><br><span class="line">    .<span class="title function_ invoke__">on_output</span>()</span><br><span class="line">    .<span class="title function_ invoke__">aggregate</span>(grounded.<span class="property">grounded_statements_aggregator</span>)</span><br><span class="line">)</span><br></pre></td></tr></table></figure>
+
+<p>评估RAG应用</p>
+<p>不同评估方法的优劣：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> trulens_eval <span class="keyword">import</span> TruLlama</span><br><span class="line"><span class="keyword">from</span> trulens_eval <span class="keyword">import</span> FeedbackMode</span><br><span class="line"><span class="comment"># 1.设计记录执行情况</span></span><br><span class="line">tru_recorder = TruLlama(</span><br><span class="line">    sentence_window_engine,</span><br><span class="line">    app_id=<span class="string">&quot;App_1&quot;</span>,</span><br><span class="line">    feedbacks=[</span><br><span class="line">        f_qa_relevance,</span><br><span class="line">        f_qs_relevance,</span><br><span class="line">        f_groundedness</span><br><span class="line">    ]</span><br><span class="line">)</span><br><span class="line"><span class="comment"># 2.加载评估问题</span></span><br><span class="line">eval_questions = []</span><br><span class="line"><span class="keyword">with</span> <span class="built_in">open</span>(<span class="string">&#x27;eval_questions.txt&#x27;</span>, <span class="string">&#x27;r&#x27;</span>) <span class="keyword">as</span> file:</span><br><span class="line">    <span class="keyword">for</span> line <span class="keyword">in</span> file:</span><br><span class="line">        <span class="comment"># Remove newline character and convert to integer</span></span><br><span class="line">        item = line.<span class="title function_ invoke__">strip</span>()</span><br><span class="line">        eval_questions.<span class="title function_ invoke__">append</span>(item)</span><br><span class="line"><span class="comment">## 追加问题</span></span><br><span class="line">eval_questions.<span class="title function_ invoke__">append</span>(<span class="string">&quot;How can I be successful in AI?&quot;</span>)</span><br><span class="line"><span class="comment"># 3.对每个问题执行Query</span></span><br><span class="line"><span class="keyword">for</span> question <span class="keyword">in</span> eval_questions:</span><br><span class="line">    <span class="keyword">with</span> tru_recorder <span class="keyword">as</span> recording:</span><br><span class="line">        sentence_window_engine.<span class="title function_ invoke__">query</span>(question)</span><br><span class="line"><span class="comment">## 获取记录和反馈</span></span><br><span class="line">records, feedback = tru.<span class="title function_ invoke__">get_records_and_feedback</span>(app_ids=[])</span><br><span class="line">records.<span class="title function_ invoke__">head</span>()</span><br><span class="line"><span class="comment">## 查看更口语化的反馈</span></span><br><span class="line"><span class="keyword">import</span> pandas <span class="keyword">as</span> pd</span><br><span class="line">pd.<span class="title function_ invoke__">set_option</span>(<span class="string">&quot;display.max_colwidth&quot;</span>, <span class="literal">None</span>)</span><br><span class="line">records[[<span class="string">&quot;input&quot;</span>, <span class="string">&quot;output&quot;</span>] + feedback]</span><br><span class="line"><span class="comment"># 4.评估分数</span></span><br><span class="line">tru.<span class="title function_ invoke__">get_leaderboard</span>(app_ids=[])</span><br><span class="line">tru.<span class="title function_ invoke__">run_dashboard</span>()</span><br></pre></td></tr></table></figure>
+
+<p>可视化使用，具体看视频后半部分</p>
+<p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1494y1E7H9/?p=3&spm_id_from=pageDriver&vd_source=76e918104fc2bc4ccd245944b8820b8b">www.bilibili.com</a></p>
+<h2 id="Sentence-Window-Retrieval"><a href="#Sentence-Window-Retrieval" class="headerlink" title="Sentence Window Retrieval"></a>Sentence Window Retrieval</h2><h3 id="使用句窗检索"><a href="#使用句窗检索" class="headerlink" title="使用句窗检索"></a>使用句窗检索</h3><p>句窗检索机制同基本RAG对比</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 设置句窗检索</span></span><br><span class="line"><span class="comment">## 1.创建句窗节点解析器</span></span><br><span class="line"><span class="keyword">from</span> llama_index.node_parser <span class="keyword">import</span> SentenceWindowNodeParser</span><br><span class="line"><span class="comment">## 将文档分割为句子，并利用句子周围的上下文增强句子块</span></span><br><span class="line"><span class="comment"># create the sentence window node parser w/ default settings</span></span><br><span class="line">node_parser = SentenceWindowNodeParser.<span class="title function_ invoke__">from_defaults</span>(</span><br><span class="line">    window_size=<span class="number">3</span>,</span><br><span class="line">    window_metadata_key=<span class="string">&quot;window&quot;</span>,</span><br><span class="line">    original_text_metadata_key=<span class="string">&quot;original_text&quot;</span>,</span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="comment">## 2.llm接口设置</span></span><br><span class="line"><span class="keyword">from</span> llama_index.llms <span class="keyword">import</span> OpenAI</span><br><span class="line">llm = OpenAI(model=<span class="string">&quot;gpt-3.5-turbo&quot;</span>, temperature=<span class="number">0.1</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment">## 3.服务上下文对象设置</span></span><br><span class="line"><span class="keyword">from</span> llama_index <span class="keyword">import</span> ServiceContext</span><br><span class="line">sentence_context = ServiceContext.<span class="title function_ invoke__">from_defaults</span>(</span><br><span class="line">    llm=llm,</span><br><span class="line">    embed_model=<span class="string">&quot;local:BAAI/bge-small-en-v1.5&quot;</span>,</span><br><span class="line">    <span class="comment"># embed_model=&quot;local:BAAI/bge-large-en-v1.5&quot;</span></span><br><span class="line">    node_parser=node_parser,</span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="comment">## 4.设置包含源文档的向量存储索引</span></span><br><span class="line"><span class="keyword">from</span> llama_index <span class="keyword">import</span> VectorStoreIndex</span><br><span class="line">sentence_index = VectorStoreIndex.<span class="title function_ invoke__">from_documents</span>(</span><br><span class="line">    [document], service_context=sentence_context</span><br><span class="line">)</span><br><span class="line">sentence_index.<span class="property">storage_context</span>.<span class="title function_ invoke__">persist</span>(persist_dir=<span class="string">&quot;./sentence_index&quot;</span>)</span><br><span class="line"><span class="comment"># This block of code is optional to check</span></span><br><span class="line"><span class="comment"># if an index file exist, then it will load it</span></span><br><span class="line"><span class="comment"># if not, it will rebuild it</span></span><br><span class="line"><span class="keyword">import</span> os</span><br><span class="line"><span class="keyword">from</span> llama_index <span class="keyword">import</span> VectorStoreIndex, StorageContext, load_index_from_storage</span><br><span class="line"><span class="keyword">from</span> llama_index <span class="keyword">import</span> load_index_from_storage</span><br><span class="line"><span class="keyword">if</span> <span class="keyword">not</span> os.<span class="property">path</span>.<span class="title function_ invoke__">exists</span>(<span class="string">&quot;./sentence_index&quot;</span>):</span><br><span class="line">    sentence_index = VectorStoreIndex.<span class="title function_ invoke__">from_documents</span>(</span><br><span class="line">        [document], service_context=sentence_context</span><br><span class="line">    )</span><br><span class="line"></span><br><span class="line">    sentence_index.<span class="property">storage_context</span>.<span class="title function_ invoke__">persist</span>(persist_dir=<span class="string">&quot;./sentence_index&quot;</span>)</span><br><span class="line"><span class="keyword">else</span>:</span><br><span class="line">    sentence_index = load_index_from_storage(</span><br><span class="line">        StorageContext.<span class="title function_ invoke__">from_defaults</span>(persist_dir=<span class="string">&quot;./sentence_index&quot;</span>),</span><br><span class="line">        service_context=sentence_context</span><br><span class="line">    )</span><br><span class="line">    </span><br><span class="line"><span class="comment">## 5.元数据替换后处理器</span></span><br><span class="line"><span class="keyword">from</span> llama_index.schema <span class="keyword">import</span> NodeWithScore</span><br><span class="line"><span class="keyword">from</span> copy <span class="keyword">import</span> deepcopy</span><br><span class="line">scored_nodes = [NodeWithScore(node=x, score=<span class="number">1.0</span>) <span class="keyword">for</span> x <span class="keyword">in</span> nodes]</span><br><span class="line">nodes_old = [deepcopy(n) <span class="keyword">for</span> n <span class="keyword">in</span> nodes]</span><br><span class="line"><span class="comment">## 基于BGE嵌入的重新排序器</span></span><br><span class="line"><span class="keyword">from</span> llama_index.indices.postprocessor <span class="keyword">import</span> SentenceTransformerRerank</span><br><span class="line"><span class="comment"># BAAI/bge-reranker-base</span></span><br><span class="line"><span class="comment"># link: https://huggingface.co/BAAI/bge-reranker-base</span></span><br><span class="line">rerank = SentenceTransformerRerank(</span><br><span class="line">    top_n=<span class="number">2</span>, model=<span class="string">&quot;BAAI/bge-reranker-base&quot;</span></span><br><span class="line">)</span><br><span class="line"><span class="keyword">from</span> llama_index <span class="keyword">import</span> QueryBundle</span><br><span class="line"><span class="keyword">from</span> llama_index.schema <span class="keyword">import</span> TextNode, NodeWithScore</span><br><span class="line">query = QueryBundle(<span class="string">&quot;I want a dog.&quot;</span>)</span><br><span class="line">scored_nodes = [</span><br><span class="line">    NodeWithScore(node=TextNode(text=<span class="string">&quot;This is a cat&quot;</span>), score=<span class="number">0.6</span>),</span><br><span class="line">    NodeWithScore(node=TextNode(text=<span class="string">&quot;This is a dog&quot;</span>), score=<span class="number">0.4</span>),</span><br><span class="line">]</span><br><span class="line">reranked_nodes = rerank.<span class="title function_ invoke__">postprocess_nodes</span>(</span><br><span class="line">    scored_nodes, query_bundle=query</span><br><span class="line">)</span><br><span class="line"><span class="comment">## 6.使用</span></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 将步骤内容组合起来</span></span><br><span class="line"><span class="keyword">import</span> os</span><br><span class="line"><span class="keyword">from</span> llama_index <span class="keyword">import</span> ServiceContext, VectorStoreIndex, StorageContext</span><br><span class="line"><span class="keyword">from</span> llama_index.node_parser <span class="keyword">import</span> SentenceWindowNodeParser</span><br><span class="line"><span class="keyword">from</span> llama_index.indices.postprocessor <span class="keyword">import</span> MetadataReplacementPostProcessor</span><br><span class="line"><span class="keyword">from</span> llama_index.indices.postprocessor <span class="keyword">import</span> SentenceTransformerRerank</span><br><span class="line"><span class="keyword">from</span> llama_index <span class="keyword">import</span> load_index_from_storage</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">build_sentence_window_index</span>(<span class="params"></span></span><br><span class="line"><span class="params">    documents,</span></span><br><span class="line"><span class="params">    llm,</span></span><br><span class="line"><span class="params">    embed_model=<span class="string">&quot;local:BAAI/bge-small-en-v1.5&quot;</span>,</span></span><br><span class="line"><span class="params">    sentence_window_size=<span class="number">3</span>,</span></span><br><span class="line"><span class="params">    save_dir=<span class="string">&quot;sentence_index&quot;</span>,</span></span><br><span class="line"><span class="params"></span>):</span><br><span class="line">    <span class="comment"># create the sentence window node parser w/ default settings</span></span><br><span class="line">    node_parser = SentenceWindowNodeParser.<span class="title function_ invoke__">from_defaults</span>(</span><br><span class="line">        window_size=sentence_window_size,</span><br><span class="line">        window_metadata_key=<span class="string">&quot;window&quot;</span>,</span><br><span class="line">        original_text_metadata_key=<span class="string">&quot;original_text&quot;</span>,</span><br><span class="line">    )</span><br><span class="line">    <span class="comment">## 上下文对象，利用它来增强对应的句子块</span></span><br><span class="line">    sentence_context = ServiceContext.<span class="title function_ invoke__">from_defaults</span>(</span><br><span class="line">        llm=llm,</span><br><span class="line">        embed_model=embed_model,</span><br><span class="line">        node_parser=node_parser,</span><br><span class="line">    )</span><br><span class="line">    <span class="keyword">if</span> <span class="keyword">not</span> os.<span class="property">path</span>.<span class="title function_ invoke__">exists</span>(save_dir):</span><br><span class="line">        sentence_index = VectorStoreIndex.<span class="title function_ invoke__">from_documents</span>(</span><br><span class="line">            documents, service_context=sentence_context</span><br><span class="line">        )</span><br><span class="line">        sentence_index.<span class="property">storage_context</span>.<span class="title function_ invoke__">persist</span>(persist_dir=save_dir)</span><br><span class="line">    <span class="keyword">else</span>:</span><br><span class="line">        sentence_index = load_index_from_storage(</span><br><span class="line">            StorageContext.<span class="title function_ invoke__">from_defaults</span>(persist_dir=save_dir),</span><br><span class="line">            service_context=sentence_context,</span><br><span class="line">        )</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> sentence_index</span><br><span class="line"></span><br><span class="line"><span class="comment">## 输入句子块查询</span></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">get_sentence_window_query_engine</span>(<span class="params"></span></span><br><span class="line"><span class="params">    sentence_index, similarity_top_k=<span class="number">6</span>, rerank_top_n=<span class="number">2</span></span></span><br><span class="line"><span class="params"></span>):</span><br><span class="line">    <span class="comment"># define postprocessors</span></span><br><span class="line">    postproc = MetadataReplacementPostProcessor(target_metadata_key=<span class="string">&quot;window&quot;</span>)</span><br><span class="line">    rerank = SentenceTransformerRerank(</span><br><span class="line">        top_n=rerank_top_n, model=<span class="string">&quot;BAAI/bge-reranker-base&quot;</span></span><br><span class="line">    )</span><br><span class="line"></span><br><span class="line">    sentence_window_engine = sentence_index.<span class="title function_ invoke__">as_query_engine</span>(</span><br><span class="line">        similarity_top_k=similarity_top_k, node_postprocessors=[postproc, rerank]</span><br><span class="line">    )</span><br><span class="line">    <span class="keyword">return</span> sentence_window_engine</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">## 6.使用</span></span><br><span class="line"><span class="comment">## 设置相关参数</span></span><br><span class="line"><span class="keyword">from</span> llama_index.llms <span class="keyword">import</span> OpenAI</span><br><span class="line">index = build_sentence_window_index(</span><br><span class="line">    [document],</span><br><span class="line">    llm=OpenAI(model=<span class="string">&quot;gpt-3.5-turbo&quot;</span>, temperature=<span class="number">0.1</span>),</span><br><span class="line">    save_dir=<span class="string">&quot;./sentence_index&quot;</span>,</span><br><span class="line">)</span><br><span class="line"><span class="comment">## 输入句子Query</span></span><br><span class="line">query_engine = get_sentence_window_query_engine(index, similarity_top_k=<span class="number">6</span>)</span><br><span class="line"><span class="comment">## 使用句窗检索</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="对句窗检索进行评估"><a href="#对句窗检索进行评估" class="headerlink" title="对句窗检索进行评估"></a>对句窗检索进行评估</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">## 加载进行评估的问题</span></span><br><span class="line">eval_questions = []</span><br><span class="line"><span class="keyword">with</span> <span class="built_in">open</span>(<span class="string">&#x27;generated_questions.text&#x27;</span>, <span class="string">&#x27;r&#x27;</span>) <span class="keyword">as</span> file:</span><br><span class="line">    <span class="keyword">for</span> line <span class="keyword">in</span> file:</span><br><span class="line">        <span class="comment"># Remove newline character and convert to integer</span></span><br><span class="line">        item = line.<span class="title function_ invoke__">strip</span>()</span><br><span class="line">        eval_questions.<span class="title function_ invoke__">append</span>(item)</span><br><span class="line"><span class="comment">## 进行标准问答评估</span></span><br><span class="line"><span class="keyword">from</span> trulens_eval <span class="keyword">import</span> Tru</span><br><span class="line"><span class="keyword">def</span> <span class="title function_">run_evals</span>(<span class="params">eval_questions, tru_recorder, query_engine</span>):</span><br><span class="line">    <span class="keyword">for</span> question <span class="keyword">in</span> eval_questions:</span><br><span class="line">        <span class="keyword">with</span> tru_recorder <span class="keyword">as</span> recording:</span><br><span class="line">            response = query_engine.<span class="title function_ invoke__">query</span>(question)</span><br><span class="line"><span class="comment">## 调整句子窗口大小参数</span></span><br><span class="line"><span class="keyword">from</span> utils <span class="keyword">import</span> get_prebuilt_trulens_recorder</span><br><span class="line"><span class="keyword">from</span> trulens_eval <span class="keyword">import</span> Tru</span><br><span class="line">Tru().<span class="title function_ invoke__">reset_database</span>()</span><br><span class="line"><span class="comment">### 句窗大小设置为1，并运行</span></span><br><span class="line">sentence_index_1 = build_sentence_window_index(</span><br><span class="line">    documents,</span><br><span class="line">    llm=OpenAI(model=<span class="string">&quot;gpt-3.5-turbo&quot;</span>, temperature=<span class="number">0.1</span>),</span><br><span class="line">    embed_model=<span class="string">&quot;local:BAAI/bge-small-en-v1.5&quot;</span>,</span><br><span class="line">    sentence_window_size=<span class="number">1</span>,</span><br><span class="line">    save_dir=<span class="string">&quot;sentence_index_1&quot;</span>,</span><br><span class="line">)</span><br><span class="line">sentence_window_engine_1 = get_sentence_window_query_engine(</span><br><span class="line">    sentence_index_1</span><br><span class="line">)</span><br><span class="line">tru_recorder_1 = get_prebuilt_trulens_recorder(</span><br><span class="line">    sentence_window_engine_1,</span><br><span class="line">    app_id=<span class="string">&#x27;sentence window engine 1&#x27;</span></span><br><span class="line">)</span><br><span class="line">run_evals(eval_questions, tru_recorder_1, sentence_window_engine_1)</span><br><span class="line"><span class="comment">### 句窗大小设置为3</span></span><br><span class="line">sentence_index_3 = build_sentence_window_index(</span><br><span class="line">    documents,</span><br><span class="line">    llm=OpenAI(model=<span class="string">&quot;gpt-3.5-turbo&quot;</span>, temperature=<span class="number">0.1</span>),</span><br><span class="line">    embed_model=<span class="string">&quot;local:BAAI/bge-small-en-v1.5&quot;</span>,</span><br><span class="line">    sentence_window_size=<span class="number">3</span>,</span><br><span class="line">    save_dir=<span class="string">&quot;sentence_index_3&quot;</span>,</span><br><span class="line">)</span><br><span class="line">sentence_window_engine_3 = get_sentence_window_query_engine(</span><br><span class="line">    sentence_index_3</span><br><span class="line">)</span><br><span class="line"></span><br><span class="line">tru_recorder_3 = get_prebuilt_trulens_recorder(</span><br><span class="line">    sentence_window_engine_3,</span><br><span class="line">    app_id=<span class="string">&#x27;sentence window engine 3&#x27;</span></span><br><span class="line">)</span><br><span class="line"><span class="comment">## 运行查看结果</span></span><br><span class="line">run_evals(eval_questions, tru_recorder_1, sentence_window_engine_1)</span><br></pre></td></tr></table></figure>
+
+<p>可视化操作查看视频后半部分：</p>
+<p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1494y1E7H9/?p=4&spm_id_from=pageDriver&vd_source=76e918104fc2bc4ccd245944b8820b8b">Lesson 3 Sentence Window Retrieval.zh_哔哩哔哩_bilibili</a></p>
+<h2 id="Auto-merging-Retrieval"><a href="#Auto-merging-Retrieval" class="headerlink" title="Auto-merging Retrieval"></a>Auto-merging Retrieval</h2><h3 id="自动合并检索的使用"><a href="#自动合并检索的使用" class="headerlink" title="自动合并检索的使用"></a>自动合并检索的使用</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> llama_index <span class="keyword">import</span> Document</span><br><span class="line">document = Document(text=<span class="string">&quot;\n\n&quot;</span>.<span class="title function_ invoke__">join</span>([doc.<span class="property">text</span> <span class="keyword">for</span> doc <span class="keyword">in</span> documents]))</span><br><span class="line"><span class="keyword">from</span> llama_index.node_parser <span class="keyword">import</span> HierarchicalNodeParser</span><br><span class="line"></span><br><span class="line"><span class="comment">## 创建parser</span></span><br><span class="line"><span class="comment"># create the hierarchical node parser w/ default settings</span></span><br><span class="line">node_parser = HierarchicalNodeParser.<span class="title function_ invoke__">from_defaults</span>(</span><br><span class="line">    chunk_sizes=[<span class="number">2048</span>, <span class="number">512</span>, <span class="number">128</span>]</span><br><span class="line">)</span><br><span class="line">nodes = node_parser.<span class="title function_ invoke__">get_nodes_from_documents</span>([document])</span><br><span class="line"></span><br><span class="line"><span class="comment">## 只检索叶节点</span></span><br><span class="line"><span class="keyword">from</span> llama_index.node_parser <span class="keyword">import</span> get_leaf_nodes</span><br><span class="line">leaf_nodes = get_leaf_nodes(nodes)</span><br><span class="line"><span class="built_in">print</span>(leaf_nodes[<span class="number">30</span>].<span class="property">text</span>)</span><br><span class="line">nodes_by_id = &#123;node.<span class="property">node_id</span>: node <span class="keyword">for</span> node <span class="keyword">in</span> nodes&#125;</span><br><span class="line">parent_node = nodes_by_id[leaf_nodes[<span class="number">30</span>].<span class="property">parent_node</span>.<span class="property">node_id</span>]</span><br><span class="line"><span class="built_in">print</span>(parent_node.<span class="property">text</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment">## 使用BGE嵌入模型</span></span><br><span class="line"><span class="keyword">from</span> llama_index.llms <span class="keyword">import</span> OpenAI</span><br><span class="line">llm = OpenAI(model=<span class="string">&quot;gpt-3.5-turbo&quot;</span>, temperature=<span class="number">0.1</span>)</span><br><span class="line"><span class="keyword">from</span> llama_index <span class="keyword">import</span> ServiceContext</span><br><span class="line">auto_merging_context = ServiceContext.<span class="title function_ invoke__">from_defaults</span>(</span><br><span class="line">    llm=llm,</span><br><span class="line">    embed_model=<span class="string">&quot;local:BAAI/bge-small-en-v1.5&quot;</span>,</span><br><span class="line">    node_parser=node_parser,</span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="comment">## 存储上下文对象</span></span><br><span class="line"><span class="keyword">from</span> llama_index <span class="keyword">import</span> VectorStoreIndex, StorageContext</span><br><span class="line">storage_context = StorageContext.<span class="title function_ invoke__">from_defaults</span>()</span><br><span class="line">storage_context.<span class="property">docstore</span>.<span class="title function_ invoke__">add_documents</span>(nodes)</span><br><span class="line">automerging_index = VectorStoreIndex(</span><br><span class="line">    leaf_nodes, storage_context=storage_context, service_context=auto_merging_context</span><br><span class="line">)</span><br><span class="line">automerging_index.<span class="property">storage_context</span>.<span class="title function_ invoke__">persist</span>(persist_dir=<span class="string">&quot;./merging_index&quot;</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment">## 设置检索器并运行Query</span></span><br><span class="line"><span class="comment"># This block of code is optional to check</span></span><br><span class="line"><span class="comment"># if an index file exist, then it will load it</span></span><br><span class="line"><span class="comment"># if not, it will rebuild it</span></span><br><span class="line"><span class="keyword">import</span> os</span><br><span class="line"><span class="keyword">from</span> llama_index <span class="keyword">import</span> VectorStoreIndex, StorageContext, load_index_from_storage</span><br><span class="line"><span class="keyword">from</span> llama_index <span class="keyword">import</span> load_index_from_storage</span><br><span class="line"><span class="keyword">if</span> <span class="keyword">not</span> os.<span class="property">path</span>.<span class="title function_ invoke__">exists</span>(<span class="string">&quot;./merging_index&quot;</span>):</span><br><span class="line">    storage_context = StorageContext.<span class="title function_ invoke__">from_defaults</span>()</span><br><span class="line">    storage_context.<span class="property">docstore</span>.<span class="title function_ invoke__">add_documents</span>(nodes)</span><br><span class="line"></span><br><span class="line">    automerging_index = VectorStoreIndex(</span><br><span class="line">            leaf_nodes,</span><br><span class="line">            storage_context=storage_context,</span><br><span class="line">            service_context=auto_merging_context</span><br><span class="line">        )</span><br><span class="line"></span><br><span class="line">    automerging_index.<span class="property">storage_context</span>.<span class="title function_ invoke__">persist</span>(persist_dir=<span class="string">&quot;./merging_index&quot;</span>)</span><br><span class="line"><span class="keyword">else</span>:</span><br><span class="line">    automerging_index = load_index_from_storage(</span><br><span class="line">        StorageContext.<span class="title function_ invoke__">from_defaults</span>(persist_dir=<span class="string">&quot;./merging_index&quot;</span>),</span><br><span class="line">        service_context=auto_merging_context</span><br><span class="line">    )</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> os</span><br><span class="line"></span><br><span class="line"><span class="keyword">from</span> llama_index <span class="keyword">import</span> (</span><br><span class="line">    ServiceContext,</span><br><span class="line">    StorageContext,</span><br><span class="line">    VectorStoreIndex,</span><br><span class="line">    load_index_from_storage,</span><br><span class="line">)</span><br><span class="line"><span class="keyword">from</span> llama_index.node_parser <span class="keyword">import</span> HierarchicalNodeParser</span><br><span class="line"><span class="keyword">from</span> llama_index.node_parser <span class="keyword">import</span> get_leaf_nodes</span><br><span class="line"><span class="keyword">from</span> llama_index <span class="keyword">import</span> StorageContext, load_index_from_storage</span><br><span class="line"><span class="keyword">from</span> llama_index.retrievers <span class="keyword">import</span> AutoMergingRetriever</span><br><span class="line"><span class="keyword">from</span> llama_index.indices.postprocessor <span class="keyword">import</span> SentenceTransformerRerank</span><br><span class="line"><span class="keyword">from</span> llama_index.query_engine <span class="keyword">import</span> RetrieverQueryEngine</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">build_automerging_index</span>(<span class="params"></span></span><br><span class="line"><span class="params">    documents,</span></span><br><span class="line"><span class="params">    llm,</span></span><br><span class="line"><span class="params">    embed_model=<span class="string">&quot;local:BAAI/bge-small-en-v1.5&quot;</span>,</span></span><br><span class="line"><span class="params">    save_dir=<span class="string">&quot;merging_index&quot;</span>,</span></span><br><span class="line"><span class="params">    chunk_sizes=<span class="literal">None</span>,</span></span><br><span class="line"><span class="params"></span>):</span><br><span class="line">    chunk_sizes = chunk_sizes <span class="keyword">or</span> [<span class="number">2048</span>, <span class="number">512</span>, <span class="number">128</span>]</span><br><span class="line">    node_parser = HierarchicalNodeParser.<span class="title function_ invoke__">from_defaults</span>(chunk_sizes=chunk_sizes)</span><br><span class="line">    nodes = node_parser.<span class="title function_ invoke__">get_nodes_from_documents</span>(documents)</span><br><span class="line">    leaf_nodes = get_leaf_nodes(nodes)</span><br><span class="line">    merging_context = ServiceContext.<span class="title function_ invoke__">from_defaults</span>(</span><br><span class="line">        llm=llm,</span><br><span class="line">        embed_model=embed_model,</span><br><span class="line">    )</span><br><span class="line">    storage_context = StorageContext.<span class="title function_ invoke__">from_defaults</span>()</span><br><span class="line">    storage_context.<span class="property">docstore</span>.<span class="title function_ invoke__">add_documents</span>(nodes)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> <span class="keyword">not</span> os.<span class="property">path</span>.<span class="title function_ invoke__">exists</span>(save_dir):</span><br><span class="line">        automerging_index = VectorStoreIndex(</span><br><span class="line">            leaf_nodes, storage_context=storage_context, service_context=merging_context</span><br><span class="line">        )</span><br><span class="line">        automerging_index.<span class="property">storage_context</span>.<span class="title function_ invoke__">persist</span>(persist_dir=save_dir)</span><br><span class="line">    <span class="keyword">else</span>:</span><br><span class="line">        automerging_index = load_index_from_storage(</span><br><span class="line">            StorageContext.<span class="title function_ invoke__">from_defaults</span>(persist_dir=save_dir),</span><br><span class="line">            service_context=merging_context,</span><br><span class="line">        )</span><br><span class="line">    <span class="keyword">return</span> automerging_index</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">get_automerging_query_engine</span>(<span class="params"></span></span><br><span class="line"><span class="params">    automerging_index,</span></span><br><span class="line"><span class="params">    similarity_top_k=<span class="number">12</span>,</span></span><br><span class="line"><span class="params">    rerank_top_n=<span class="number">6</span>,</span></span><br><span class="line"><span class="params"></span>):</span><br><span class="line">    base_retriever = automerging_index.<span class="title function_ invoke__">as_retriever</span>(similarity_top_k=similarity_top_k)</span><br><span class="line">    retriever = AutoMergingRetriever(</span><br><span class="line">        base_retriever, automerging_index.<span class="property">storage_context</span>, verbose=<span class="literal">True</span></span><br><span class="line">    )</span><br><span class="line">    rerank = SentenceTransformerRerank(</span><br><span class="line">        top_n=rerank_top_n, model=<span class="string">&quot;BAAI/bge-reranker-base&quot;</span></span><br><span class="line">    )</span><br><span class="line">    auto_merging_engine = RetrieverQueryEngine.<span class="title function_ invoke__">from_args</span>(</span><br><span class="line">        retriever, node_postprocessors=[rerank]</span><br><span class="line">    )</span><br><span class="line">    <span class="keyword">return</span> auto_merging_engine</span><br></pre></td></tr></table></figure>
+
+<h3 id="评估自动合并检索器"><a href="#评估自动合并检索器" class="headerlink" title="评估自动合并检索器"></a>评估自动合并检索器</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">## 设置index，两层（不固定）</span></span><br><span class="line">auto_merging_index_0 = build_automerging_index(</span><br><span class="line">    documents,</span><br><span class="line">    llm=OpenAI(model=<span class="string">&quot;gpt-3.5-turbo&quot;</span>, temperature=<span class="number">0.1</span>),</span><br><span class="line">    embed_model=<span class="string">&quot;local:BAAI/bge-small-en-v1.5&quot;</span>,</span><br><span class="line">    save_dir=<span class="string">&quot;merging_index_0&quot;</span>,</span><br><span class="line">    chunk_sizes=[<span class="number">2048</span>,<span class="number">512</span>],</span><br><span class="line">)</span><br><span class="line"><span class="comment">## 设置自动合并器</span></span><br><span class="line">auto_merging_engine_0 = get_automerging_query_engine(</span><br><span class="line">    auto_merging_index_0,</span><br><span class="line">    similarity_top_k=<span class="number">12</span>,</span><br><span class="line">    rerank_top_n=<span class="number">6</span>,</span><br><span class="line">)</span><br><span class="line"><span class="keyword">from</span> utils <span class="keyword">import</span> get_prebuilt_trulens_recorder</span><br><span class="line">tru_recorder = get_prebuilt_trulens_recorder(</span><br><span class="line">    auto_merging_engine_0,</span><br><span class="line">    app_id =<span class="string">&#x27;app_0&#x27;</span></span><br><span class="line">)</span><br><span class="line"><span class="comment">## 加载用于评估的问题</span></span><br><span class="line">eval_questions = []</span><br><span class="line"><span class="keyword">with</span> <span class="built_in">open</span>(<span class="string">&#x27;generated_questions.text&#x27;</span>, <span class="string">&#x27;r&#x27;</span>) <span class="keyword">as</span> file:</span><br><span class="line">    <span class="keyword">for</span> line <span class="keyword">in</span> file:</span><br><span class="line">        item = line.<span class="title function_ invoke__">strip</span>()</span><br><span class="line">        eval_questions.<span class="title function_ invoke__">append</span>(item)</span><br><span class="line"><span class="comment">## 评估对应问答</span></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">run_evals</span>(<span class="params">eval_questions, tru_recorder, query_engine</span>):</span><br><span class="line">    <span class="keyword">for</span> question <span class="keyword">in</span> eval_questions:</span><br><span class="line">        <span class="keyword">with</span> tru_recorder <span class="keyword">as</span> recording:</span><br><span class="line">            response = query_engine.<span class="title function_ invoke__">query</span>(question)</span><br><span class="line">run_evals(eval_questions, tru_recorder, auto_merging_engine_0)</span><br><span class="line"><span class="comment">## 运行</span></span><br><span class="line"><span class="keyword">from</span> trulens_eval <span class="keyword">import</span> Tru</span><br><span class="line">Tru().<span class="title function_ invoke__">get_leaderboard</span>(app_ids=[])</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">## 设置index 三层</span></span><br><span class="line">auto_merging_index_1 = build_automerging_index(</span><br><span class="line">    documents,</span><br><span class="line">    llm=OpenAI(model=<span class="string">&quot;gpt-3.5-turbo&quot;</span>, temperature=<span class="number">0.1</span>),</span><br><span class="line">    embed_model=<span class="string">&quot;local:BAAI/bge-small-en-v1.5&quot;</span>,</span><br><span class="line">    save_dir=<span class="string">&quot;merging_index_1&quot;</span>,</span><br><span class="line">    chunk_sizes=[<span class="number">2048</span>,<span class="number">512</span>,<span class="number">128</span>],</span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="comment">##</span></span><br><span class="line">auto_merging_engine_1 = get_automerging_query_engine(</span><br><span class="line">    auto_merging_index_1,</span><br><span class="line">    similarity_top_k=<span class="number">12</span>,</span><br><span class="line">    rerank_top_n=<span class="number">6</span>,</span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="comment">##</span></span><br><span class="line">tru_recorder = get_prebuilt_trulens_recorder(</span><br><span class="line">    auto_merging_engine_1,</span><br><span class="line">    app_id =<span class="string">&#x27;app_1&#x27;</span></span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="comment">## </span></span><br><span class="line">run_evals(eval_questions, tru_recorder, auto_merging_engine_1)</span><br><span class="line"></span><br><span class="line"><span class="comment">##</span></span><br><span class="line"><span class="keyword">from</span> trulens_eval <span class="keyword">import</span> Tru</span><br><span class="line">Tru().<span class="title function_ invoke__">get_leaderboard</span>(app_ids=[])</span><br></pre></td></tr></table></figure>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          
+
+<div class="post-copyright">
+<ul>
+  <li class="post-copyright-author">
+      <strong>本文作者： </strong>CharXL
+  </li>
+  <li class="post-copyright-link">
+      <strong>本文链接：</strong>
+      <a href="https://charxl.github.io/2024/09/30/%E6%9E%84%E5%BB%BA%E5%92%8C%E8%AF%84%E4%BC%B0RAG%E6%A8%A1%E5%9E%8B%E5%BA%94%E7%94%A8/" title="RAG 应用构建与 TruLens 评估实战笔记">https://charxl.github.io/2024/09/30/构建和评估RAG模型应用/</a>
+  </li>
+  <li class="post-copyright-license">
+      <strong>版权声明： </strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" rel="noopener" target="_blank"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-SA</a> 许可协议。转载请注明出处！
+  </li>
+</ul>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/LLM/" rel="tag"><i class="fa fa-tag"></i> LLM</a>
+              <a href="/tags/RAG/" rel="tag"><i class="fa fa-tag"></i> RAG</a>
+              <a href="/tags/TruLens/" rel="tag"><i class="fa fa-tag"></i> TruLens</a>
+              <a href="/tags/%E6%A3%80%E7%B4%A2%E5%A2%9E%E5%BC%BA/" rel="tag"><i class="fa fa-tag"></i> 检索增强</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2023/10/24/Pytorch/" rel="prev" title="PyTorch 深度学习基础与常用 API 实战笔记">
+                  <i class="fa fa-angle-left"></i> PyTorch 深度学习基础与常用 API 实战笔记
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2025/02/21/%E5%9F%BA%E4%BA%8Elangchain%E7%9A%84llm%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/" rel="next" title="基于 LangChain 的 LLM 应用开发实战（Prompt、Memory、Chains 与 Agent）">
+                  基于 LangChain 的 LLM 应用开发实战（Prompt、Memory、Chains 与 Agent） <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-code"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">CharXL Tech Notes</span>
+  </div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">198k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">8:15</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

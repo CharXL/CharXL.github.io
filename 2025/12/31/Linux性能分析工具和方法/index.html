@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"charxl.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":256,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"github","dark":"atom-one-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"flat"},"fold":{"enable":false,"height":500},"language":true},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="CPU · top：内核&#x2F;用户进程占用CPU比例 · procinfo&#x2F;cat &#x2F;proc&#x2F;interrupts：查看中断次数和频率，造成中断数量较高的设备">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Linux 性能分析工具全景清单（CPU &#x2F; 内存 &#x2F; 磁盘 I&#x2F;O &#x2F; 网络 I&#x2F;O）">
+<meta property="og:url" content="https://charxl.github.io/2025/12/31/Linux%E6%80%A7%E8%83%BD%E5%88%86%E6%9E%90%E5%B7%A5%E5%85%B7%E5%92%8C%E6%96%B9%E6%B3%95/index.html">
+<meta property="og:site_name" content="CharXL&#39;s Tech Notes">
+<meta property="og:description" content="CPU · top：内核&#x2F;用户进程占用CPU比例 · procinfo&#x2F;cat &#x2F;proc&#x2F;interrupts：查看中断次数和频率，造成中断数量较高的设备">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2025-12-31T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-23T08:15:48.928Z">
+<meta property="article:author" content="CharXL">
+<meta property="article:tag" content="Linux">
+<meta property="article:tag" content="性能分析">
+<meta property="article:tag" content="strace">
+<meta property="article:tag" content="top">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://charxl.github.io/2025/12/31/Linux%E6%80%A7%E8%83%BD%E5%88%86%E6%9E%90%E5%B7%A5%E5%85%B7%E5%92%8C%E6%96%B9%E6%B3%95/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://charxl.github.io/2025/12/31/Linux%E6%80%A7%E8%83%BD%E5%88%86%E6%9E%90%E5%B7%A5%E5%85%B7%E5%92%8C%E6%96%B9%E6%B3%95/","path":"2025/12/31/Linux性能分析工具和方法/","title":"Linux 性能分析工具全景清单（CPU / 内存 / 磁盘 I/O / 网络 I/O）"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>Linux 性能分析工具全景清单（CPU / 内存 / 磁盘 I/O / 网络 I/O） | CharXL's Tech Notes</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/medium-zoom/1.1.0/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
+  <script async src="https://events.vercount.one/js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.18.4/katex.min.css" integrity="sha256-GAwtd9Q019pR1mJcUKlk1P1v29ubyHlqCgFsMMSZMfs=" crossorigin="anonymous">
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">CharXL's Tech Notes</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">底层系统 / 固件 / 驱动 / 异构计算笔记</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类<span class="badge">5</span></a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档<span class="badge">49</span></a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签<span class="badge">109</span></a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+<div class="profile-header-card">
+  <a href="/" class="ph-avatar-link" aria-label="CharXL's Tech Notes">
+    <img class="ph-avatar" src="/images/avatar.jpg" alt="CharXL">
+  </a>
+  <a href="/" class="ph-title">CharXL's Tech Notes</a>
+    <p class="ph-desc">底层系统 / 固件 / 驱动 / 异构计算笔记</p>
+
+  <nav class="ph-stats" aria-label="站点统计">
+    <a class="ph-stat-item" href="/archives/">
+      <span class="ph-stat-count">49</span>
+      <span class="ph-stat-name">日志</span>
+    </a>
+    <a class="ph-stat-item" href="/categories/">
+      <span class="ph-stat-count">5</span>
+      <span class="ph-stat-name">分类</span>
+    </a>
+    <a class="ph-stat-item" href="/tags/">
+      <span class="ph-stat-count">109</span>
+      <span class="ph-stat-name">标签</span>
+    </a>
+  </nav>
+    <div class="ph-social">
+        <a class="ph-social-link" href="https://github.com/CharXL" title="GitHub" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>
+          <span>GitHub</span>
+        </a>
+    </div>
+</div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#CPU"><span class="nav-number">1.</span> <span class="nav-text">CPU</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%86%85%E5%AD%98"><span class="nav-number">2.</span> <span class="nav-text">内存</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%A3%81%E7%9B%98I-O"><span class="nav-number">3.</span> <span class="nav-text">磁盘I&#x2F;O</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%BD%91%E7%BB%9CI-O"><span class="nav-number">4.</span> <span class="nav-text">网络I&#x2F;O</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="CharXL"
+      src="/images/avatar.jpg">
+  <p class="site-author-name" itemprop="name">CharXL</p>
+  <div class="site-description" itemprop="description">个人技术学习笔记与系统架构沉淀</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">49</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+        <span class="site-state-item-count">5</span>
+        <span class="site-state-item-name">分类</span>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">109</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/CharXL" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;CharXL" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://charxl.github.io/2025/12/31/Linux%E6%80%A7%E8%83%BD%E5%88%86%E6%9E%90%E5%B7%A5%E5%85%B7%E5%92%8C%E6%96%B9%E6%B3%95/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.jpg">
+      <meta itemprop="name" content="CharXL">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="CharXL's Tech Notes">
+      <meta itemprop="description" content="个人技术学习笔记与系统架构沉淀">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="Linux 性能分析工具全景清单（CPU &#x2F; 内存 &#x2F; 磁盘 I&#x2F;O &#x2F; 网络 I&#x2F;O） | CharXL's Tech Notes">
+      <meta itemprop="description" content="CPU · top：内核&#x2F;用户进程占用CPU比例 · procinfo&#x2F;cat &#x2F;proc&#x2F;interrupts：查看中断次数和频率，造成中断数量较高的设备">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          Linux 性能分析工具全景清单（CPU / 内存 / 磁盘 I/O / 网络 I/O）
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2025-12-31 12:00:00" itemprop="dateCreated datePublished" datetime="2025-12-31T12:00:00+08:00">2025-12-31</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-23 16:15:48" itemprop="dateModified" datetime="2026-12-23T16:15:48+08:00">2026-12-23</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E5%BC%80%E5%8F%91%E4%B8%8E%E8%B0%83%E8%AF%95%E5%B7%A5%E5%85%B7/" itemprop="url" rel="index"><span itemprop="name">开发与调试工具</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>1.1k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>3 分钟</span>
+    </span>
+</div>
+
+            <div class="post-description">CPU · top：内核/用户进程占用CPU比例 · procinfo/cat /proc/interrupts：查看中断次数和频率，造成中断数量较高的设备</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h3 id="CPU"><a href="#CPU" class="headerlink" title="CPU"></a>CPU</h3><ul>
+<li><p>top：内核&#x2F;用户进程占用CPU比例</p>
+</li>
+<li><p>procinfo&#x2F;cat &#x2F;proc&#x2F;interrupts：查看中断次数和频率，造成中断数量较高的设备</p>
+</li>
+<li><p>oprofile：内核函数消耗时间和函数功能</p>
+</li>
+<li><p>time ：进程在内核和用户空间花费的时间</p>
+</li>
+<li><p>strace &#x2F;oprofile ：进程在那些系统调用上花费的时间</p>
+</li>
+<li><p>ltrace &#x2F; oprofile ：进程在那些函数花费的时间</p>
+</li>
+</ul>
+<h3 id="内存"><a href="#内存" class="headerlink" title="内存"></a>内存</h3><ul>
+<li><p>slabtop ：内核使用内存是否增加&#x2F;使用量过大</p>
+</li>
+<li><p>slabtop ：排序内核使用内存的对象情况，用于确定用于文件&#x2F;子系统</p>
+</li>
+<li><p>top &#x2F;ps ：查看物理内存是否增加</p>
+</li>
+</ul>
+<p><code>/proc/&lt;pid&gt;/status</code> 查看内存使用情况</p>
+<ul>
+<li><p>VmExe 值很大，则说明可执行文件本身很大，需要确定哪些函数文本比较大。</p>
+</li>
+<li><p>VmLib 很大，则说明应用程序使用了大量或者体积比较大的共享库，需要确定哪些库导致了 VmLib 很大。</p>
+</li>
+<li><p>VmData 较大并在增加，说明进程的数据区或堆在增加。</p>
+</li>
+</ul>
+<p>gdb attach进程，根据调用栈信息计算当前栈指针和前一个栈指针的差值，这个差值即为函数的栈容量，找到栈容量比较大的函数。</p>
+<p>memprof找到哪些函数分配了堆内存并观察哪些进程的堆内存在增加，确定是否存在不合理的分配或者内存泄漏问题。</p>
+<p><code>/proc/&lt;pid&gt;/maps</code> 查看进程使用了哪些共享库和以及这些库的大小，对于太大的共享库是否可能替换成大小更小的版本。或者某个库已经被其他进程加载到内存使用，只是版本不同，则可以改成共用一个版本。</p>
+<p>nm 命令排序进程符号大小，找出文本段较大的函数看是否可以删除或者减小其大小。</p>
+<p>ipcs查看共享内存信息，是否存在过大或者共享内存数量不断增加。</p>
+<p>ipcs -p查看哪些进程创建和使用了共享内存。对于共享内存过大问题，可以查看其程序代码看分配是否合理。对于共享内存数不断增加，是否存在创建后未删除等问题。</p>
+<h3 id="磁盘I-O"><a href="#磁盘I-O" class="headerlink" title="磁盘I&#x2F;O"></a>磁盘I&#x2F;O</h3><p>iotop找到产生大量 IO 的进程。</p>
+<p>strace 跟踪高 IO 进程与文件操作相关的系统调用，查看其调用详情和耗时时长，找到耗时长的读写操作。并通过其操作的文件描述符 fd 映射回磁盘上的文件，了解为什么需要读写这些文件，进而查看是否可以优化。</p>
+<h3 id="网络I-O"><a href="#网络I-O" class="headerlink" title="网络I&#x2F;O"></a>网络I&#x2F;O</h3><p><code>ethtool</code>查看网卡的最大流量限制</p>
+<p>iptraf 查看流经端口的流量是否饱和</p>
+<p>ifconfig&#x2F;ip 命令查看网络接口是否产生大量错误，如果是可能是硬件配置的有问题，联系网管帮忙排查解决。</p>
+<p>iptraf 查看流量类型（协议&#x2F;端口号）。</p>
+<p>netstat 查看是否有进程在流经该网络端口的流量。</p>
+<p>strace&#x2F;lsof 找到是哪个套接字产生了这些通信流量。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          
+
+<div class="post-copyright">
+<ul>
+  <li class="post-copyright-author">
+      <strong>本文作者： </strong>CharXL
+  </li>
+  <li class="post-copyright-link">
+      <strong>本文链接：</strong>
+      <a href="https://charxl.github.io/2025/12/31/Linux%E6%80%A7%E8%83%BD%E5%88%86%E6%9E%90%E5%B7%A5%E5%85%B7%E5%92%8C%E6%96%B9%E6%B3%95/" title="Linux 性能分析工具全景清单（CPU &#x2F; 内存 &#x2F; 磁盘 I&#x2F;O &#x2F; 网络 I&#x2F;O）">https://charxl.github.io/2025/12/31/Linux性能分析工具和方法/</a>
+  </li>
+  <li class="post-copyright-license">
+      <strong>版权声明： </strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" rel="noopener" target="_blank"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-SA</a> 许可协议。转载请注明出处！
+  </li>
+</ul>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/Linux/" rel="tag"><i class="fa fa-tag"></i> Linux</a>
+              <a href="/tags/%E6%80%A7%E8%83%BD%E5%88%86%E6%9E%90/" rel="tag"><i class="fa fa-tag"></i> 性能分析</a>
+              <a href="/tags/strace/" rel="tag"><i class="fa fa-tag"></i> strace</a>
+              <a href="/tags/top/" rel="tag"><i class="fa fa-tag"></i> top</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2025/12/31/Mermail%E7%BB%98%E5%88%B6%E6%97%B6%E5%BA%8F%E5%9B%BE(sequenceDiagram)/" rel="prev" title="Mermaid 时序图（sequenceDiagram）完整语法速查">
+                  <i class="fa fa-angle-left"></i> Mermaid 时序图（sequenceDiagram）完整语法速查
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2025/12/31/Docker/" rel="next" title="Docker 镜像、容器管理与 Dockerfile 构建常用命令速查">
+                  Docker 镜像、容器管理与 Dockerfile 构建常用命令速查 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-code"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">CharXL Tech Notes</span>
+  </div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">198k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">8:15</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

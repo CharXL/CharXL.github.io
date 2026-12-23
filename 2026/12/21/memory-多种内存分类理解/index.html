@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"charxl.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":256,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"github","dark":"atom-one-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"flat"},"fold":{"enable":false,"height":500},"language":true},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="✍️ 内存（Memory）指的是内存存储器，又称为主存，是CPU用来直接寻址和存储的空间，它相当于一座桥梁，用以负责诸如硬盘、主板、显卡等硬件上的数据与处理器之间数据交换处理，我们可以把内存看作数据缓存区，一个高速的缓存区。内存之所以称为内存，是相对于硬盘这些外存而言…">
+<meta property="og:type" content="article">
+<meta property="og:title" content="memory：多种内存分类理解">
+<meta property="og:url" content="https://charxl.github.io/2026/12/21/memory-%E5%A4%9A%E7%A7%8D%E5%86%85%E5%AD%98%E5%88%86%E7%B1%BB%E7%90%86%E8%A7%A3/index.html">
+<meta property="og:site_name" content="CharXL&#39;s Tech Notes">
+<meta property="og:description" content="✍️ 内存（Memory）指的是内存存储器，又称为主存，是CPU用来直接寻址和存储的空间，它相当于一座桥梁，用以负责诸如硬盘、主板、显卡等硬件上的数据与处理器之间数据交换处理，我们可以把内存看作数据缓存区，一个高速的缓存区。内存之所以称为内存，是相对于硬盘这些外存而言…">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-21T11:26:07.000Z">
+<meta property="article:modified_time" content="2026-12-23T08:15:48.818Z">
+<meta property="article:author" content="CharXL">
+<meta property="article:tag" content="memory">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://charxl.github.io/2026/12/21/memory-%E5%A4%9A%E7%A7%8D%E5%86%85%E5%AD%98%E5%88%86%E7%B1%BB%E7%90%86%E8%A7%A3/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://charxl.github.io/2026/12/21/memory-%E5%A4%9A%E7%A7%8D%E5%86%85%E5%AD%98%E5%88%86%E7%B1%BB%E7%90%86%E8%A7%A3/","path":"2026/12/21/memory-多种内存分类理解/","title":"memory：多种内存分类理解"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>memory：多种内存分类理解 | CharXL's Tech Notes</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/medium-zoom/1.1.0/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
+  <script async src="https://events.vercount.one/js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.18.4/katex.min.css" integrity="sha256-GAwtd9Q019pR1mJcUKlk1P1v29ubyHlqCgFsMMSZMfs=" crossorigin="anonymous">
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">CharXL's Tech Notes</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">底层系统 / 固件 / 驱动 / 异构计算笔记</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类<span class="badge">5</span></a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档<span class="badge">49</span></a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签<span class="badge">109</span></a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+<div class="profile-header-card">
+  <a href="/" class="ph-avatar-link" aria-label="CharXL's Tech Notes">
+    <img class="ph-avatar" src="/images/avatar.jpg" alt="CharXL">
+  </a>
+  <a href="/" class="ph-title">CharXL's Tech Notes</a>
+    <p class="ph-desc">底层系统 / 固件 / 驱动 / 异构计算笔记</p>
+
+  <nav class="ph-stats" aria-label="站点统计">
+    <a class="ph-stat-item" href="/archives/">
+      <span class="ph-stat-count">49</span>
+      <span class="ph-stat-name">日志</span>
+    </a>
+    <a class="ph-stat-item" href="/categories/">
+      <span class="ph-stat-count">5</span>
+      <span class="ph-stat-name">分类</span>
+    </a>
+    <a class="ph-stat-item" href="/tags/">
+      <span class="ph-stat-count">109</span>
+      <span class="ph-stat-name">标签</span>
+    </a>
+  </nav>
+    <div class="ph-social">
+        <a class="ph-social-link" href="https://github.com/CharXL" title="GitHub" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>
+          <span>GitHub</span>
+        </a>
+    </div>
+</div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%95%B0%E6%8D%AE%E5%AD%98%E5%82%A8%E6%96%B9%E5%BC%8F%E5%88%86%E7%B1%BB"><span class="nav-number">1.</span> <span class="nav-text">数据存储方式分类</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8F%8C%E7%A8%B3%E6%80%81%E8%A7%A6%E5%8F%91%E5%99%A8-Flip-Flop-%E5%AD%98%E5%82%A8"><span class="nav-number">1.1.</span> <span class="nav-text">双稳态触发器 (Flip-Flop) 存储</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%94%B5%E5%AE%B9%E5%85%85%E6%94%BE%E7%94%B5-Capacitor-%E5%AD%98%E5%82%A8"><span class="nav-number">1.2.</span> <span class="nav-text">电容充放电 (Capacitor) 存储</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%B5%AE%E6%A0%85%E6%9E%81%E6%99%B6%E4%BD%93%E7%AE%A1-Floating-Gate-%E5%AD%98%E5%82%A8"><span class="nav-number">1.3.</span> <span class="nav-text">浮栅极晶体管 (Floating Gate) 存储</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%96%B0%E5%9E%8B%E7%89%A9%E7%90%86%E6%80%81%E5%AD%98%E5%82%A8-Emerging-NVM"><span class="nav-number">1.4.</span> <span class="nav-text">新型物理态存储 (Emerging NVM)</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%AF%BB%E5%9D%80%E4%B8%8E%E8%AE%BF%E9%97%AE%E6%80%BB%E7%BA%BF%E6%96%B9%E5%BC%8F%E5%88%86%E7%B1%BB"><span class="nav-number">2.</span> <span class="nav-text">寻址与访问总线方式分类</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%8C%89%E5%AD%97%E8%8A%82-%E5%AD%97-%E9%9A%8F%E6%9C%BA%E5%AD%98%E5%8F%96-Random-Access"><span class="nav-number">2.1.</span> <span class="nav-text">按字节&#x2F;字 随机存取 (Random Access)</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%8C%89%E9%A1%B5-%E5%9D%97-%E5%AD%98%E5%8F%96-Block-Page-Access"><span class="nav-number">2.2.</span> <span class="nav-text">按页&#x2F;块 存取 (Block &#x2F; Page Access)</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8A%9F%E8%83%BD%E7%94%A8%E9%80%94%E5%88%86%E7%B1%BB"><span class="nav-number">3.</span> <span class="nav-text">功能用途分类</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%BC%93%E5%AD%98-Cache"><span class="nav-number">3.1.</span> <span class="nav-text">缓存 Cache</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%BB%E5%AD%98-%E7%B3%BB%E7%BB%9F%E5%86%85%E5%AD%98-Main-Memory"><span class="nav-number">3.2.</span> <span class="nav-text">主存 &#x2F; 系统内存 Main Memory</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%98%BE%E5%AD%98-Video-Memory-VRAM"><span class="nav-number">3.3.</span> <span class="nav-text">显存 Video Memory &#x2F; VRAM</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%A4%96%E5%AD%98-%E5%A4%A7%E5%AE%B9%E9%87%8F%E6%95%B0%E6%8D%AE%E5%AD%98%E5%82%A8-Mass-Storage"><span class="nav-number">3.4.</span> <span class="nav-text">外存 &#x2F; 大容量数据存储 Mass Storage</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9B%BA%E4%BB%B6-%E5%BC%95%E5%AF%BC%E4%BB%A3%E7%A0%81%E5%AD%98%E5%82%A8-Boot-Firmware-Storage"><span class="nav-number">3.5.</span> <span class="nav-text">固件 &#x2F; 引导代码存储 Boot &#x2F; Firmware Storage</span></a></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="CharXL"
+      src="/images/avatar.jpg">
+  <p class="site-author-name" itemprop="name">CharXL</p>
+  <div class="site-description" itemprop="description">个人技术学习笔记与系统架构沉淀</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">49</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+        <span class="site-state-item-count">5</span>
+        <span class="site-state-item-name">分类</span>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">109</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/CharXL" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;CharXL" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://charxl.github.io/2026/12/21/memory-%E5%A4%9A%E7%A7%8D%E5%86%85%E5%AD%98%E5%88%86%E7%B1%BB%E7%90%86%E8%A7%A3/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.jpg">
+      <meta itemprop="name" content="CharXL">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="CharXL's Tech Notes">
+      <meta itemprop="description" content="个人技术学习笔记与系统架构沉淀">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="memory：多种内存分类理解 | CharXL's Tech Notes">
+      <meta itemprop="description" content="✍️ 内存（Memory）指的是内存存储器，又称为主存，是CPU用来直接寻址和存储的空间，它相当于一座桥梁，用以负责诸如硬盘、主板、显卡等硬件上的数据与处理器之间数据交换处理，我们可以把内存看作数据缓存区，一个高速的缓存区。内存之所以称为内存，是相对于硬盘这些外存而言…">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          memory：多种内存分类理解
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-21 19:26:07" itemprop="dateCreated datePublished" datetime="2026-12-21T19:26:07+08:00">2026-12-21</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-23 16:15:48" itemprop="dateModified" datetime="2026-12-23T16:15:48+08:00">2026-12-23</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E8%8A%AF%E7%89%87%E6%9E%B6%E6%9E%84%E4%B8%8E%E7%A1%AC%E4%BB%B6/" itemprop="url" rel="index"><span itemprop="name">芯片架构与硬件</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>2.2k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>6 分钟</span>
+    </span>
+</div>
+
+            <div class="post-description">✍️ 内存（Memory）指的是内存存储器，又称为主存，是CPU用来直接寻址和存储的空间，它相当于一座桥梁，用以负责诸如硬盘、主板、显卡等硬件上的数据与处理器之间数据交换处理，我们可以把内存看作数据缓存区，一个高速的缓存区。内存之所以称为内存，是相对于硬盘这些外存而言…</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><blockquote>
+<p>✍️ 内存（Memory）指的是内存存储器，又称为主存，是CPU用来直接寻址和存储的空间，它相当于一座桥梁，用以负责诸如硬盘、主板、显卡等硬件上的数据与处理器之间数据交换处理，我们可以把内存看作数据缓存区，一个高速的缓存区。内存之所以称为内存，是相对于硬盘这些外存而言，我们要用的软件数据都安装存放在外存上，但是当我们运行他们时，就需要把这些软件的数据调入内存，才能运行顺畅，因为CPU和内存间的数据交换速度远高于和外存交换速度。 内存条是由内存芯片、电路板、金手指等部分组成的。</p>
+</blockquote>
+<h2 id="数据存储方式分类"><a href="#数据存储方式分类" class="headerlink" title="数据存储方式分类"></a>数据存储方式分类</h2><h3 id="双稳态触发器-Flip-Flop-存储"><a href="#双稳态触发器-Flip-Flop-存储" class="headerlink" title="双稳态触发器 (Flip-Flop) 存储"></a>双稳态触发器 (Flip-Flop) 存储</h3><p>代表介质： SRAM</p>
+<p>原理： 用 6 个晶体管（6T）组成一个逻辑闭环回路，互相锁住高低电平的状态。</p>
+<p>特点： 只要有电，状态就极其稳定，不需要刷新，读写速度逼近逻辑门的极限。但缺点是太占硅片面积（造价极其昂贵）。</p>
+<h3 id="电容充放电-Capacitor-存储"><a href="#电容充放电-Capacitor-存储" class="headerlink" title="电容充放电 (Capacitor) 存储"></a>电容充放电 (Capacitor) 存储</h3><p>代表介质： DRAM 家族 (DDR, LPDDR, GDDR)</p>
+<p>原理： 采用 1 个晶体管 + 1 个微小电容（1T1C）。电容有电荷代表 1，没电荷代表 0。</p>
+<p>特点： 结构极其简单，集成度极高（便宜、容量大）。致命弱点是电容会漏电，硬件控制器必须每隔几毫秒对它进行一次“动态刷新（Dynamic Refresh）”。</p>
+<h3 id="浮栅极晶体管-Floating-Gate-存储"><a href="#浮栅极晶体管-Floating-Gate-存储" class="headerlink" title="浮栅极晶体管 (Floating Gate) 存储"></a>浮栅极晶体管 (Floating Gate) 存储</h3><p>代表介质： NAND Flash, NOR Flash, EEPROM</p>
+<p>原理： 晶体管中间藏了一个被绝缘层完全包裹的“浮栅”。写入时，施加高压利用量子隧道效应把电子硬塞进去；断电后电子跑不出来，数据从而永久保存。</p>
+<p>特点： 写入和擦除非常暴力（需要高压），因此写入速度慢，且有物理寿命限制（P&#x2F;E Cycle，绝缘层会被高压逐渐击穿）。</p>
+<h3 id="新型物理态存储-Emerging-NVM"><a href="#新型物理态存储-Emerging-NVM" class="headerlink" title="新型物理态存储 (Emerging NVM)"></a>新型物理态存储 (Emerging NVM)</h3><p>代表介质： MRAM, PCM, ReRAM</p>
+<p>原理： 不靠电荷，而是靠材料物理状态的改变（如磁极子方向、晶体相变、电阻阻值突变）来记忆 0 和 1。</p>
+<p>特点： 试图同时结合 SRAM 的高速度与 Flash 的非易失性，目前多用于前沿实验室和少数特殊航天&#x2F;车规芯片。</p>
+<h2 id="寻址与访问总线方式分类"><a href="#寻址与访问总线方式分类" class="headerlink" title="寻址与访问总线方式分类"></a>寻址与访问总线方式分类</h2><h3 id="按字节-字-随机存取-Random-Access"><a href="#按字节-字-随机存取-Random-Access" class="headerlink" title="按字节&#x2F;字 随机存取 (Random Access)"></a>按字节&#x2F;字 随机存取 (Random Access)</h3><p>代表介质： SRAM, DRAM, NOR Flash, EEPROM</p>
+<p>原理： 介质拥有完整的地址线和数据线。CPU 的 PC 指针指到哪，它就能立刻在总线上吐出那个字节的数据。</p>
+<p>核心特性： 支持 XIP (Execute In Place，片上执行)。CPU 可以直接把存放在里面的代码当作指令来逐条运行。</p>
+<h3 id="按页-块-存取-Block-Page-Access"><a href="#按页-块-存取-Block-Page-Access" class="headerlink" title="按页&#x2F;块 存取 (Block &#x2F; Page Access)"></a>按页&#x2F;块 存取 (Block &#x2F; Page Access)</h3><p>代表介质： NAND Flash</p>
+<p>原理： 介质内部是复杂的阵列，没有供 CPU 直接寻址的引脚。必须向它的控制器发送“命令字 + 地址字”，它才会像吐沙子一样吐出一大块（如 4KB&#x2F;8KB）的数据。</p>
+<p>核心特性： 绝对不支持 XIP。存放在里面的代码不能直接运行，必须先由 DMA 搬运到 DRAM 或 SRAM 里，CPU 才能执行。</p>
+<h2 id="功能用途分类"><a href="#功能用途分类" class="headerlink" title="功能用途分类"></a>功能用途分类</h2><h3 id="缓存-Cache"><a href="#缓存-Cache" class="headerlink" title="缓存 Cache"></a>缓存 Cache</h3><p>核心特点： 速度极快，容量极小，成本极高。通常直接集成在 CPU&#x2F;GPU 芯片内部，对程序员通常是透明的。</p>
+<p>硬件介质： SRAM (Static RAM，静态随机存取存储器)</p>
+<p>常见层级： L1 Cache、L2 Cache、L3 Cache。</p>
+<h3 id="主存-系统内存-Main-Memory"><a href="#主存-系统内存-Main-Memory" class="headerlink" title="主存 &#x2F; 系统内存 Main Memory"></a>主存 &#x2F; 系统内存 Main Memory</h3><p>核心特点： 速度快，容量适中。负责存放 CPU 当前正在执行的程序代码和运行数据。掉电易失。</p>
+<p>硬件介质： DRAM (Dynamic RAM，动态随机存取存储器) 家族。</p>
+<p>具体分类：</p>
+<ul>
+<li>DDR (SDRAM)： 标准台式机、服务器的内存条。注重绝对性能和扩展性。</li>
+<li>LPDDR (Low Power DDR)： 手机、平板、轻薄本和嵌入式 SoC 的内存。注重低功耗，通常直接焊在主板上甚至与 SoC 封装在一起（POP 封装）。</li>
+</ul>
+<h3 id="显存-Video-Memory-VRAM"><a href="#显存-Video-Memory-VRAM" class="headerlink" title="显存 Video Memory &#x2F; VRAM"></a>显存 Video Memory &#x2F; VRAM</h3><p>核心特点： 为 GPU 处理图形和并行计算设计。它的延迟要求不如 CPU 主存那么苛刻，但对并发吞吐量（Bandwidth）要求极其变态。</p>
+<p>硬件介质： 专用的 DRAM。</p>
+<p>具体分类：</p>
+<ul>
+<li>GDDR (Graphics DDR)： 如 GDDR6，常用于独立显卡，引脚多，频率极高。</li>
+<li>HBM (High Bandwidth Memory)： 采用 3D 堆叠技术，直接和 GPU 封装在同一个基板上，目前 AI 算力卡（如 Nvidia H100）的标配。</li>
+</ul>
+<h3 id="外存-大容量数据存储-Mass-Storage"><a href="#外存-大容量数据存储-Mass-Storage" class="headerlink" title="外存 &#x2F; 大容量数据存储 Mass Storage"></a>外存 &#x2F; 大容量数据存储 Mass Storage</h3><p>核心特点： 速度较慢，容量极大，成本最低。掉电非易失，用于长期保存操作系统、App 和用户文件。</p>
+<p>硬件介质： 主要是 NAND Flash（以及传统的机械硬盘 HDD）。</p>
+<p>具体分类（按接口和封装形态）：</p>
+<ul>
+<li>eMMC： 早期智能手机、低端平板、电视盒子常用的存储芯片（NAND + 控制器）。</li>
+<li>UFS： eMMC 的现代替代品，全双工读写，速度极快，目前中高端智能手机的标配。</li>
+<li>SSD (固态硬盘)： PC 和服务器使用，底层是 NAND Flash，接口通常为 PCIe&#x2F;NVMe 或 SATA。</li>
+</ul>
+<h3 id="固件-引导代码存储-Boot-Firmware-Storage"><a href="#固件-引导代码存储-Boot-Firmware-Storage" class="headerlink" title="固件 &#x2F; 引导代码存储 Boot &#x2F; Firmware Storage"></a>固件 &#x2F; 引导代码存储 Boot &#x2F; Firmware Storage</h3><p>核心特点： 容量小，写入慢，但读取极快，且支持 XIP（Execute In Place，芯片内执行）。CPU 刚上电时可以直接从这里面逐条读取并运行代码（无需先搬运到 RAM 里）。</p>
+<p>硬件介质： NOR Flash、EEPROM、ROM。</p>
+<p>常见用途： 存放主板 BIOS、路由器的固件、底层微控制器的 Bootloader，挂载的 Flash 设备。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          
+
+<div class="post-copyright">
+<ul>
+  <li class="post-copyright-author">
+      <strong>本文作者： </strong>CharXL
+  </li>
+  <li class="post-copyright-link">
+      <strong>本文链接：</strong>
+      <a href="https://charxl.github.io/2026/12/21/memory-%E5%A4%9A%E7%A7%8D%E5%86%85%E5%AD%98%E5%88%86%E7%B1%BB%E7%90%86%E8%A7%A3/" title="memory：多种内存分类理解">https://charxl.github.io/2026/12/21/memory-多种内存分类理解/</a>
+  </li>
+  <li class="post-copyright-license">
+      <strong>版权声明： </strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" rel="noopener" target="_blank"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-SA</a> 许可协议。转载请注明出处！
+  </li>
+</ul>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/memory/" rel="tag"><i class="fa fa-tag"></i> memory</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/21/rpmsg-%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86%E4%B8%8ELinux%E5%8E%9F%E7%94%9F%E6%A1%86%E6%9E%B6%E9%80%9A%E4%BF%A1%E6%B5%81%E7%A8%8B%E5%AD%A6%E4%B9%A0/" rel="prev" title="rpmsg：基础知识与Linux原生框架通信流程学习">
+                  <i class="fa fa-angle-left"></i> rpmsg：基础知识与Linux原生框架通信流程学习
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/21/address-%E5%AF%84%E5%AD%98%E5%99%A8%E5%9C%B0%E5%9D%80%E5%92%8C%E8%AE%BE%E5%A4%87%E5%9C%B0%E5%9D%80/" rel="next" title="address：寄存器地址和设备地址">
+                  address：寄存器地址和设备地址 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-code"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">CharXL Tech Notes</span>
+  </div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">198k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">8:15</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

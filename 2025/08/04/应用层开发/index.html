@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"charxl.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":256,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"github","dark":"atom-one-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"flat"},"fold":{"enable":false,"height":500},"language":true},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="gcc常用选项 · 将文件制作成静态库 · 将文件制作成动态库">
+<meta property="og:type" content="article">
+<meta property="og:title" content="嵌入式 Linux 应用层开发笔记（文件 I&#x2F;O、Framebuffer、输入与网络）">
+<meta property="og:url" content="https://charxl.github.io/2025/08/04/%E5%BA%94%E7%94%A8%E5%B1%82%E5%BC%80%E5%8F%91/index.html">
+<meta property="og:site_name" content="CharXL&#39;s Tech Notes">
+<meta property="og:description" content="gcc常用选项 · 将文件制作成静态库 · 将文件制作成动态库">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY01.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY02.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY03.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY04.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY05.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY06.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY07.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY08.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY09.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY10.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY11.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY12.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY13.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY14.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY15.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY16.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY17.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY18.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY19.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY20.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY21.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY22.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY23.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY24.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY25.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY26.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY27.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY28.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY29.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY30.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY31.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY32.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY33.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY34.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY35.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY36.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY37.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY38.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY39.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY40.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY41.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY42.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY43.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY44.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY45.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY46.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-980d1871/YY47.png">
+<meta property="article:published_time" content="2025-08-04T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-23T08:15:48.801Z">
+<meta property="article:author" content="CharXL">
+<meta property="article:tag" content="嵌入式Linux">
+<meta property="article:tag" content="Linux应用开发">
+<meta property="article:tag" content="文件IO">
+<meta property="article:tag" content="Framebuffer">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://charxl.github.io/images/posts/post-980d1871/YY01.png">
+
+
+<link rel="canonical" href="https://charxl.github.io/2025/08/04/%E5%BA%94%E7%94%A8%E5%B1%82%E5%BC%80%E5%8F%91/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://charxl.github.io/2025/08/04/%E5%BA%94%E7%94%A8%E5%B1%82%E5%BC%80%E5%8F%91/","path":"2025/08/04/应用层开发/","title":"嵌入式 Linux 应用层开发笔记（文件 I/O、Framebuffer、输入与网络）"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>嵌入式 Linux 应用层开发笔记（文件 I/O、Framebuffer、输入与网络） | CharXL's Tech Notes</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/medium-zoom/1.1.0/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
+  <script async src="https://events.vercount.one/js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.18.4/katex.min.css" integrity="sha256-GAwtd9Q019pR1mJcUKlk1P1v29ubyHlqCgFsMMSZMfs=" crossorigin="anonymous">
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">CharXL's Tech Notes</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">底层系统 / 固件 / 驱动 / 异构计算笔记</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类<span class="badge">5</span></a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档<span class="badge">49</span></a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签<span class="badge">109</span></a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+<div class="profile-header-card">
+  <a href="/" class="ph-avatar-link" aria-label="CharXL's Tech Notes">
+    <img class="ph-avatar" src="/images/avatar.jpg" alt="CharXL">
+  </a>
+  <a href="/" class="ph-title">CharXL's Tech Notes</a>
+    <p class="ph-desc">底层系统 / 固件 / 驱动 / 异构计算笔记</p>
+
+  <nav class="ph-stats" aria-label="站点统计">
+    <a class="ph-stat-item" href="/archives/">
+      <span class="ph-stat-count">49</span>
+      <span class="ph-stat-name">日志</span>
+    </a>
+    <a class="ph-stat-item" href="/categories/">
+      <span class="ph-stat-count">5</span>
+      <span class="ph-stat-name">分类</span>
+    </a>
+    <a class="ph-stat-item" href="/tags/">
+      <span class="ph-stat-count">109</span>
+      <span class="ph-stat-name">标签</span>
+    </a>
+  </nav>
+    <div class="ph-social">
+        <a class="ph-social-link" href="https://github.com/CharXL" title="GitHub" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>
+          <span>GitHub</span>
+        </a>
+    </div>
+</div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#gcc%E5%B8%B8%E7%94%A8%E9%80%89%E9%A1%B9"><span class="nav-number">1.</span> <span class="nav-text">gcc常用选项</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#makefile"><span class="nav-number">2.</span> <span class="nav-text">makefile</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#makefile-1"><span class="nav-number">2.1.</span> <span class="nav-text">makefile</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#makefile%E7%AE%80%E4%BB%8B"><span class="nav-number">2.1.1.</span> <span class="nav-text">makefile简介</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E4%B9%A6%E5%86%99%E8%A7%84%E5%88%99"><span class="nav-number">2.1.2.</span> <span class="nav-text">书写规则</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E4%B9%A6%E5%86%99%E5%91%BD%E4%BB%A4"><span class="nav-number">2.1.3.</span> <span class="nav-text">书写命令</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E4%BD%BF%E7%94%A8%E5%8F%98%E9%87%8F"><span class="nav-number">2.1.4.</span> <span class="nav-text">使用变量</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E6%9D%A1%E4%BB%B6%E5%88%A4%E6%96%AD"><span class="nav-number">2.1.5.</span> <span class="nav-text">条件判断</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E5%87%BD%E6%95%B0"><span class="nav-number">2.1.6.</span> <span class="nav-text">函数</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#make%E7%9A%84%E8%BF%90%E8%A1%8C"><span class="nav-number">2.1.7.</span> <span class="nav-text">make的运行</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E9%9A%90%E5%90%AB%E8%A7%84%E5%88%99"><span class="nav-number">2.1.8.</span> <span class="nav-text">隐含规则</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#%E4%BD%BF%E7%94%A8-make-%E6%9B%B4%E6%96%B0%E5%87%BD%E6%95%B0%E5%BA%93%E6%96%87%E4%BB%B6"><span class="nav-number">2.1.9.</span> <span class="nav-text">使用 make 更新函数库文件</span></a></li></ol></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%96%87%E4%BB%B6I-O"><span class="nav-number">3.</span> <span class="nav-text">文件I&#x2F;O</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%A1%A8%E6%A0%BC%E5%A4%84%E7%90%86"><span class="nav-number">4.</span> <span class="nav-text">表格处理</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%96%87%E4%BB%B6IO%E7%B3%BB%E7%BB%9F%E8%B0%83%E7%94%A8%E5%86%85%E9%83%A8%E6%9C%BA%E5%88%B6"><span class="nav-number">5.</span> <span class="nav-text">文件IO系统调用内部机制</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#dup%E5%87%BD%E6%95%B0%E4%BD%BF%E7%94%A8"><span class="nav-number">6.</span> <span class="nav-text">dup函数使用</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Framebuffer%E5%BA%94%E7%94%A8%E7%BC%96%E7%A8%8B"><span class="nav-number">7.</span> <span class="nav-text">Framebuffer应用编程</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%AD%97%E7%AC%A6%E7%BC%96%E7%A0%81%E6%96%B9%E5%BC%8F"><span class="nav-number">8.</span> <span class="nav-text">字符编码方式</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%A4%E5%8F%89%E7%BC%96%E8%AF%91%E7%A8%8B%E5%BA%8F"><span class="nav-number">9.</span> <span class="nav-text">交叉编译程序</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%A4%B4%E6%96%87%E4%BB%B6%E9%97%AE%E9%A2%98%EF%BC%8C%E7%BC%96%E8%AF%91%E6%97%B6%E6%89%BE%E4%B8%8D%E5%88%B0%E5%A4%B4%E6%96%87%E4%BB%B6"><span class="nav-number">9.1.</span> <span class="nav-text">头文件问题，编译时找不到头文件\</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%BA%93%E6%96%87%E4%BB%B6%E9%97%AE%E9%A2%98%EF%BC%8C%E9%93%BE%E6%8E%A5%E6%97%B6XXX%E5%87%BD%E6%95%B0%E6%9C%AA%E5%AE%9A%E4%B9%89"><span class="nav-number">9.2.</span> <span class="nav-text">库文件问题，链接时XXX函数未定义</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%BF%90%E8%A1%8C%E9%97%AE%E9%A2%98%EF%BC%8C%E8%BF%90%E8%A1%8C%E7%A8%8B%E5%BA%8F%E6%97%B6%E6%89%BE%E4%B8%8D%E5%88%B0%E5%BA%93"><span class="nav-number">9.3.</span> <span class="nav-text">运行问题，运行程序时找不到库</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%BE%93%E5%85%A5%E7%B3%BB%E7%BB%9F%E9%A9%B1%E5%8A%A8"><span class="nav-number">10.</span> <span class="nav-text">输入系统驱动</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%8E%B7%E5%8F%96%E8%AE%BE%E5%A4%87%E4%BF%A1%E6%81%AF"><span class="nav-number">11.</span> <span class="nav-text">获取设备信息</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%94%B5%E9%98%BB%E5%B1%8F%E5%92%8C%E7%94%B5%E5%AE%B9%E5%B1%8F"><span class="nav-number">12.</span> <span class="nav-text">电阻屏和电容屏</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#tslib%E6%A1%86%E6%9E%B6"><span class="nav-number">13.</span> <span class="nav-text">tslib框架</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%BD%91%E7%BB%9C%E9%80%9A%E4%BF%A1"><span class="nav-number">14.</span> <span class="nav-text">网络通信</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%A4%9A%E7%BA%BF%E7%A8%8B%E7%BC%96%E7%A8%8B"><span class="nav-number">15.</span> <span class="nav-text">多线程编程</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%B2%E5%8F%A3%E5%BA%94%E7%94%A8%E7%A8%8B%E5%BA%8F"><span class="nav-number">16.</span> <span class="nav-text">串口应用程序</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#TTY%E9%A9%B1%E5%8A%A8%E4%BD%93%E7%B3%BB"><span class="nav-number">17.</span> <span class="nav-text">TTY驱动体系</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%B2%E5%8F%A3%E7%BC%96%E7%A8%8B"><span class="nav-number">18.</span> <span class="nav-text">串口编程</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#I2C%E5%8D%8F%E8%AE%AE"><span class="nav-number">19.</span> <span class="nav-text">I2C协议</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#SMBus%E5%8D%8F%E8%AE%AE"><span class="nav-number">20.</span> <span class="nav-text">SMBus协议</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#I2C%E7%A8%8B%E5%BA%8F%E7%BC%96%E5%86%99"><span class="nav-number">21.</span> <span class="nav-text">I2C程序编写</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%BC%96%E5%86%99%E5%BA%94%E7%94%A8%E7%A8%8B%E5%BA%8F%E7%9B%B4%E6%8E%A5%E8%AE%BF%E9%97%AEEEPROM"><span class="nav-number">22.</span> <span class="nav-text">编写应用程序直接访问EEPROM</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="CharXL"
+      src="/images/avatar.jpg">
+  <p class="site-author-name" itemprop="name">CharXL</p>
+  <div class="site-description" itemprop="description">个人技术学习笔记与系统架构沉淀</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">49</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+        <span class="site-state-item-count">5</span>
+        <span class="site-state-item-name">分类</span>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">109</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/CharXL" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;CharXL" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://charxl.github.io/2025/08/04/%E5%BA%94%E7%94%A8%E5%B1%82%E5%BC%80%E5%8F%91/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.jpg">
+      <meta itemprop="name" content="CharXL">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="CharXL's Tech Notes">
+      <meta itemprop="description" content="个人技术学习笔记与系统架构沉淀">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="嵌入式 Linux 应用层开发笔记（文件 I&#x2F;O、Framebuffer、输入与网络） | CharXL's Tech Notes">
+      <meta itemprop="description" content="gcc常用选项 · 将文件制作成静态库 · 将文件制作成动态库">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          嵌入式 Linux 应用层开发笔记（文件 I/O、Framebuffer、输入与网络）
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2025-08-04 12:00:00" itemprop="dateCreated datePublished" datetime="2025-08-04T12:00:00+08:00">2025-08-04</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-23 16:15:48" itemprop="dateModified" datetime="2026-12-23T16:15:48+08:00">2026-12-23</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E5%90%AF%E5%8A%A8%E4%B8%8E%E7%B3%BB%E7%BB%9F%E5%BA%95%E5%B1%82/" itemprop="url" rel="index"><span itemprop="name">启动与系统底层</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>15k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>37 分钟</span>
+    </span>
+</div>
+
+            <div class="post-description">gcc常用选项 · 将文件制作成静态库 · 将文件制作成动态库</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h2 id="gcc常用选项"><a href="#gcc常用选项" class="headerlink" title="gcc常用选项"></a>gcc常用选项</h2><p>将文件制作成静态库</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">gcc <span class="attr">-c</span> <span class="attr">-o</span> mian.o mian.c</span><br><span class="line">gcc <span class="attr">-c</span> <span class="attr">-o</span> sub.o sub.c</span><br><span class="line">ar crs libsub.a sub.o <span class="comment"># sub2.o sub3.o (可以生成多个.o静态库）</span></span><br><span class="line">gcc <span class="attr">-o</span> <span class="built_in">test</span> main.o libsub.a</span><br><span class="line"><span class="comment"># 如果.a不在当前目录下，需要指定他的绝对路径或相对路径 -I参数</span></span><br></pre></td></tr></table></figure>
+
+<p>将文件制作成动态库</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">gcc <span class="attr">-c</span> <span class="attr">-o</span> mian.o mian.c</span><br><span class="line">gcc <span class="attr">-c</span> <span class="attr">-o</span> sub.o sub.c</span><br><span class="line">gcc <span class="attr">-shared</span> <span class="attr">-o</span> libsub.so sub.o <span class="comment"># sub2.o sub3.o (可以生成多个.o动态库）</span></span><br><span class="line">gcc <span class="attr">-o</span> <span class="built_in">test</span> main.o libsub.a <span class="comment"># 方式一</span></span><br><span class="line">gcc <span class="attr">-o</span> <span class="built_in">test</span> mian.o <span class="attr">-lsub</span> <span class="attr">-L</span> /libsub.so/所在目录/ <span class="comment"># 方式二</span></span><br><span class="line"><span class="comment"># 通过去LIBRARY_PATH查找</span></span><br><span class="line"><span class="comment"># 解决方法1：通过-L /libsub.so/所在目录/</span></span><br><span class="line"><span class="comment"># 解决方法2: 将文件添加到对应目录下 (例子：当前路径./）</span></span><br><span class="line"><span class="built_in">export</span> LD_LIBRARY_PATH=<span class="variable">$LD_LIBRARY_PATH</span>:./</span><br></pre></td></tr></table></figure>
+
+<p>好用的操作</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 查看预处理结果</span></span><br><span class="line">gcc <span class="attr">-E</span> main.c</span><br><span class="line"><span class="comment"># 列出头文件目录 库目录</span></span><br><span class="line"><span class="built_in">echo</span> <span class="string">&#x27;main()&#123;&#125;&#x27;</span> | gcc <span class="attr">-E</span> <span class="attr">-v</span> -</span><br><span class="line"><span class="comment"># 生成依赖文件abc.dep</span></span><br><span class="line">gcc <span class="attr">-Wp</span>,-MD,abc.dep <span class="attr">-c</span> <span class="attr">-o</span> mian.o main.c</span><br><span class="line"><span class="comment"># 将所有宏展开，存在1.txt</span></span><br><span class="line">gcc <span class="attr">-E</span> <span class="attr">-dM</span> main.c &gt; 1.txt</span><br><span class="line"><span class="comment"># 打印依赖</span></span><br><span class="line">gcc <span class="attr">-M</span> c.c</span><br><span class="line"><span class="comment"># 打印依赖并写入文件c.d</span></span><br><span class="line">gcc <span class="attr">-M</span> <span class="attr">-MF</span> c.d c.c</span><br><span class="line"><span class="comment"># 编译c.o并打印依赖并写入文件c.d</span></span><br><span class="line">gcc <span class="attr">-c</span> <span class="attr">-o</span> c.d c.c <span class="attr">-MD</span> <span class="attr">-MF</span> c.d</span><br></pre></td></tr></table></figure>
+
+<h2 id="makefile"><a href="#makefile" class="headerlink" title="makefile"></a>makefile</h2><p>makefile中的命令通过<strong>判断目标和依赖之间的时间差异</strong>来确定是否更新&#x2F;执行命令</p>
+<h3 id="makefile-1"><a href="#makefile-1" class="headerlink" title="makefile"></a><strong>makefile</strong></h3><p><img src="/images/posts/post-980d1871/YY01.png" alt="YY01"></p>
+<ul>
+<li><p><strong>make工具</strong>：它可以帮助我们找出项目里面修改变更过的文件，并根据依赖关系，找出受修改影响的其他相关文件，然后对这些文件按照规则进行单独的编译，这样一来，就能避免重新编译项目的所有的文件。</p>
+</li>
+<li><p><strong>Makefile文件</strong>：上面提到的规则、依赖关系主要是定义在这个Makefile文件中的，我们在其中合理地定义好文件的依赖关系之后，make工具就能精准地进行编译工作。</p>
+</li>
+</ul>
+<p><img src="/images/posts/post-980d1871/YY02.png" alt="YY02"></p>
+<p><img src="/images/posts/post-980d1871/YY03.png" alt="YY03"></p>
+<h4 id="makefile简介"><a href="#makefile简介" class="headerlink" title="makefile简介"></a>makefile简介</h4><p><img src="/images/posts/post-980d1871/YY04.png" alt="YY04"></p>
+<p><strong>makefile中最核心的内容：prerequisites中如果有一个以上的文件比target文件要新的话，recipe所定义的命令就会被执行。</strong></p>
+<h5 id="make是如何工作的："><a href="#make是如何工作的：" class="headerlink" title="make是如何工作的："></a>make是如何工作的：</h5><ol>
+<li><p>make 会在当前目录下找名字叫“Makefile”或“makefile”的文件。</p>
+</li>
+<li><p>如果找到，它会找文件中的第一个目标文件（target），在上面的例子中，他会找到“edit”这个文件，并把这个文件作为最终的目标文件。</p>
+</li>
+<li><p>如果 edit 文件不存在，或是 edit 所依赖的后面的 .o 文件的文件修改时间要比 edit 这个文件新，那么，他就会执行后面所定义的命令来生成 edit 这个文件。</p>
+</li>
+<li><p>如果 edit 所依赖的 .o 文件也不存在，那么 make 会在当前文件中找目标为 .o 文件的依赖性，如果找到则再根据那一个规则生成 .o 文件。（这有点像一个堆栈的过程）</p>
+</li>
+<li><p>当然，你的 C 文件和头文件是存在的啦，于是 make 会生成 .o 文件，然后再用 .o 文件生成 make的终极任务，也就是可执行文件 edit 了。</p>
+</li>
+</ol>
+<p>makefile中主要包含：显式规则、隐式规则、变量定义、指令和注释</p>
+<h5 id="GNU的make工作执行步骤"><a href="#GNU的make工作执行步骤" class="headerlink" title="GNU的make工作执行步骤"></a>GNU的make工作执行步骤</h5><p>阶段一：</p>
+<ol>
+<li><p>读入所有的 Makefile。</p>
+</li>
+<li><p>读入被 include 的其它 Makefile。</p>
+</li>
+<li><p>初始化文件中的变量。</p>
+</li>
+<li><p>推导隐式规则，并分析所有规则。</p>
+</li>
+<li><p>为所有的目标文件创建依赖关系链。</p>
+</li>
+</ol>
+<p>阶段二：</p>
+<ol>
+<li><p>根据依赖关系，决定哪些目标要重新生成。</p>
+</li>
+<li><p>执行生成命令。</p>
+</li>
+</ol>
+<h4 id="书写规则"><a href="#书写规则" class="headerlink" title="书写规则"></a>书写规则</h4><p>规则包含两个部分：依赖关系、生成目标的方法</p>
+<p>Makefile 中只应该有一个最终目标，其它的目标都是被这个目标所连带出来的，<strong>要让 make 知道你的最终目标(第一条规则中的目标)是什么。</strong></p>
+<p>规则的语法：</p>
+<p><img src="/images/posts/post-980d1871/YY05.png" alt="YY05"></p>
+<p>通配符：*（匹配任意长度字符串）、？（匹配一个字符）、~（用户主目录或其他用户主目录）</p>
+<p>文件搜寻：写入到VPATH特殊变量中，以：作为路径分隔</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">VPATH = src:../headers</span><br></pre></td></tr></table></figure>
+
+<p>或者vpath关键字：指定不同的文件在不同的搜索目录中</p>
+<p><img src="/images/posts/post-980d1871/YY06.png" alt="YY06"></p>
+<p>其中\需要包含%字符（匹配0或者若干个字符）</p>
+<p>伪目标.PHONY</p>
+<p>自动化变量$@：表示目前规则中所有的目标的集合</p>
+<p><img src="/images/posts/post-980d1871/YY07.png" alt="YY07"></p>
+<p>静态模式：</p>
+<p><img src="/images/posts/post-980d1871/YY08.png" alt="YY08"></p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">objects = foo.<span class="property">o</span> bar.<span class="property">o</span></span><br><span class="line"><span class="built_in">all</span>: $(objects)</span><br><span class="line"></span><br><span class="line">$(objects): %.<span class="property">o</span>: %.<span class="property">c</span></span><br><span class="line">$(CC) -c $(CFLAGS) $&lt; -o $@</span><br><span class="line"><span class="comment"># $&lt;表示第一个依赖文件，$@表示目标集，$^表示当前规则的所有依赖文件</span></span><br><span class="line"><span class="comment">##########等价于###########</span></span><br><span class="line">foo.<span class="property">o</span> : foo.<span class="property">c</span></span><br><span class="line">$(CC) -c $(CFLAGS) foo.<span class="property">c</span> -o foo.<span class="property">o</span></span><br><span class="line">bar.<span class="property">o</span> : bar.<span class="property">c</span></span><br><span class="line">$(CC) -c $(CFLAGS) bar.<span class="property">c</span> -o bar.<span class="property">o</span></span><br></pre></td></tr></table></figure>
+
+<p>自动生成依赖性，-M&#x2F;-MM参数：</p>
+<p><img src="/images/posts/post-980d1871/YY09.png" alt="YY09"></p>
+<p>.d 文件中就存放对应 .c 文件的依赖关系。</p>
+<p><img src="/images/posts/post-980d1871/YY10.png" alt="YY10"></p>
+<h4 id="书写命令"><a href="#书写命令" class="headerlink" title="书写命令"></a>书写命令</h4><p>make参数：<br>-n&#x2F;- -just-print，显示命令，但不执行<br>-s&#x2F;- -silent&#x2F;- -quiet，全面禁止命令的显示</p>
+<p>要让上一条命令的结果应用在下一条命令时，应该使用分号分隔这两条命令。</p>
+<p>定义命令包：如果 Makefile 中出现一些相同命令序列，那么我们可以为这些相同的命令序列定义一个变量。定义<br>这种命令序列的语法以 define 开始，以 endef 结束，</p>
+<h4 id="使用变量"><a href="#使用变量" class="headerlink" title="使用变量"></a>使用变量</h4><p>变量可以使用在许多地方，如规则中的“目标”、“依赖”、“命令”以及新的变量中。</p>
+<p>&#x3D;、:&#x3D;、?&#x3D;、+&#x3D;的含义</p>
+<p>替换变量中的共有的部分，其格式是 $(var:a&#x3D;b) 或是 ${var:a&#x3D;b}<br>把变量“var”中所有以“a”字串“结尾”的“a”替换成“b”字串。</p>
+<p>override指令：确保在makefile中对变量的赋值不会被命令行变量覆盖</p>
+<p>命令包：使用define关键字设置多个变量</p>
+<p>目标变量（局部变量，只在这条规则以及连带规则中有效）</p>
+<p><img src="/images/posts/post-980d1871/YY11.png" alt="YY11"></p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># CFLAGS = -g只在这部分有效</span></span><br><span class="line">prog : CFLAGS = <span class="attr">-g</span></span><br><span class="line">prog : prog.o foo.o bar.o</span><br><span class="line">$(CC) $(CFLAGS) prog.o foo.o bar.o</span><br><span class="line"></span><br><span class="line"><span class="comment"># 在这部分无效，$(CFLAGS)是其他变量</span></span><br><span class="line">prog.o : prog.c</span><br><span class="line">$(CC) $(CFLAGS) prog.c</span><br></pre></td></tr></table></figure>
+
+<h4 id="条件判断"><a href="#条件判断" class="headerlink" title="条件判断"></a>条件判断</h4><p><img src="/images/posts/post-980d1871/YY12.png" alt="YY12"></p>
+<p>\ 表示条件关键字，如 ifeq 。这个关键字有四个</p>
+<p>ifeq、ifneq、ifdef、ifndef</p>
+<p>make 是在<strong>读取 Makefile 时</strong>就计算条件表达式的值，并根据条件表达式的值来选择语句，所以，你最好不要把自动化变量（如 $@等）放入条件表达式中，因为<strong>自动化变量是在运行时</strong>才有的。</p>
+<h4 id="函数"><a href="#函数" class="headerlink" title="函数"></a>函数</h4><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 函数调用</span></span><br><span class="line">$( )</span><br><span class="line"><span class="variable">$&#123; &#125;</span></span><br></pre></td></tr></table></figure>
+
+<p>字符串处理函数<strong>subst</strong></p>
+<p>功能：把字串 \ 中的 \ 字符串替换成 \</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">$(subst ,,)</span><br><span class="line"><span class="comment"># 示例</span></span><br><span class="line"><span class="comment"># 把feet on the street中的ee替换成EE</span></span><br><span class="line"><span class="comment"># 返回结果是fEEt on the strEEt</span></span><br><span class="line">$(subst ee,EE,feet on the street)</span><br></pre></td></tr></table></figure>
+
+<p>模式字符串替换函数<strong>patsubst</strong></p>
+<p>功能：查找 \ 中的单词（单词以“空格”、“Tab”或“回车”“换行”分隔）是否符合模式\ ，如果匹配的话，则以 \ 替换。这里，\ 可以包括通配符 % ，表示任意长度的字串。如果 \ 中也包含 % ，那么，\ 中的这个 % 将是<br>\ 中的那个 % 所代表的字串。（可以用 \ 来转义，以 \% 来表示真实含义的 % 字符）</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">$(patsubst ,,)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 示例，</span></span><br><span class="line"><span class="comment"># 把字串 x.c.c bar.c 符合模式 %.c 的单词替换成 %.o</span></span><br><span class="line"><span class="comment"># 返回结果是 x.c.o bar.o</span></span><br><span class="line">$(patsubst %.c,%.o,x.c.c bar.c)</span><br></pre></td></tr></table></figure>
+
+<p>去空格函数<strong>strip</strong></p>
+<p>功能：去掉 \ 字串中开头和结尾的空字符。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">$(strip )</span><br><span class="line"></span><br><span class="line"><span class="comment"># 示例</span></span><br><span class="line"><span class="comment"># 把字串去掉开头和结尾的空格</span></span><br><span class="line"><span class="comment"># 结果是 a b c</span></span><br><span class="line">$(strip a b c )</span><br></pre></td></tr></table></figure>
+
+<p>查找字符串函数findstring</p>
+<p>功能：在字串 \ 中查找 \ 字串。</p>
+<h4 id="make的运行"><a href="#make的运行" class="headerlink" title="make的运行"></a>make的运行</h4><p><img src="/images/posts/post-980d1871/YY13.png" alt="YY13"></p>
+<p>-f&#x2F;–file 参数，让make执行指定的特殊名字的Makefile</p>
+<p>MAKECMDGOALS环境变量：会存放你所指定的终极目标的列表，如果在命令行上，你没有指定目标，那么，这个变量是空值</p>
+<p>书写makefile的目标规则：</p>
+<ul>
+<li><p>all: 这个伪目标是所有目标的目标，其功能一般是编译所有的目标。</p>
+</li>
+<li><p>clean: 这个伪目标功能是删除所有被 make 创建的文件。</p>
+</li>
+<li><p>install: 这个伪目标功能是安装已编译好的程序，其实就是把目标执行文件拷贝到指定的目标中去。</p>
+</li>
+<li><p>print: 这个伪目标的功能是例出改变过的源文件。</p>
+</li>
+<li><p>tar: 这个伪目标功能是把源程序打包备份。也就是一个 tar 文件。</p>
+</li>
+<li><p>dist: 这个伪目标功能是创建一个压缩文件，一般是把 tar 文件压成 Z 文件。或是 gz 文件。</p>
+</li>
+<li><p>TAGS: 这个伪目标功能是更新所有的目标，以备完整地重编译使用。</p>
+</li>
+<li><p>check 和 test: 这两个伪目标一般用来测试 makefile 的流程。</p>
+</li>
+</ul>
+<h4 id="隐含规则"><a href="#隐含规则" class="headerlink" title="隐含规则"></a>隐含规则</h4><p>隐含规则是 make 事先约定好的一些东西</p>
+<p>-r&#x2F;–no-builtin-rules参数来取消所有的预设置的隐含规则</p>
+<p>-R&#x2F;–no–builtin-variables 参数来取消你所定义的变量对隐含规则的作用</p>
+<p>产生最终目标过程中，所产生的中间目标文件会被以 rm -f 删除。</p>
+<p>定义模式规则：</p>
+<p>自动化变量：</p>
+<ul>
+<li><p>$@ : 表示规则中的目标文件集。在模式规则中，如果有多个目标，那么，$@ 就是匹配于目标中模式定义的集合。</p>
+</li>
+<li><p>$% : 仅当目标是函数库文件中，表示规则中的目标成员名。例如，如果一个目标是 foo.a(bar.o)，那么，$% 就是 bar.o ，$@ 就是 foo.a 。如果目标不是函数库文件（Unix 下是 .a ，Windows下是 .lib ），那么，其值为空。</p>
+</li>
+<li><p>$&lt; : 依赖目标中的第一个目标名字。如果依赖目标是以模式（即 % ）定义的，那么 $&lt; 将是符合模式的一系列的文件集。注意，其是一个一个取出来的。</p>
+</li>
+<li><p>$? : 所有比目标新的依赖目标的集合。以空格分隔。</p>
+</li>
+<li><p>$^ : 所有的依赖目标的集合。以空格分隔。如果在依赖目标中有多个重复的，那么这个变量会去除重复的依赖目标，只保留一份。</p>
+</li>
+<li><p>$+ : 这个变量很像 $^ ，也是所有依赖目标的集合。只是它不去除重复的依赖目标。</p>
+</li>
+<li><p>$* : 这个变量表示目标模式中 % 及其之前的部分。如果目标是 dir&#x2F;a.foo.b ，并且目标的模式是a.%.b ，那么，$* 的值就是 dir&#x2F;foo 。这个变量对于构造有关联的文件名是比较有效。如果目标中没有模式的定义，那么 $* 也就不能被推导出，但是，如果目标文件的后缀是 make 所识别的，那么 $* 就是除了后缀的那一部分。例如：如果目标是 foo.c ，因为 .c 是 make 所能识别的后缀名，所以，$* 的值就是 foo 。这个特性是 GNU make 的，很有可能不兼容于其它版本的 make，所以，你应该尽量避免使用 $* ，除非是在隐含规则或是静态模式中。如果目标中的后缀是 make 所不能识别的，那么 $* 就是空值。</p>
+</li>
+</ul>
+<p>这七个自动化变量还可以取得文件的目录名或是在当前目录下的符合模式的文件名，只需要搭配上 D 或 F 字样。这是 GNU make 中老版本的特性，在新版本中，我们使用函数 dir或 notdir 就可以做到了。D 的含义就是 Directory，就是目录，F 的含义就是 File，就是文件。</p>
+<p><img src="/images/posts/post-980d1871/YY14.png" alt="YY14"></p>
+<h4 id="使用-make-更新函数库文件"><a href="#使用-make-更新函数库文件" class="headerlink" title="使用 make 更新函数库文件"></a>使用 make 更新函数库文件</h4><p>函数库文件也就是对 Object 文件（程序编译的中间文件）的打包文件。在 Unix 下，一般是由命令ar来完成打包工作。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 一个函数库文件由多个文件组成。</span></span><br><span class="line"><span class="comment"># 你可以用如下格式指定函数库文件及其组成:</span></span><br><span class="line">archive(member)</span><br></pre></td></tr></table></figure>
+
+<p>依赖文件：记录了某个源文件（如 .c 文件）和它依赖的头文件（如 .h 文件）之间的依赖关系。<br>依赖文件通常在构建过程中由编译器生成，内容包含目标文件（例如 main.o）与它所依赖的所有头文件的路径。这样可以明确指出哪些文件会影响到该目标文件</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 设置将所有的警告转为错误</span></span><br><span class="line">CFLAGS = <span class="attr">-Werror</span></span><br><span class="line">CFLAGS = <span class="attr">-Werror</span> <span class="attr">-I</span>. <span class="comment"># 将当前路径作为默认头文件路径</span></span><br><span class="line">CFLAGS = <span class="attr">-Werror</span> <span class="attr">-Iinclude</span> <span class="comment"># 将include文件夹作为默认头文件目录</span></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><a href="../tools/Makefile%E6%A8%A1%E6%9D%BF.md">Makefile模板</a></li>
+</ul>
+<h2 id="文件I-O"><a href="#文件I-O" class="headerlink" title="文件I&#x2F;O"></a>文件I&#x2F;O</h2><p>标准IO：增加了一个用户缓存buffer，解决用户与内核之间的频繁切换，但实时性较差</p>
+<p>系统调用IO：</p>
+<p><img src="/images/posts/post-980d1871/YY15.png" alt="YY15"></p>
+<p>一个app的接口符合posix即可移植到不用的类unix系统</p>
+<p>man命令使用</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 通过查找不同的形式找到具体的函数，以防重名</span></span><br><span class="line">man man</span><br><span class="line">man 1/2/3... <span class="built_in">sleep</span></span><br><span class="line"><span class="comment"># 找到不同的函数后，可以在man界面找到对应的头文件</span></span><br></pre></td></tr></table></figure>
+
+<p>&amp; :后台运行程序，当前终端不用等待</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 例子</span></span><br><span class="line">./open test.txt &amp;</span><br></pre></td></tr></table></figure>
+
+<p>文件描述符（文件句柄）：unix或者linux会自动帮你打开0号文件（标准输入）、1号文件（标准输出）、2号文件（标准错误）</p>
+<p>scanf可获取0号文件的输入，printf可将信息输出到1号文件</p>
+<h2 id="表格处理"><a href="#表格处理" class="headerlink" title="表格处理"></a>表格处理</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 将文件以以十六进制格式打印出来</span></span><br><span class="line">hexdump <span class="attr">-C</span> socre.csv</span><br></pre></td></tr></table></figure>
+
+<p><img src="/images/posts/post-980d1871/YY16.png" alt="YY16"></p>
+<h2 id="文件IO系统调用内部机制"><a href="#文件IO系统调用内部机制" class="headerlink" title="文件IO系统调用内部机制"></a>文件IO系统调用内部机制</h2><p>文件描述符如何同具体文件相对应：</p>
+<p><img src="/images/posts/post-980d1871/YY17.png" alt="YY17"></p>
+<p><img src="/images/posts/post-980d1871/YY18.png" alt="YY18"></p>
+<p>其中task_struct是Linux内核中用来表示进程或线程的主要数据结构,<br>每当一个新进程被创建时，内核会为其分配一个新的task_struct实例，以跟踪该进程的状态和资源使用情况。</p>
+<h2 id="dup函数使用"><a href="#dup函数使用" class="headerlink" title="dup函数使用"></a>dup函数使用</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// dup函数：使得fd3和fd两个不同的文件描述符指向同一个文件</span></span><br><span class="line"><span class="comment">// 其返回给fd3的文件描述符是未使用的最小文件描述符</span></span><br><span class="line"><span class="type">int</span> fd3 = dup(fd);</span><br></pre></td></tr></table></figure>
+
+<p><img src="/images/posts/post-980d1871/YY19.png" alt="YY19"></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// dup2函数: 文件重定向</span></span><br><span class="line"><span class="comment">// 输出信息原本输入到原文件修改为输出新文件</span></span><br><span class="line"><span class="comment">// 其本来输入到文件描述符1文件的内容重定向到文件描述符fd文件</span></span><br><span class="line">dup2(fd, <span class="number">1</span>);</span><br></pre></td></tr></table></figure>
+
+<p><img src="/images/posts/post-980d1871/YY20.png" alt="YY20"></p>
+<h2 id="Framebuffer应用编程"><a href="#Framebuffer应用编程" class="headerlink" title="Framebuffer应用编程"></a>Framebuffer应用编程</h2><p><img src="/images/posts/post-980d1871/YY21.png" alt="YY21"></p>
+<p>不同颜色设置转换</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// RGB565设置</span></span><br><span class="line">red   = (color &gt;&gt; <span class="number">16</span>) &amp; <span class="number">0xff</span>;</span><br><span class="line">green = (color &gt;&gt; <span class="number">8</span>) &amp; <span class="number">0xff</span>;</span><br><span class="line">blue  = (color &gt;&gt; <span class="number">0</span>) &amp; <span class="number">0xff</span>;</span><br><span class="line">color = ((red &gt;&gt; <span class="number">3</span>) &lt;&lt; <span class="number">11</span>) | ((green &gt;&gt; <span class="number">2</span>) &lt;&lt; <span class="number">5</span>) | (blue &gt;&gt; <span class="number">3</span>);</span><br><span class="line">*pen_16 = color;</span><br></pre></td></tr></table></figure>
+
+<h2 id="字符编码方式"><a href="#字符编码方式" class="headerlink" title="字符编码方式"></a>字符编码方式</h2><p>大小端存储：在计算机内存中存储多字节数据（如整数或浮点数）时，不同字节的排列顺序。<br>大端：将数据的高字节存储在内存的低地址位置，低字节存储在高地址位置。网络协议<br>小端：将数据的低字节存储在内存的低地址位置，高字节存储在高地址位置。x86架构</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">//0x12345678</span></span><br><span class="line"><span class="comment">//大端存储</span></span><br><span class="line"><span class="comment">//地址   数据</span></span><br><span class="line"><span class="number">0x00</span>   <span class="number">12</span></span><br><span class="line"><span class="number">0x01</span>   <span class="number">34</span></span><br><span class="line"><span class="number">0x02</span>   <span class="number">56</span></span><br><span class="line"><span class="number">0x03</span>   <span class="number">78</span></span><br><span class="line"><span class="comment">//小端存储</span></span><br><span class="line"><span class="number">0x00</span>   <span class="number">78</span></span><br><span class="line"><span class="number">0x01</span>   <span class="number">56</span></span><br><span class="line"><span class="number">0x02</span>   <span class="number">34</span></span><br><span class="line"><span class="number">0x03</span>   <span class="number">12</span></span><br></pre></td></tr></table></figure>
+
+<p>UTF-8：采用可变字节长度编码，每个字符用1到4个字节表示。<br>UTF-16：使用2字节或4字节来表示字符(固定长度)。</p>
+<h2 id="交叉编译程序"><a href="#交叉编译程序" class="headerlink" title="交叉编译程序"></a>交叉编译程序</h2><p>系统目录：开发板上的&#x2F;lib、&#x2F;usr&#x2F;lib</p>
+<p>确定系统目录</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">echo</span> <span class="string">&#x27;main&#123;&#125;&#x27;</span> | arm-linux-gcc <span class="attr">-E</span> <span class="attr">-v</span> -</span><br></pre></td></tr></table></figure>
+
+<p>常见错误解决办法：</p>
+<h3 id="头文件问题，编译时找不到头文件"><a href="#头文件问题，编译时找不到头文件" class="headerlink" title="头文件问题，编译时找不到头文件\"></a>头文件问题，编译时找不到头文件\</h3><ol>
+<li><p>去目录下寻找有没有头文件（系统目录、include目录）</p>
+</li>
+<li><p>没有的话，编译时添加：-I dir （例：-lfreetype）</p>
+</li>
+</ol>
+<h3 id="库文件问题，链接时XXX函数未定义"><a href="#库文件问题，链接时XXX函数未定义" class="headerlink" title="库文件问题，链接时XXX函数未定义"></a>库文件问题，链接时XXX函数未定义</h3><ol>
+<li><p>没有这个函数就写出这个函数</p>
+</li>
+<li><p>如果不是自己写的，使用库函数，链接时指定这个函数</p>
+</li>
+</ol>
+<h3 id="运行问题，运行程序时找不到库"><a href="#运行问题，运行程序时找不到库" class="headerlink" title="运行问题，运行程序时找不到库"></a>运行问题，运行程序时找不到库</h3><ol>
+<li><p>在系统目录查找目录</p>
+</li>
+<li><p>使用环境变量指定库</p>
+</li>
+</ol>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">export</span> LD_LIBRARAY_PATH=/xxx_dir</span><br><span class="line">./test</span><br><span class="line"><span class="comment"># 或者</span></span><br><span class="line">LD_LIBRARAY_PATH=/xxx_dir</span><br><span class="line">./test</span><br></pre></td></tr></table></figure>
+
+<p>交叉编译程序：</p>
+<ol>
+<li>如果交叉编译工具链中有configure，万能命令：</li>
+</ol>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 如果交叉编译工具链的前缀时arm-bulidroot-linux-gnueabihf-</span></span><br><span class="line"><span class="comment"># 根据不同的前缀修改</span></span><br><span class="line">./configure <span class="attr">--host</span>=arm-bulidroot-linux-gnueabihf <span class="attr">--prefix</span>=<span class="variable">$PWD</span>/tmp</span><br><span class="line">make</span><br><span class="line">make install</span><br></pre></td></tr></table></figure>
+
+<p>结果：从当前目录的tmp目录中看到bin、lib、include等目录</p>
+<h2 id="输入系统驱动"><a href="#输入系统驱动" class="headerlink" title="输入系统驱动"></a>输入系统驱动</h2><p><img src="/images/posts/post-980d1871/YY22.png" alt="YY22"></p>
+<p>驱动程序上报事件的数据含义：</p>
+<p>type：属于哪一类？按键、鼠标等，例：EV_KEY</p>
+<p>code：具体驱动的具体代码？例：KEA_A</p>
+<p>value：具体值，例如按键的输出类型（长按1、短按0等）例：0</p>
+<p>同步事件：使用同步事件分隔开独立的完整的数据，例：按下  同步时间  松开 同步时间</p>
+<p>查看设备节点对应具体硬件</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cat</span> /proc/bus/input/devices</span><br></pre></td></tr></table></figure>
+
+<p>输出分析：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 总线，供应商，产品号，版本</span></span><br><span class="line">I:Bus=0018 Vendor=0416 Product=038f Version=1060</span><br><span class="line"><span class="comment"># 名字</span></span><br><span class="line">N:Name=<span class="string">&quot;Goodix Capacitive TouchScreen&quot;</span></span><br><span class="line"><span class="comment"># 物理名字</span></span><br><span class="line">P:Phys=input/ts</span><br><span class="line">S:Sysfs=/devices/platform/soc/5c002000.i2c/i2c-2/2-005d/input/input0</span><br><span class="line">U:Unig=</span><br><span class="line">H:Handlers=kbd event0</span><br><span class="line">B:PROP=2</span><br><span class="line"><span class="comment"># 支持什么事件，b=1011，支持0、1、3号事件</span></span><br><span class="line">B:EV=b</span><br><span class="line">B:KEY=400 0 0 0 0 0 0 20000000 0 0</span><br><span class="line"><span class="comment"># 若支持三号事件(绝对位移事件)</span></span><br><span class="line"><span class="comment"># 支持哪些3号事件，8字节</span></span><br><span class="line"><span class="comment"># 扩充为：26580000 00000003，再转为二进制，每一位代表一个事件类</span></span><br><span class="line">B:ABS=2658000 3</span><br></pre></td></tr></table></figure>
+
+<h2 id="获取设备信息"><a href="#获取设备信息" class="headerlink" title="获取设备信息"></a>获取设备信息</h2><p>APP访问硬件的四种方式：查询、休眠-唤醒、poll、异步通知</p>
+<ol>
+<li>查询（非阻塞）：当APP调用open函数时，传入O_NONBLOCK表示非阻塞&#x2F;查询，不管驱动程序中有没有数据，都会立即返回</li>
+</ol>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 具体使用</span></span><br><span class="line">./01_get_input_info /dev/input/event0 noblock</span><br><span class="line"><span class="comment"># 1，open时 代码中需要加入O_NONBLOCK</span></span><br><span class="line">fd = open(argv[1], O_RDWR | O_NONBLOCK)</span><br><span class="line"><span class="comment"># 2. open之后使用fcntl</span></span><br><span class="line"><span class="comment"># 阻塞的flag存放在file结构体的f_flags属性的其中一位</span></span><br><span class="line">int flags = fcntl(fd, F_GETFL);</span><br><span class="line">fcntl(fd, F_SETFL, flags | O_NONBLOCK);</span><br></pre></td></tr></table></figure>
+
+<ol start="2">
+<li>休眠-唤醒（阻塞）：当APP调用open函数时，不要传入O_NONBLOCK<br>当APP调用read函数读取数据时，如果驱动程序中有数据，APP的read函数就会返回数据，否则APP就会在内核态休眠，当有数据时驱动程序会把APP唤醒，read函数恢复执行并返回数据给APP</li>
+</ol>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 具体使用</span></span><br><span class="line">./01_get_input_info /dev/input/event0</span><br><span class="line"><span class="comment"># 1，open时 代码中不加入O_NONBLOCK</span></span><br><span class="line">fd = open(argv[1], O_RDWR)</span><br><span class="line"><span class="comment"># 2. open之后使用fcntl</span></span><br><span class="line">int flags = fcntl(fd, F_GETFL);</span><br><span class="line">fcntl(fd, F_SETFL, flags &amp; ~O_NONBLOCK);</span><br></pre></td></tr></table></figure>
+
+<p>ioctl函数是一个<strong>I&#x2F;O控制函数</strong>，用于控制设备（如文件、硬件设备）特定的<strong>输入&#x2F;输出操作</strong></p>
+<ol start="3">
+<li>poll&#x2F;select（轮询）：APP先调用open函数时。<br>APP不是直接调用read函数，而是先调用<strong>poll</strong>或<strong>select</strong>函数，这2个函数中可以传入“超时时间”。它们的作用是:如果驱动程序中有数据，则立刻返回:否则就休眠。在休眠期间，如果有人操作了硬件，驱动程序获得数据后就会把APP唤醒，导致poll或select立刻返回;如果在“超时时间”内无人操作硬件，则时间到后poll或select函数也会返回。APP可以根据函数的返回值判断返回原因:有数据?无数据超时返回?<br>APP根据poll或select的返回值判断有数据之后，就调用read函数读取数据时，这时就会立刻获得数据。</li>
+</ol>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># poll方法</span></span><br><span class="line">./01_get_input_info /dev/input/event0</span><br><span class="line"><span class="comment"># select方法</span></span><br><span class="line">./01_get_input_info /dev/input/event0</span><br><span class="line"><span class="comment"># 代码中也需加入以非阻塞方式打开文件</span></span><br><span class="line">fd = open(argv[1], O_RDWR | O_NONBLOCK);</span><br></pre></td></tr></table></figure>
+
+<p>poll&#x2F;select函数可用来监控多个设备</p>
+<ol start="4">
+<li>异步通知：</li>
+</ol>
+<p>具体：注册信号处理函数→打开驱动程序→把APP的进程号告诉驱动程序→使能异步通知</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">./05_input_read_fasync /dev/input/event0</span><br></pre></td></tr></table></figure>
+
+<p>fcntl函数的主要功能：控制文件描述符的标志、对文件进行加锁、复制文件描述符、以及一些低级别的文件控制</p>
+<h2 id="电阻屏和电容屏"><a href="#电阻屏和电容屏" class="headerlink" title="电阻屏和电容屏"></a>电阻屏和电容屏</h2><p>输入事件结构：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">input_event</span>&#123;</span></span><br><span class="line">sturct timeval time;</span><br><span class="line">__u16 type;    <span class="comment">// 上报的事件类型（按键/绝对位移/..）</span></span><br><span class="line">__u16 code;    <span class="comment">// 具体事件的哪一种类型（按键的哪一个按键）</span></span><br><span class="line">__s32 value;   <span class="comment">// 具体值（按键被按下0/松开1/长按2/...）</span></span><br><span class="line">&#125;;</span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">timeval</span>&#123;</span></span><br><span class="line"><span class="type">__kernel_time_t</span>    tv_sec;</span><br><span class="line"><span class="type">__kernel_suseconds_t</span>    tv_usec;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>电阻屏</p>
+<p><img src="/images/posts/post-980d1871/YY23.png" alt="YY23"></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 电阻屏数据</span></span><br><span class="line"><span class="comment">// 按下时:</span></span><br><span class="line">EV_KEY  BTN_TOUCH      <span class="number">1</span><span class="comment">/*按下*/</span></span><br><span class="line">EV_ABS  EVABS_PRESSURE <span class="number">1</span><span class="comment">/*压力值，可以上报，也可以不报，可以是其他压力值*/</span></span><br><span class="line">EV_ABS  ABS_X          x_value <span class="comment">/*X坐标*/</span></span><br><span class="line">EV_ABS  ABS_Y          y_value <span class="comment">/*Y坐标*/</span></span><br><span class="line">EV_SYNC <span class="number">0</span>              <span class="number">0</span><span class="comment">/*同步事件*/</span></span><br><span class="line"><span class="comment">// 松开时:</span></span><br><span class="line">EV_KEY  BTN_TOUCH      <span class="number">1</span><span class="comment">/*按下*/</span></span><br><span class="line">EV_ABS  EVABS_PRESSURE <span class="number">1</span><span class="comment">/*压力值，可以上报，也可以不报*/</span></span><br><span class="line">EV_SYNC <span class="number">0</span>              <span class="number">0</span><span class="comment">/*同步事件*/</span></span><br></pre></td></tr></table></figure>
+
+<p>电容屏（Type B类型）：该类型触摸屏能分辨是哪一个触点，上报数据时会先上报触点ID，再上报数据</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 电容屏数据，当有两个触点时</span></span><br><span class="line">EV_ABS  ABS_MT_SLOT <span class="number">0</span><span class="comment">// 这表示“我要上报一个触点信息了”，用来分隔触点信息</span></span><br><span class="line">EV_ABS  ABS_MT_TRACKING_ID <span class="number">45</span><span class="comment">//这个触点的ID是45</span></span><br><span class="line">EV_ABS  ABS_MT_POSITION_X  x[O]<span class="comment">//触点X坐标</span></span><br><span class="line">EV_ABS  ABS_MT_POSITION_Y  y[O]<span class="comment">//触点Y坐标</span></span><br><span class="line">EV_ABS  ABS_MT_SLOT <span class="number">1</span> <span class="comment">//这表示“我要上报一个触点信息了”，用来分隔触点信息</span></span><br><span class="line">EV_ABS  ABS_MT_TRACKING_ID <span class="number">46</span><span class="comment">//这个触点的ID是46</span></span><br><span class="line">EV_ABS  ABS_MT_POSITION_X  x[<span class="number">1</span>]<span class="comment">//触点X坐标</span></span><br><span class="line">EV_ABS  ABS_MT_POSITION_Y  y[<span class="number">1</span>]<span class="comment">//触点Y坐标</span></span><br><span class="line">EV_SYNC SYN_REPORT  <span class="number">0</span><span class="comment">//全部数据上报完毕</span></span><br><span class="line"><span class="comment">// 当ID为45的触点正在移动时</span></span><br><span class="line"><span class="comment">// 将ID同ABS_MT_SLOT已经绑定了，就不用再上报ID了</span></span><br><span class="line">EV_ABS  ABS_MT_SLOT <span class="number">0</span><span class="comment">//这表示“我要上报一个触点信息了”</span></span><br><span class="line">EV_ABS  ABS_MT_POSITION_X  x[O]<span class="comment">//触点X坐标</span></span><br><span class="line">EV_SYNC SYN_REPORT  <span class="number">0</span><span class="comment">//全部数据上报完毕</span></span><br><span class="line"><span class="comment">// 松开ID为45的触点，之前设置了slot为0，不需要重新设置</span></span><br><span class="line">EV_ABS  ABS_MT_TRACKING_ID <span class="number">-1</span><span class="comment">//ID设置为-1，即表示松开</span></span><br><span class="line">EV_SYNC SYN_REPORT  <span class="number">0</span><span class="comment">//全部数据上报完毕</span></span><br><span class="line"><span class="comment">// 松开ID为46的触点</span></span><br><span class="line">EV_ABS  ABS_MT_TRACKING_ID <span class="number">46</span><span class="comment">//这个触点的ID是46，更改slot</span></span><br><span class="line">EV_ABS  ABS_MT_TRACKING_ID <span class="number">-1</span><span class="comment">//ID设置为-1，即表示松开</span></span><br><span class="line">EV_SYNC SYN_REPORT  <span class="number">0</span><span class="comment">//全部数据上报完毕</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="tslib框架"><a href="#tslib框架" class="headerlink" title="tslib框架"></a>tslib框架</h2><p><img src="/images/posts/post-980d1871/YY24.png" alt="YY24"></p>
+<p>递归调用，从最底层input模块（获得设备原始数据）依此返回到上一层</p>
+<p><img src="/images/posts/post-980d1871/YY25.png" alt="YY25"></p>
+<p>交叉编译tslib： -rf</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1.配置工具链</span></span><br><span class="line"><span class="comment"># 不同的板子对应的arm-linux-gnueabihf-不同，可修改</span></span><br><span class="line"><span class="built_in">export</span> ARCH=arm</span><br><span class="line"><span class="built_in">export</span> CROSS_COMPILE=arm-linux-gnueabihf-</span><br><span class="line"><span class="built_in">export</span> PATH=<span class="variable">$PATH</span>:/path/to/arm-toolchain/bin</span><br><span class="line"><span class="comment"># 2.解压库文件，查看解压完成后的文件是否有configure文件</span></span><br><span class="line"><span class="comment"># 如果有 --prefix=$PWD/tmp可不加，或自行修改</span></span><br><span class="line">./configure <span class="attr">--host</span>=arm-linux-gnueabihf <span class="attr">--prefix</span>=<span class="variable">$PWD</span>/tmp</span><br><span class="line">make</span><br><span class="line">make install</span><br><span class="line"><span class="comment"># 不指定目录，默认为/usr/local/etc,推荐以下：</span></span><br><span class="line">./configure <span class="attr">--host</span>=arm-linux-gnueabihf <span class="attr">--prefix</span>=/</span><br><span class="line">make</span><br><span class="line">make install DESTDIR=<span class="variable">$PWD</span>/tmp</span><br><span class="line"><span class="comment"># 3.确定/查看工具链中头文件、库文件目录</span></span><br><span class="line"><span class="built_in">echo</span> <span class="string">&#x27;main()&#123;&#125;&#x27;</span> | arm-linux-gnueabihf-gcc <span class="attr">-E</span> <span class="attr">-v</span> -</span><br><span class="line"><span class="comment"># 4.拷贝文件到对应库文件和头文件</span></span><br><span class="line"><span class="built_in">cp</span> include/* /path/to/arm-toolchain/bin/../arm-linux-gnueabihf/libc/usr/include</span><br><span class="line"><span class="built_in">cp</span> lib/*so* <span class="attr">-d</span> /path/to/arm-toolchain/bin/../arm-linux-gnueabihf/libc/usr/lib/</span><br><span class="line"><span class="comment"># 5.挂载网络系统</span></span><br><span class="line">mount <span class="attr">-t</span> nfs <span class="attr">-o</span> nolock,vers=3 &lt;host-ip&gt;:/path/to/nfs_rootfs  /mnt</span><br><span class="line"><span class="comment"># 6.将对应文件复制到主机挂载目录/path/to/nfs_rootfs</span></span><br><span class="line"><span class="built_in">cp</span> <span class="attr">-r</span> 02_tslib/ /path/to/nfs_rootfs</span><br><span class="line"><span class="comment"># 7.bin文件和lib文件都需要放到单板上</span></span><br><span class="line"><span class="built_in">cp</span> bin/* /bin</span><br><span class="line"><span class="built_in">cp</span> lib/*so* <span class="attr">-d</span> /lib</span><br><span class="line"><span class="comment"># 8.(如有需要)将lib中需要动态加载的文件也放到单板上</span></span><br><span class="line"><span class="built_in">cp</span> ts /lib</span><br></pre></td></tr></table></figure>
+
+<p><img src="/images/posts/post-980d1871/YY26.png" alt="YY26"></p>
+<h2 id="网络通信"><a href="#网络通信" class="headerlink" title="网络通信"></a>网络通信</h2><p>数据传输三要素：源地址，目的地址，长度</p>
+<p><img src="/images/posts/post-980d1871/YY27.png" alt="YY27"></p>
+<p>怎么进行网络编程？<br>仿照文件读写</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 源、目的、长度</span></span><br><span class="line"><span class="comment">// 文件读写</span></span><br><span class="line">fd = open(<span class="string">&quot;文件名&quot;</span>);</span><br><span class="line">read(fd, buf, len);</span><br><span class="line">write(fd, buf, len);</span><br><span class="line"><span class="comment">// 服务器、TCP传输</span></span><br><span class="line">fd = socket();    <span class="comment">// 无三要素</span></span><br><span class="line">bind();    <span class="comment">// 将fd、IP和端口绑定起来（用于监听）</span></span><br><span class="line">listen();  <span class="comment">// 启动监测数据</span></span><br><span class="line">accept();  <span class="comment">// 建立一条连接</span></span><br><span class="line">send();    <span class="comment">// 发送消息</span></span><br><span class="line">recv();    <span class="comment">// 接收消息</span></span><br><span class="line"><span class="comment">// 客户端、TCP传输</span></span><br><span class="line">fd = socket();</span><br><span class="line"></span><br><span class="line">connect(); <span class="comment">// 建立连接</span></span><br><span class="line">send();    <span class="comment">// 发送消息</span></span><br><span class="line">recv();    <span class="comment">// 接收消息</span></span><br></pre></td></tr></table></figure>
+
+<p>僵尸进程：子进程退出之后需要父进程清理，否则挂在那成为僵尸进程</p>
+<p><img src="/images/posts/post-980d1871/YY28.png" alt="YY28"></p>
+<h2 id="多线程编程"><a href="#多线程编程" class="headerlink" title="多线程编程"></a>多线程编程</h2><p>调度以线程为单位、资源分配以进程为单位</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 1.创建线程</span></span><br><span class="line"><span class="type">int</span> <span class="title function_">pthread_create</span><span class="params">(<span class="type">pthread_t</span> *thread, <span class="type">const</span> <span class="type">pthread_attr_t</span> *attr,</span></span><br><span class="line"><span class="params"><span class="type">void</span> *(*start_routine) (<span class="type">void</span> *), <span class="type">void</span> *arg)</span>;</span><br><span class="line"><span class="comment">// 2.同步操作</span></span><br><span class="line"><span class="comment">// 初始化</span></span><br><span class="line"><span class="type">int</span> <span class="title function_">sem_init</span><span class="params">(<span class="type">sem_t</span> *sem, <span class="type">int</span> pshared, <span class="type">unsigned</span> <span class="type">int</span> value)</span>;</span><br><span class="line"><span class="comment">// 等待/释放</span></span><br><span class="line"><span class="type">int</span> <span class="title function_">sem_wait</span><span class="params">(<span class="type">sem_t</span> *sem)</span>;</span><br><span class="line"><span class="type">int</span> <span class="title function_">sem_post</span><span class="params">(<span class="type">sem_t</span> *sem)</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 3.互斥访问</span></span><br><span class="line"><span class="comment">// 定义互斥量</span></span><br><span class="line"><span class="type">static</span> <span class="type">pthread_mutex_t</span> g_tMutex = PTHREAD_MUTEX_INITIALIZER;</span><br><span class="line"><span class="comment">// 获取锁</span></span><br><span class="line">pthread_mutex_lock(&amp;g_tMutex);</span><br><span class="line"><span class="comment">// 释放锁</span></span><br><span class="line">pthread_mutex_unlock(&amp;g_tMutex);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 4.条件变量</span></span><br><span class="line"><span class="comment">// 定义条件</span></span><br><span class="line"><span class="type">static</span> <span class="type">pthread_cond_t</span> g_tConVar = PTHREAD_COND_INITIALIZER;</span><br><span class="line"><span class="type">static</span> <span class="type">pthread_mutex_t</span> g_tMutex = PTHREAD_MUTEX_INITIALIZER;</span><br><span class="line"><span class="comment">// 线程A等待条件成立</span></span><br><span class="line"><span class="comment">// 条件成立执行接下来的代码块，不成立则释放锁</span></span><br><span class="line">pthread_mutex_lock(&amp;g_tMutex);</span><br><span class="line">pthread_cond_wait(&amp;g_tConVar, &amp;g_tMutex);</span><br><span class="line"><span class="comment">/*代码块*/</span></span><br><span class="line"><span class="comment">// 线程B唤醒等待g_tConVar的线程</span></span><br><span class="line">pthread_cond_signal(&amp;g_tConVar);</span><br></pre></td></tr></table></figure>
+
+<h2 id="串口应用程序"><a href="#串口应用程序" class="headerlink" title="串口应用程序"></a>串口应用程序</h2><p>UART：通用异步收发传输器(Universal Asynchronous Receiver&#x2F;Transmitter)，简称串口。</p>
+<p>作用：1.调试时，使用串口打印信息<br>2.外接各种模块</p>
+<p>波特率：传输一位数据的时间</p>
+<p>数据格式：字节数、校验位、停止位</p>
+<p><img src="/images/posts/post-980d1871/YY29.png" alt="YY29"></p>
+<p>TTL&#x2F;CMOS逻辑电平：</p>
+<p><img src="/images/posts/post-980d1871/YY30.png" alt="YY30"></p>
+<p>RS-232逻辑电平：</p>
+<p><img src="/images/posts/post-980d1871/YY31.png" alt="YY31"></p>
+<p><img src="/images/posts/post-980d1871/YY32.png" alt="YY32"></p>
+<h2 id="TTY驱动体系"><a href="#TTY驱动体系" class="headerlink" title="TTY驱动体系"></a>TTY驱动体系</h2><p><img src="/images/posts/post-980d1871/YY33.png" alt="YY33"></p>
+<p><img src="/images/posts/post-980d1871/YY34.png" alt="YY34"></p>
+<p>&#x2F;dev&#x2F;tty：当前程序所使用的终端</p>
+<p>&#x2F;dev&#x2F;tty0：当前前台显示的终端</p>
+<p>&#x2F;dev&#x2F;tty1…n：多个终端各自的终端界面</p>
+<p>terminal和console的差别：Terminal含有远端的意思，中文为:终端。Console翻译为控制台，可以理解为权限更大、能查看更多信息。<br>可以从多个terminal中选择某一个作为console</p>
+<p>&#x2F;dev&#x2F;console:<br>console&#x3D;ttyS0时:&#x2F;dev&#x2F;console就是ttyS0<br>console&#x3D;tty时:&#x2F;dev&#x2F;console就是前台程序的虚拟终端<br>console&#x3D;tty0时:&#x2F;dev&#x2F;console就是前台程序的虚拟终端<br>console&#x3D;ttyN时:&#x2F;dev&#x2F;console就是&#x2F;dev&#x2F;ttyNconsole<br>有多个取值时，使用最后一个取值来判断</p>
+<p>TTY驱动程序架构：</p>
+<p><img src="/images/posts/post-980d1871/YY35.png" alt="YY35"></p>
+<p><img src="/images/posts/post-980d1871/YY36.png" alt="YY36"></p>
+<p>打出’lsa’，然后删掉’a’：</p>
+<p>所谓”删掉”a,只是显示的效果，串口工具还是接受到了4个字节的数据:1、s、a、退格键</p>
+<p><img src="/images/posts/post-980d1871/YY37.png" alt="YY37"></p>
+<h2 id="串口编程"><a href="#串口编程" class="headerlink" title="串口编程"></a>串口编程</h2><p>控制终端：你可以通过命令控制终端上程序的运行，</p>
+<p>原始模式：终端的指令被获取，而不是执行</p>
+<h2 id="I2C协议"><a href="#I2C协议" class="headerlink" title="I2C协议"></a>I2C协议</h2><p>一主多从</p>
+<p>发送操作：</p>
+<p><img src="/images/posts/post-980d1871/YY38.png" alt="YY38"></p>
+<p>接收操作：</p>
+<p><img src="/images/posts/post-980d1871/YY39.png" alt="YY39"></p>
+<p>当SCL（时钟线）高电平时，SDA（数据线）保持稳定的高1&#x2F;低0就是数据，用9个clk主设备传输数据，第九个clk从设备回应</p>
+<p>I2C防短路设计：</p>
+<p><img src="/images/posts/post-980d1871/YY40.png" alt="YY40"></p>
+<p>I2C结构体：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 单板</span></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">i2c_adapter</span> &#123;</span></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">module</span> *<span class="title">owner</span>;</span>               <span class="comment">/* Owner of this adapter, usually the module */</span></span><br><span class="line"><span class="type">unsigned</span> <span class="type">int</span> <span class="class"><span class="keyword">class</span>;</span>                 <span class="comment">/* Classes to allow probing for */</span></span><br><span class="line"><span class="type">const</span> <span class="class"><span class="keyword">struct</span> <span class="title">i2c_algorithm</span> *<span class="title">algo</span>;</span>   <span class="comment">/* The algorithm to access the bus */</span></span><br><span class="line"><span class="type">void</span> *algo_data;</span><br><span class="line"></span><br><span class="line"><span class="comment">/* Data fields that are valid for all devices */</span></span><br><span class="line"><span class="type">const</span> <span class="class"><span class="keyword">struct</span> <span class="title">i2c_lock_operations</span> *<span class="title">lock_ops</span>;</span></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">rt_mutex</span> <span class="title">bus_lock</span>;</span></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">rt_mutex</span> <span class="title">mux_lock</span>;</span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> timeout;                        <span class="comment">/* Timeout in jiffies */</span></span><br><span class="line"><span class="type">int</span> retries;                        <span class="comment">/* Number of retries for transactions */</span></span><br><span class="line"></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">device</span> <span class="title">dev</span>;</span>                  <span class="comment">/* The adapter device */</span></span><br><span class="line"><span class="type">unsigned</span> <span class="type">long</span> locked_flags;         <span class="comment">/* Owned by the I2C core */</span></span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> I2C_ALF_IS_SUSPENDED        <span class="number">0</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> I2C_ALF_SUSPEND_REPORTED    <span class="number">1</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> nr;                             <span class="comment">/* Adapter number */</span></span><br><span class="line"><span class="type">char</span> name[<span class="number">48</span>];                      <span class="comment">/* Name of the adapter */</span></span><br><span class="line"></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">completion</span> <span class="title">dev_released</span>;</span></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">mutex</span> <span class="title">userspace_clients_lock</span>;</span></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">list_head</span> <span class="title">userspace_clients</span>;</span></span><br><span class="line"></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">i2c_bus_recovery_info</span> *<span class="title">bus_recovery_info</span>;</span></span><br><span class="line"><span class="type">const</span> <span class="class"><span class="keyword">struct</span> <span class="title">i2c_adapter_quirks</span> *<span class="title">quirks</span>;</span></span><br><span class="line"></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">irq_domain</span> *<span class="title">host_notify_domain</span>;</span></span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 从设备</span></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">i2c_client</span> &#123;</span></span><br><span class="line"><span class="type">unsigned</span> <span class="type">short</span> flags;                 <span class="comment">/* Various flags for the client device */</span></span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> I2C_CLIENT_PEC         <span class="number">0x04</span>   <span class="comment">/* Use Packet Error Checking */</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> I2C_CLIENT_TEN         <span class="number">0x10</span>   <span class="comment">/* We have a ten-bit chip address */</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> I2C_CLIENT_SLAVE       <span class="number">0x20</span>   <span class="comment">/* We are the slave */</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> I2C_CLIENT_HOST_NOTIFY <span class="number">0x40</span>   <span class="comment">/* The device uses I2C host notify */</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> I2C_CLIENT_WAKE        <span class="number">0x80</span>   <span class="comment">/* Wake-up flag if client can wake */</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">define</span> I2C_CLIENT_SCCB        <span class="number">0x9000</span> <span class="comment">/* Use Domovision SCCB protocol */</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">unsigned</span> <span class="type">short</span> addr;                  <span class="comment">/* Chip address (usually 7-bit) */</span></span><br><span class="line"><span class="type">char</span> name[I2C_NAME_SIZE];             <span class="comment">/* Device name (up to I2C_NAME_SIZE characters) */</span></span><br><span class="line"></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">i2c_adapter</span> *<span class="title">adapter</span>;</span>          <span class="comment">/* Pointer to the I2C adapter structure */</span></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">device</span> <span class="title">dev</span>;</span>                    <span class="comment">/* Device structure for the client */</span></span><br><span class="line"><span class="type">int</span> init_irq;                         <span class="comment">/* IRQ set at initialization, if any */</span></span><br><span class="line"><span class="type">int</span> irq;                              <span class="comment">/* IRQ issued by the device */</span></span><br><span class="line"></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">list_head</span> <span class="title">detected</span>;</span>            <span class="comment">/* List of detected devices */</span></span><br><span class="line"></span><br><span class="line"><span class="meta">#<span class="keyword">if</span> IS_ENABLED(CONFIG_I2C_SLAVE)</span></span><br><span class="line"><span class="type">i2c_slave_cb_t</span> slave_cb;              <span class="comment">/* Callback for slave mode */</span></span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h2 id="SMBus协议"><a href="#SMBus协议" class="headerlink" title="SMBus协议"></a>SMBus协议</h2><p>SMBus：系统管理总线，属于I2C，但是相比I2C有更严格的要求（VDD的极限值、最小时钟频率，最大时钟延迟、地址回应、数据传输格式、重复发出S信号、低功耗）</p>
+<p>发送操作：</p>
+<p><img src="/images/posts/post-980d1871/YY41.png" alt="YY41"></p>
+<p>接收操作：</p>
+<p><img src="/images/posts/post-980d1871/YY42.png" alt="YY42"></p>
+<p>读1字节操作：</p>
+<p><img src="/images/posts/post-980d1871/YY43.png" alt="YY43"></p>
+<p>读2字节操作：</p>
+<p><img src="/images/posts/post-980d1871/YY44.png" alt="YY44"></p>
+<p>SMBus和I2C：<strong>Linux建议优先使用SMBus</strong></p>
+<h2 id="I2C程序编写"><a href="#I2C程序编写" class="headerlink" title="I2C程序编写"></a>I2C程序编写</h2><p>使用I2C-tool进行使用</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 使用i2cdetect 0时</span></span><br><span class="line">i2cdetect 0</span><br><span class="line"><span class="comment"># 显示出来UU表示设备已经被绑定（已经有驱动程序）</span></span><br><span class="line"><span class="comment"># 使用ioctl(file, I2C_SLAVE, address)会失败，因为已经绑定了驱动</span></span><br><span class="line"><span class="comment"># 使用ioctl(file, I2C_FORCE, address)强制访问</span></span><br><span class="line"><span class="comment"># 显示出十六进制数，说明还没被绑定（没有驱动程序）</span></span><br></pre></td></tr></table></figure>
+
+<p>使用I2C，示例：i2ctransfer.c</p>
+<p><img src="/images/posts/post-980d1871/YY45.png" alt="YY45"></p>
+<p>使用SMBus，示例： i2cget.c、i2cset.c</p>
+<p><img src="/images/posts/post-980d1871/YY46.png" alt="YY46"></p>
+<p><img src="/images/posts/post-980d1871/YY47.png" alt="YY47"></p>
+<h2 id="编写应用程序直接访问EEPROM"><a href="#编写应用程序直接访问EEPROM" class="headerlink" title="编写应用程序直接访问EEPROM"></a>编写应用程序直接访问EEPROM</h2>
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          
+
+<div class="post-copyright">
+<ul>
+  <li class="post-copyright-author">
+      <strong>本文作者： </strong>CharXL
+  </li>
+  <li class="post-copyright-link">
+      <strong>本文链接：</strong>
+      <a href="https://charxl.github.io/2025/08/04/%E5%BA%94%E7%94%A8%E5%B1%82%E5%BC%80%E5%8F%91/" title="嵌入式 Linux 应用层开发笔记（文件 I&#x2F;O、Framebuffer、输入与网络）">https://charxl.github.io/2025/08/04/应用层开发/</a>
+  </li>
+  <li class="post-copyright-license">
+      <strong>版权声明： </strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" rel="noopener" target="_blank"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-SA</a> 许可协议。转载请注明出处！
+  </li>
+</ul>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/%E5%B5%8C%E5%85%A5%E5%BC%8FLinux/" rel="tag"><i class="fa fa-tag"></i> 嵌入式Linux</a>
+              <a href="/tags/Linux%E5%BA%94%E7%94%A8%E5%BC%80%E5%8F%91/" rel="tag"><i class="fa fa-tag"></i> Linux应用开发</a>
+              <a href="/tags/%E6%96%87%E4%BB%B6IO/" rel="tag"><i class="fa fa-tag"></i> 文件IO</a>
+              <a href="/tags/Framebuffer/" rel="tag"><i class="fa fa-tag"></i> Framebuffer</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2025/08/04/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" rel="prev" title="操作系统核心原理笔记">
+                  <i class="fa fa-angle-left"></i> 操作系统核心原理笔记
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2025/08/04/%E5%B5%8C%E5%85%A5%E5%BC%8FLinux%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5/" rel="next" title="嵌入式 Linux 基本概念与系统组成">
+                  嵌入式 Linux 基本概念与系统组成 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-code"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">CharXL Tech Notes</span>
+  </div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">198k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">8:15</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"charxl.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":256,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"github","dark":"atom-one-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"flat"},"fold":{"enable":false,"height":500},"language":true},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="中文注释版（~&#x2F;.vimrc） · 英文注释版（~&#x2F;.vimrc）">
+<meta property="og:type" content="article">
+<meta property="og:title" content="面向 C&#x2F;C++ 与 Python 开发的实用 Vim 配置（~&#x2F;.vimrc）与快捷键">
+<meta property="og:url" content="https://charxl.github.io/2026/01/12/vim/index.html">
+<meta property="og:site_name" content="CharXL&#39;s Tech Notes">
+<meta property="og:description" content="中文注释版（~&#x2F;.vimrc） · 英文注释版（~&#x2F;.vimrc）">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-01-12T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-23T08:15:48.940Z">
+<meta property="article:author" content="CharXL">
+<meta property="article:tag" content="Vim">
+<meta property="article:tag" content="编辑器">
+<meta property="article:tag" content="Linux工具">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://charxl.github.io/2026/01/12/vim/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://charxl.github.io/2026/01/12/vim/","path":"2026/01/12/vim/","title":"面向 C/C++ 与 Python 开发的实用 Vim 配置（~/.vimrc）与快捷键"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>面向 C/C++ 与 Python 开发的实用 Vim 配置（~/.vimrc）与快捷键 | CharXL's Tech Notes</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/medium-zoom/1.1.0/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
+  <script async src="https://events.vercount.one/js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.18.4/katex.min.css" integrity="sha256-GAwtd9Q019pR1mJcUKlk1P1v29ubyHlqCgFsMMSZMfs=" crossorigin="anonymous">
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">CharXL's Tech Notes</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">底层系统 / 固件 / 驱动 / 异构计算笔记</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类<span class="badge">5</span></a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档<span class="badge">49</span></a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签<span class="badge">109</span></a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+<div class="profile-header-card">
+  <a href="/" class="ph-avatar-link" aria-label="CharXL's Tech Notes">
+    <img class="ph-avatar" src="/images/avatar.jpg" alt="CharXL">
+  </a>
+  <a href="/" class="ph-title">CharXL's Tech Notes</a>
+    <p class="ph-desc">底层系统 / 固件 / 驱动 / 异构计算笔记</p>
+
+  <nav class="ph-stats" aria-label="站点统计">
+    <a class="ph-stat-item" href="/archives/">
+      <span class="ph-stat-count">49</span>
+      <span class="ph-stat-name">日志</span>
+    </a>
+    <a class="ph-stat-item" href="/categories/">
+      <span class="ph-stat-count">5</span>
+      <span class="ph-stat-name">分类</span>
+    </a>
+    <a class="ph-stat-item" href="/tags/">
+      <span class="ph-stat-count">109</span>
+      <span class="ph-stat-name">标签</span>
+    </a>
+  </nav>
+    <div class="ph-social">
+        <a class="ph-social-link" href="https://github.com/CharXL" title="GitHub" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>
+          <span>GitHub</span>
+        </a>
+    </div>
+</div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%AD%E6%96%87%E6%B3%A8%E9%87%8A%E7%89%88%EF%BC%88-vimrc%EF%BC%89"><span class="nav-number">1.</span> <span class="nav-text">中文注释版（~&#x2F;.vimrc）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%8B%B1%E6%96%87%E6%B3%A8%E9%87%8A%E7%89%88%EF%BC%88-vimrc%EF%BC%89"><span class="nav-number">2.</span> <span class="nav-text">英文注释版（~&#x2F;.vimrc）</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="CharXL"
+      src="/images/avatar.jpg">
+  <p class="site-author-name" itemprop="name">CharXL</p>
+  <div class="site-description" itemprop="description">个人技术学习笔记与系统架构沉淀</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">49</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+        <span class="site-state-item-count">5</span>
+        <span class="site-state-item-name">分类</span>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">109</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/CharXL" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;CharXL" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://charxl.github.io/2026/01/12/vim/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.jpg">
+      <meta itemprop="name" content="CharXL">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="CharXL's Tech Notes">
+      <meta itemprop="description" content="个人技术学习笔记与系统架构沉淀">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="面向 C&#x2F;C++ 与 Python 开发的实用 Vim 配置（~&#x2F;.vimrc）与快捷键 | CharXL's Tech Notes">
+      <meta itemprop="description" content="中文注释版（~&#x2F;.vimrc） · 英文注释版（~&#x2F;.vimrc）">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          面向 C/C++ 与 Python 开发的实用 Vim 配置（~/.vimrc）与快捷键
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-01-12 12:00:00" itemprop="dateCreated datePublished" datetime="2026-01-12T12:00:00+08:00">2026-01-12</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-23 16:15:48" itemprop="dateModified" datetime="2026-12-23T16:15:48+08:00">2026-12-23</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E5%BC%80%E5%8F%91%E4%B8%8E%E8%B0%83%E8%AF%95%E5%B7%A5%E5%85%B7/" itemprop="url" rel="index"><span itemprop="name">开发与调试工具</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>2.1k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>5 分钟</span>
+    </span>
+</div>
+
+            <div class="post-description">中文注释版（~/.vimrc） · 英文注释版（~/.vimrc）</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h2 id="中文注释版（-vimrc）"><a href="#中文注释版（-vimrc）" class="headerlink" title="中文注释版（~/.vimrc）"></a>中文注释版（<code>~/.vimrc</code>）</h2><figure class="highlight vim"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">&quot; --- 核心设置 ---</span></span><br><span class="line"><span class="keyword">syntax</span> <span class="keyword">on</span>                   <span class="comment">&quot; 开启语法高亮</span></span><br><span class="line"><span class="keyword">set</span> <span class="keyword">number</span>                  <span class="comment">&quot; 显示行号</span></span><br><span class="line"><span class="string">&quot; set relativenumber          &quot;</span> 显示相对行号（神器！方便你直接输入 <span class="number">10</span><span class="keyword">j</span> 向下跳<span class="number">10</span>行）</span><br><span class="line"><span class="keyword">set</span> cursorline              <span class="comment">&quot; 高亮当前行，防止眼花</span></span><br><span class="line"><span class="keyword">set</span> wrap                    <span class="comment">&quot; 自动换行</span></span><br><span class="line"><span class="keyword">set</span> showcmd                 <span class="comment">&quot; 在右下角显示未输完的命令</span></span><br><span class="line"><span class="keyword">set</span> wildmenu                <span class="comment">&quot; 命令行补全增强（按Tab会有菜单）</span></span><br><span class="line"></span><br><span class="line"><span class="comment">&quot; --- 搜索设置 ---</span></span><br><span class="line"><span class="keyword">set</span> hlsearch                <span class="comment">&quot; 高亮搜索结果</span></span><br><span class="line"><span class="keyword">set</span> incsearch               <span class="comment">&quot; 边输入边搜索（实时反馈）</span></span><br><span class="line"><span class="keyword">set</span> ignorecase              <span class="comment">&quot; 搜索忽略大小写</span></span><br><span class="line"><span class="keyword">set</span> smartcase               <span class="comment">&quot; 但如果输入了大写，则严格匹配</span></span><br><span class="line"><span class="keyword">set</span> mouse=<span class="keyword">a</span></span><br><span class="line"></span><br><span class="line"><span class="comment">&quot; --- 缩进与Tab (C/C++ 关键) ---</span></span><br><span class="line"><span class="keyword">set</span> tabstop=<span class="number">4</span>               <span class="comment">&quot; Tab 宽度为 4</span></span><br><span class="line"><span class="keyword">set</span> softtabstop=<span class="number">4</span></span><br><span class="line"><span class="keyword">set</span> <span class="built_in">shiftwidth</span>=<span class="number">4</span></span><br><span class="line"><span class="keyword">set</span> expandtab               <span class="comment">&quot; 将 Tab 转为空格（Python/C++通用推荐）</span></span><br><span class="line"><span class="keyword">set</span> autoindent              <span class="comment">&quot; 换行自动对齐</span></span><br><span class="line"><span class="keyword">set</span> smartindent             <span class="comment">&quot; 智能缩进</span></span><br><span class="line"></span><br><span class="line"><span class="comment">&quot; --- 特殊处理: Makefile 必须用真 Tab ---</span></span><br><span class="line"><span class="keyword">autocmd</span> FileType <span class="keyword">make</span> <span class="keyword">setlocal</span> noexpandtab</span><br><span class="line"></span><br><span class="line"><span class="comment">&quot; --- 编码设置 ---</span></span><br><span class="line"><span class="keyword">set</span> encoding=utf-<span class="number">8</span></span><br><span class="line"><span class="keyword">set</span> fileencodings=utf-<span class="number">8</span>,gbk,gb2312,gb18030 <span class="comment">&quot; 解决中文乱码</span></span><br><span class="line"></span><br><span class="line"><span class="comment">&quot; --- 剪贴板 ---</span></span><br><span class="line"><span class="comment">&quot; 允许 vim 和系统剪贴板互通（需要 vim 支持 +clipboard 特性）</span></span><br><span class="line"><span class="keyword">set</span> clipboard=unnamedplus</span><br><span class="line"></span><br><span class="line"><span class="comment">&quot; 在普通模式下</span></span><br><span class="line"><span class="comment">&quot; 将 F12 设置为跳转到定义</span></span><br><span class="line"><span class="keyword">nnoremap</span></span><br><span class="line"><span class="comment">&quot; 将 F11 设置为跳回原位</span></span><br><span class="line"><span class="keyword">nnoremap</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="英文注释版（-vimrc）"><a href="#英文注释版（-vimrc）" class="headerlink" title="英文注释版（~/.vimrc）"></a>英文注释版（<code>~/.vimrc</code>）</h2><figure class="highlight vim"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">syntax</span> <span class="keyword">on</span>                   <span class="comment">&quot; Enable syntax highlighting</span></span><br><span class="line"><span class="keyword">set</span> <span class="keyword">number</span>                  <span class="comment">&quot; Show line numbers</span></span><br><span class="line"><span class="string">&quot; set relativenumber          &quot;</span> Show relative <span class="built_in">line</span> numbers (useful <span class="keyword">for</span> jumping lines)</span><br><span class="line"><span class="keyword">set</span> cursorline              <span class="comment">&quot; Highlight the current line</span></span><br><span class="line"><span class="keyword">set</span> wrap                    <span class="comment">&quot; Enable line wrapping</span></span><br><span class="line"><span class="keyword">set</span> showcmd                 <span class="comment">&quot; Show incomplete commands in the bottom right</span></span><br><span class="line"><span class="keyword">set</span> wildmenu                <span class="comment">&quot; Enhanced command line completion (menu on Tab)</span></span><br><span class="line"></span><br><span class="line"><span class="comment">&quot; --- Mouse Settings ---</span></span><br><span class="line"><span class="keyword">set</span> mouse=<span class="keyword">a</span>                 <span class="comment">&quot; Enable mouse in all modes (click to move cursor)</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">set</span> hlsearch                <span class="comment">&quot; Highlight search results</span></span><br><span class="line"><span class="keyword">set</span> incsearch               <span class="comment">&quot; Incremental search (search as you type)</span></span><br><span class="line"><span class="keyword">set</span> ignorecase              <span class="comment">&quot; Ignore case when searching</span></span><br><span class="line"><span class="keyword">set</span> smartcase               <span class="comment">&quot; Smart case (case-sensitive if input contains uppercase)</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">set</span> tabstop=<span class="number">4</span>               <span class="comment">&quot; Tab width of 4 spaces</span></span><br><span class="line"><span class="keyword">set</span> softtabstop=<span class="number">4</span></span><br><span class="line"><span class="keyword">set</span> <span class="built_in">shiftwidth</span>=<span class="number">4</span></span><br><span class="line"><span class="keyword">set</span> expandtab               <span class="comment">&quot; Convert tabs to spaces (Recommended for C++/Python)</span></span><br><span class="line"><span class="keyword">set</span> autoindent              <span class="comment">&quot; Enable auto-indentation</span></span><br><span class="line"><span class="keyword">set</span> smartindent             <span class="comment">&quot; Enable smart indentation</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">autocmd</span> FileType <span class="keyword">make</span> <span class="keyword">setlocal</span> noexpandtab <span class="comment">&quot; Use real tabs for Makefiles</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">set</span> encoding=utf-<span class="number">8</span></span><br><span class="line"><span class="keyword">set</span> fileencodings=utf-<span class="number">8</span>,gbk,gb2312,gb18030 <span class="comment">&quot; Fix character encoding issues</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">set</span> clipboard=unnamedplus   <span class="comment">&quot; Sync with system clipboard (requires +clipboard support)</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">nnoremap</span></span><br><span class="line"><span class="keyword">nnoremap</span></span><br></pre></td></tr></table></figure>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          
+
+<div class="post-copyright">
+<ul>
+  <li class="post-copyright-author">
+      <strong>本文作者： </strong>CharXL
+  </li>
+  <li class="post-copyright-link">
+      <strong>本文链接：</strong>
+      <a href="https://charxl.github.io/2026/01/12/vim/" title="面向 C&#x2F;C++ 与 Python 开发的实用 Vim 配置（~&#x2F;.vimrc）与快捷键">https://charxl.github.io/2026/01/12/vim/</a>
+  </li>
+  <li class="post-copyright-license">
+      <strong>版权声明： </strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" rel="noopener" target="_blank"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-SA</a> 许可协议。转载请注明出处！
+  </li>
+</ul>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/Vim/" rel="tag"><i class="fa fa-tag"></i> Vim</a>
+              <a href="/tags/%E7%BC%96%E8%BE%91%E5%99%A8/" rel="tag"><i class="fa fa-tag"></i> 编辑器</a>
+              <a href="/tags/Linux%E5%B7%A5%E5%85%B7/" rel="tag"><i class="fa fa-tag"></i> Linux工具</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2025/12/31/Docker/" rel="prev" title="Docker 镜像、容器管理与 Dockerfile 构建常用命令速查">
+                  <i class="fa fa-angle-left"></i> Docker 镜像、容器管理与 Dockerfile 构建常用命令速查
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/01/13/clangd%20%E9%85%8D%E7%BD%AE/" rel="next" title="C&#x2F;C++ 项目配置 clangd 代码补全与跳转（基于 Bear 生成 compile_commands.json）">
+                  C/C++ 项目配置 clangd 代码补全与跳转（基于 Bear 生成 compile_commands.json） <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-code"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">CharXL Tech Notes</span>
+  </div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">198k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">8:15</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

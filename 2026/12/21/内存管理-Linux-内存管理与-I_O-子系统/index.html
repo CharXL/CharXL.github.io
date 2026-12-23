@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"charxl.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":256,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"github","dark":"atom-one-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"flat"},"fold":{"enable":false,"height":500},"language":true},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="只要系统开启了 MMU，CPU 发出的所有寻址请求都必须是虚拟地址。 内存分布情况 物理地址 虚拟地址 线性映射区 (Linear Mapping Area) 这是内核最核心、最大的一块内存区域。 特性： 这里的虚拟地址和物理地址是强绑定、绝对连续的，默认属性都是 Ca…">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Linux 内存管理与 I&#x2F;O 子系统">
+<meta property="og:url" content="https://charxl.github.io/2026/12/21/%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86-Linux-%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B8%8E-I_O-%E5%AD%90%E7%B3%BB%E7%BB%9F/index.html">
+<meta property="og:site_name" content="CharXL&#39;s Tech Notes">
+<meta property="og:description" content="只要系统开启了 MMU，CPU 发出的所有寻址请求都必须是虚拟地址。 内存分布情况 物理地址 虚拟地址 线性映射区 (Linear Mapping Area) 这是内核最核心、最大的一块内存区域。 特性： 这里的虚拟地址和物理地址是强绑定、绝对连续的，默认属性都是 Ca…">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-21T11:26:07.000Z">
+<meta property="article:modified_time" content="2026-12-23T08:15:48.761Z">
+<meta property="article:author" content="CharXL">
+<meta property="article:tag" content="内存管理">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://charxl.github.io/2026/12/21/%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86-Linux-%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B8%8E-I_O-%E5%AD%90%E7%B3%BB%E7%BB%9F/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://charxl.github.io/2026/12/21/%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86-Linux-%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B8%8E-I_O-%E5%AD%90%E7%B3%BB%E7%BB%9F/","path":"2026/12/21/内存管理-Linux-内存管理与-I_O-子系统/","title":"Linux 内存管理与 I/O 子系统"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>Linux 内存管理与 I/O 子系统 | CharXL's Tech Notes</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/medium-zoom/1.1.0/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
+  <script async src="https://events.vercount.one/js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.18.4/katex.min.css" integrity="sha256-GAwtd9Q019pR1mJcUKlk1P1v29ubyHlqCgFsMMSZMfs=" crossorigin="anonymous">
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">CharXL's Tech Notes</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">底层系统 / 固件 / 驱动 / 异构计算笔记</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类<span class="badge">5</span></a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档<span class="badge">49</span></a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签<span class="badge">109</span></a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+<div class="profile-header-card">
+  <a href="/" class="ph-avatar-link" aria-label="CharXL's Tech Notes">
+    <img class="ph-avatar" src="/images/avatar.jpg" alt="CharXL">
+  </a>
+  <a href="/" class="ph-title">CharXL's Tech Notes</a>
+    <p class="ph-desc">底层系统 / 固件 / 驱动 / 异构计算笔记</p>
+
+  <nav class="ph-stats" aria-label="站点统计">
+    <a class="ph-stat-item" href="/archives/">
+      <span class="ph-stat-count">49</span>
+      <span class="ph-stat-name">日志</span>
+    </a>
+    <a class="ph-stat-item" href="/categories/">
+      <span class="ph-stat-count">5</span>
+      <span class="ph-stat-name">分类</span>
+    </a>
+    <a class="ph-stat-item" href="/tags/">
+      <span class="ph-stat-count">109</span>
+      <span class="ph-stat-name">标签</span>
+    </a>
+  </nav>
+    <div class="ph-social">
+        <a class="ph-social-link" href="https://github.com/CharXL" title="GitHub" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>
+          <span>GitHub</span>
+        </a>
+    </div>
+</div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%86%85%E5%AD%98%E5%88%86%E5%B8%83%E6%83%85%E5%86%B5"><span class="nav-number">1.</span> <span class="nav-text">内存分布情况</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%BA%BF%E6%80%A7%E6%98%A0%E5%B0%84%E5%8C%BA-Linear-Mapping-Area"><span class="nav-number">2.</span> <span class="nav-text">线性映射区 (Linear Mapping Area)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8A%A8%E6%80%81%E6%98%A0%E5%B0%84%E5%8C%BA-Dynamic-Mapping-Area"><span class="nav-number">3.</span> <span class="nav-text">动态映射区 (Dynamic Mapping Area)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BD%BF%E7%94%A8%E5%9C%BA%E6%99%AF"><span class="nav-number">4.</span> <span class="nav-text">使用场景</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%94%A8%E6%88%B7%E6%80%81%E9%9B%B6%E6%8B%B7%E8%B4%9D%E6%95%B0%E6%8D%AE%E4%BC%A0%E8%BE%93"><span class="nav-number">4.1.</span> <span class="nav-text">用户态零拷贝数据传输</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%94%A8%E6%88%B7%E6%80%81%E7%9B%B4%E5%86%99%E7%A1%AC%E4%BB%B6%E6%8F%8F%E8%BF%B0%E7%AC%A6%E7%8E%AF"><span class="nav-number">4.2.</span> <span class="nav-text">用户态直写硬件描述符环</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BC%A0%E7%BB%9F%E5%A4%A7%E6%96%87%E4%BB%B6%E4%B8%8B%E5%8F%91-Scatter-Gather-%E5%8A%A8%E6%80%81%E7%A6%BB%E6%95%A3%E6%98%A0%E5%B0%84"><span class="nav-number">4.3.</span> <span class="nav-text">传统大文件下发 (Scatter-Gather 动态离散映射)</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E9%9B%B6%E6%8B%B7%E8%B4%9D"><span class="nav-number">5.</span> <span class="nav-text">零拷贝</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="CharXL"
+      src="/images/avatar.jpg">
+  <p class="site-author-name" itemprop="name">CharXL</p>
+  <div class="site-description" itemprop="description">个人技术学习笔记与系统架构沉淀</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">49</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+        <span class="site-state-item-count">5</span>
+        <span class="site-state-item-name">分类</span>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">109</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/CharXL" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;CharXL" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://charxl.github.io/2026/12/21/%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86-Linux-%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B8%8E-I_O-%E5%AD%90%E7%B3%BB%E7%BB%9F/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.jpg">
+      <meta itemprop="name" content="CharXL">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="CharXL's Tech Notes">
+      <meta itemprop="description" content="个人技术学习笔记与系统架构沉淀">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="Linux 内存管理与 I&#x2F;O 子系统 | CharXL's Tech Notes">
+      <meta itemprop="description" content="只要系统开启了 MMU，CPU 发出的所有寻址请求都必须是虚拟地址。 内存分布情况 物理地址 虚拟地址 线性映射区 (Linear Mapping Area) 这是内核最核心、最大的一块内存区域。 特性： 这里的虚拟地址和物理地址是强绑定、绝对连续的，默认属性都是 Ca…">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          Linux 内存管理与 I/O 子系统
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-21 19:26:07" itemprop="dateCreated datePublished" datetime="2026-12-21T19:26:07+08:00">2026-12-21</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-23 16:15:48" itemprop="dateModified" datetime="2026-12-23T16:15:48+08:00">2026-12-23</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E5%90%AF%E5%8A%A8%E4%B8%8E%E7%B3%BB%E7%BB%9F%E5%BA%95%E5%B1%82/" itemprop="url" rel="index"><span itemprop="name">启动与系统底层</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>6.4k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>16 分钟</span>
+    </span>
+</div>
+
+            <div class="post-description">只要系统开启了 MMU，CPU 发出的所有寻址请求都必须是虚拟地址。 内存分布情况 物理地址 虚拟地址 线性映射区 (Linear Mapping Area) 这是内核最核心、最大的一块内存区域。 特性： 这里的虚拟地址和物理地址是强绑定、绝对连续的，默认属性都是 Ca…</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>只要系统开启了 MMU，CPU 发出的所有寻址请求都必须是虚拟地址。</p>
+<h2 id="内存分布情况"><a href="#内存分布情况" class="headerlink" title="内存分布情况"></a>内存分布情况</h2><ul>
+<li>物理地址</li>
+</ul>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br></pre></td><td class="code"><pre><span class="line"><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span></span><br><span class="line">                      SoC 物理地址空间 (Physical Address)</span><br><span class="line">            (由芯片原厂硬件架构师决定，写在 Device Tree (DTS) 里)</span><br><span class="line"><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span></span><br><span class="line"><span class="number">0xFFFF</span>_FFFF_FFFF_FFFF</span><br><span class="line">    <span class="operator">|</span><span class="comment">--------------------------------|</span></span><br><span class="line">    <span class="operator">|</span>                                <span class="operator">|</span></span><br><span class="line">    <span class="operator">|</span>      高位系统内存 (High DDR)     <span class="operator">|</span> <span class="operator">&lt;</span><span class="comment">-- ★ 虚拟地址里的【所有动态/线性映射】最终落脚点</span></span><br><span class="line">    <span class="operator">|</span>      (比如从 <span class="number">32</span>GB 到 <span class="number">64</span>GB)       <span class="operator">|</span>     (通常用于扩展大容量内存)</span><br><span class="line">    <span class="operator">|</span>                                <span class="operator">|</span></span><br><span class="line">    <span class="operator">|</span><span class="comment">--------------------------------| &lt;-- 比如 0x0008_0000_0000 (具体看芯片设计)</span></span><br><span class="line">    <span class="operator">|</span>          未分配空间 (空洞)       <span class="operator">|</span></span><br><span class="line">    <span class="operator">|</span><span class="comment">--------------------------------|</span></span><br><span class="line">    <span class="operator">|</span>                                <span class="operator">|</span></span><br><span class="line">    <span class="operator">|</span>   PCIe <span class="number">64</span><span class="operator">-</span>bit MMIO 空间 (BAR)  <span class="operator">|</span> <span class="operator">&lt;</span><span class="comment">-- ★ 挂载显卡、NVMe大容量 BAR 的物理地址</span></span><br><span class="line">    <span class="operator">|</span>                                <span class="operator">|</span></span><br><span class="line">    <span class="operator">|</span><span class="comment">--------------------------------|</span></span><br><span class="line">    <span class="operator">|</span>                                <span class="operator">|</span></span><br><span class="line">    <span class="operator">|</span>      低位系统内存 (Low DDR)      <span class="operator">|</span> <span class="operator">&lt;</span><span class="comment">-- ★ 虚拟地址里的【所有动态/线性映射】最终落脚点</span></span><br><span class="line">    <span class="operator">|</span>      (比如 <span class="number">0x40000000</span> 开始)      <span class="operator">|</span>     (物理 RAM 的主阵地，包含 CMA 连续内存分配区)</span><br><span class="line">    <span class="operator">|</span>                                <span class="operator">|</span></span><br><span class="line">    <span class="operator">|</span><span class="comment">--------------------------------| &lt;-- 0x4000_0000 (典型 ARM64 DDR 起始地址)</span></span><br><span class="line">    <span class="operator">|</span>    PCIe <span class="number">32</span><span class="operator">-</span>bit MMIO (BAR空间)  <span class="operator">|</span> <span class="operator">&lt;</span><span class="comment">-- ★ 你的 PCIe 设备映射地址在这里</span></span><br><span class="line">    <span class="operator">|</span><span class="comment">--------------------------------|</span></span><br><span class="line">    <span class="operator">|</span>    PCIe ECAM (配置空间)          <span class="operator">|</span> <span class="operator">&lt;</span><span class="comment">-- 枚举 PCIe 设备时读写的配置空间</span></span><br><span class="line">    <span class="operator">|</span><span class="comment">--------------------------------|</span></span><br><span class="line">    <span class="operator">|</span>                                <span class="operator">|</span></span><br><span class="line">    <span class="operator">|</span>      高速外设寄存器 (MMIO)       <span class="operator">|</span> <span class="operator">&lt;</span><span class="comment">-- ★ ioremap() 映射的目标</span></span><br><span class="line">    <span class="operator">|</span>      (USB, 网卡 MAC, 显示控制器) <span class="operator">|</span></span><br><span class="line">    <span class="operator">|</span>                                <span class="operator">|</span></span><br><span class="line">    <span class="operator">|</span><span class="comment">--------------------------------|</span></span><br><span class="line">    <span class="operator">|</span>      低速外设寄存器 (MMIO)       <span class="operator">|</span></span><br><span class="line">    <span class="operator">|</span>      (UART, I2C, SPI, GPIO)      <span class="operator">|</span></span><br><span class="line">    <span class="operator">|</span><span class="comment">--------------------------------|</span></span><br><span class="line">    <span class="operator">|</span>      芯片内部 SRAM (OCRAM)       <span class="operator">|</span> <span class="operator">&lt;</span><span class="comment">-- 跑 ATF(BL31) 或轻量级 RTOS (Zephyr)</span></span><br><span class="line">    <span class="operator">|</span><span class="comment">--------------------------------|</span></span><br><span class="line">    <span class="operator">|</span>      BootROM (只读固件)          <span class="operator">|</span> <span class="operator">&lt;</span><span class="comment">-- CPU 上电第一条指令执行处</span></span><br><span class="line"><span class="number">0x0000</span>_0000_0000_0000</span><br><span class="line"><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>虚拟地址</li>
+</ul>
+<figure class="highlight sql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br></pre></td><td class="code"><pre><span class="line"><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span></span><br><span class="line">                      内核空间 (Kernel Space) 高半区</span><br><span class="line">             拥有至高无上的 CPU 特权 (ARM64 EL1 <span class="operator">/</span> x86 Ring0)</span><br><span class="line"><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span></span><br><span class="line"><span class="number">0xFFFF</span>_FFFF_FFFF_FFFF</span><br><span class="line">    <span class="operator">|</span><span class="comment">--------------------------------|  &lt;-- 顶端 (Top of Memory)</span></span><br><span class="line">    <span class="operator">|</span>    内核代码段<span class="operator">/</span>数据段<span class="operator">/</span>BSS段       <span class="operator">|</span>  (vmlinux 的物理实体映射区)</span><br><span class="line">    <span class="operator">|</span><span class="comment">--------------------------------|</span></span><br><span class="line">    <span class="operator">|</span>    vmemmap (物理页描述符表)       <span class="operator">|</span>  (存放系统中所有的 struct page)</span><br><span class="line">    <span class="operator">|</span><span class="comment">--------------------------------|</span></span><br><span class="line">    <span class="operator">|</span>                                <span class="operator">|</span></span><br><span class="line">    <span class="operator">|</span>      线性映射区 (Linear Map)     <span class="operator">|</span>  ★ kmalloc() <span class="operator">/</span> alloc_pages() 的地盘</span><br><span class="line">    <span class="operator">|</span>      (物理 DDR 的 <span class="number">1</span>:<span class="number">1</span> 投影)      <span class="operator">|</span>  (虚拟连续，物理绝对连续，带 Cache)</span><br><span class="line">    <span class="operator">|</span>                                <span class="operator">|</span></span><br><span class="line">    <span class="operator">|</span><span class="comment">--------------------------------|  &lt;-- PAGE_OFFSET</span></span><br><span class="line">    <span class="operator">|</span>          (安全隔离带)            <span class="operator">|</span></span><br><span class="line">    <span class="operator">|</span><span class="comment">--------------------------------|</span></span><br><span class="line">    <span class="operator">|</span>                                <span class="operator">|</span></span><br><span class="line">    <span class="operator">|</span>   动态映射区 (vmalloc space)     <span class="operator">|</span>  ★ vmalloc() <span class="operator">/</span> ioremap() 的地盘</span><br><span class="line">    <span class="operator">|</span>                                <span class="operator">|</span>  ★ dma_alloc_coherent() 就在这里建表！</span><br><span class="line">    <span class="operator">|</span>                                <span class="operator">|</span>  (虚拟连续，物理全碎或无缓存)</span><br><span class="line">    <span class="operator">|</span><span class="comment">--------------------------------|</span></span><br><span class="line">    <span class="operator">|</span>       内核模块区 (Modules)       <span class="operator">|</span>  (你用 insmod 加载的 .ko 驱动存放在这里)</span><br><span class="line"><span class="number">0xFFFF</span>_0000_0000_0000</span><br><span class="line"><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span></span><br><span class="line">                 非经典地址区 (Non<span class="operator">-</span>Canonical Hole) 巨大空洞</span><br><span class="line">     (由于当前硬件 MMU 只用了 <span class="number">48</span> 根寻址线，中间这段地址属于非法访问，一碰就死)</span><br><span class="line"><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span></span><br><span class="line"><span class="number">0x0000</span>_FFFF_FFFF_FFFF</span><br><span class="line">    <span class="operator">|</span><span class="comment">--------------------------------|</span></span><br><span class="line">    <span class="operator">|</span>          用户态栈 (Stack)        <span class="operator">|</span>  (局部变量、函数调用，向低地址向下生长)</span><br><span class="line">    <span class="operator">|</span>              <span class="operator">|</span>                 <span class="operator">|</span></span><br><span class="line">    <span class="operator">|</span>              V                 <span class="operator">|</span></span><br><span class="line">    <span class="operator">|</span>                                <span class="operator">|</span></span><br><span class="line">    <span class="operator">|</span><span class="comment">--------------------------------|</span></span><br><span class="line">    <span class="operator">|</span>      内存映射段 (mmap 区)        <span class="operator">|</span>  ★ 用户态调用 mmap() 映射外设寄存器的归宿</span><br><span class="line">    <span class="operator">|</span>       (动态库 .so 加载区)        <span class="operator">|</span>  ★ 用户态调用 malloc() 申请超大内存的归宿</span><br><span class="line">    <span class="operator">|</span>              <span class="operator">|</span>                 <span class="operator">|</span>  (通常紧挨着栈，向低地址向下生长)</span><br><span class="line">    <span class="operator">|</span>              V                 <span class="operator">|</span></span><br><span class="line">    <span class="operator">|</span>                                <span class="operator">|</span></span><br><span class="line">    <span class="operator">|</span><span class="comment">--------------------------------|</span></span><br><span class="line">    <span class="operator">|</span>              <span class="operator">^</span>                 <span class="operator">|</span></span><br><span class="line">    <span class="operator">|</span>              <span class="operator">|</span>                 <span class="operator">|</span></span><br><span class="line">    <span class="operator">|</span>           堆 (Heap)            <span class="operator">|</span>  ★ 用户态调用 malloc() 申请小内存的归宿</span><br><span class="line">    <span class="operator">|</span>                                <span class="operator">|</span>  (向高地址向上生长)</span><br><span class="line">    <span class="operator">|</span><span class="comment">--------------------------------|</span></span><br><span class="line">    <span class="operator">|</span>     用户态 BSS 段 (未初始化)       <span class="operator">|</span>  (全局变量 <span class="operator">=</span> <span class="number">0</span>)</span><br><span class="line">    <span class="operator">|</span><span class="comment">--------------------------------|</span></span><br><span class="line">    <span class="operator">|</span>     用户态 Data 段 (已初始化)      <span class="operator">|</span>  (全局变量 <span class="operator">=</span> 具体数值)</span><br><span class="line">    <span class="operator">|</span><span class="comment">--------------------------------|</span></span><br><span class="line">    <span class="operator">|</span>     用户态 Text 段 (代码段)        <span class="operator">|</span>  (你写的 C 语言编译出的机器码存放区)</span><br><span class="line">    <span class="operator">|</span><span class="comment">--------------------------------|  &lt;-- 并非从 0 开始，通常从 0x400000 左右开始</span></span><br><span class="line">    <span class="operator">|</span>        保留区 (Zero Page)        <span class="operator">|</span>  (故意留空，用来捕获 <span class="keyword">NULL</span> 空指针异常)</span><br><span class="line"><span class="number">0x0000</span>_0000_0000_0000</span><br><span class="line"><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span></span><br><span class="line">                      用户空间 (<span class="keyword">User</span> Space) 低半区</span><br><span class="line">             受限的 CPU 权限 (ARM64 EL0 <span class="operator">/</span> x86 Ring3)</span><br><span class="line"><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span><span class="operator">=</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="线性映射区-Linear-Mapping-Area"><a href="#线性映射区-Linear-Mapping-Area" class="headerlink" title="线性映射区 (Linear Mapping Area)"></a>线性映射区 (Linear Mapping Area)</h2><p>这是内核最核心、最大的一块内存区域。</p>
+<ul>
+<li><strong>特性：</strong> 这里的虚拟地址和物理地址是<strong>强绑定、绝对连续</strong>的，默认属性都是 <strong>Cacheable（带缓存的）,</strong> 只差一个固定的偏移量（<code>PAGE_OFFSET</code>）。</li>
+<li><strong>API：</strong> 当你调用 <strong><code>kmalloc()</code></strong> 或者 <code>__get_free_pages()</code> 时，分配出来的就是这块区域的内存。</li>
+<li><strong>意义：</strong> 因为物理连续，且转换极快（单纯加减法，不用查页表寻找映射关系），它非常适合用来存放操作系统的核心数据结构，以及<strong>给不支持 Scatter-Gather 的传统 DMA 分配连续物理内存</strong>。</li>
+</ul>
+<h2 id="动态映射区-Dynamic-Mapping-Area"><a href="#动态映射区-Dynamic-Mapping-Area" class="headerlink" title="动态映射区 (Dynamic Mapping Area)"></a>动态映射区 (Dynamic Mapping Area)</h2><p>这是打破“固定偏移”规则的区域。在这一块，内核的虚拟地址背后，物理地址是可以完全碎片化、不连续的。</p>
+<ul>
+<li><strong>API (针对内存)：</strong> **<code>vmalloc()</code>**。假设你需要分配 100MB 的内存空间，但系统运行很久后，物理内存全是碎片，根本找不到连续的 100MB 了。<code>vmalloc</code> 会在内核高半区找一块连续的 100MB <strong>虚拟地址</strong>，然后通过修改页表，把这块虚拟地址东拼西凑地映射到无数个零散的 4KB 物理页上。</li>
+<li><strong>API (针对硬件)：</strong> **<code>ioremap()</code>**。外设的物理地址（比如 PCIe BAR）可能在极其高位的离散物理地址空间。内核通过 <code>ioremap</code> 在这片动态区域里分配一段虚拟地址，然后修改页表指向外设物理地址。这里显然也不存在固定的偏移。</li>
+<li>注意: <code>dma_alloc_coherent</code> 返回的虚拟地址属于 <strong>动态映射区（vmalloc 区域）,</strong> 因为其核心使命是提供一块 Uncacheable（无缓存） 的内存, 如果某些高级硬件有这个属性: 硬件自动一致性 dma-coherent, 会<strong>直接从线性映射区（类似 <code>kmalloc</code>）</strong> 分配一块带缓存的内存.</li>
+</ul>
+<h2 id="使用场景"><a href="#使用场景" class="headerlink" title="使用场景"></a>使用场景</h2><h3 id="用户态零拷贝数据传输"><a href="#用户态零拷贝数据传输" class="headerlink" title="用户态零拷贝数据传输"></a>用户态零拷贝数据传输</h3><p><strong>应用场景：</strong> RDMA 网卡、NVMe 存储、或者 GPU 推理时，用户态进程需要下发 10MB 的图像数据给 PCIe 设备。希望<strong>带 Cache（为了 CPU 写入快）</strong>，且<strong>零拷贝</strong>。</p>
+<p><strong>核心 API 链：</strong> <code>alloc_pages</code> &#x2F; <code>kmalloc</code> -&gt; 驱动 <code>mmap</code> -&gt; 用户态指针赋值 -&gt; <code>ioctl</code> 通知 -&gt; <code>dma_map_single</code> -&gt; Device DMA</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">[驱动 Init] 内存分配： 驱动在内核态使用 kmalloc（小内存）或 alloc_pages（大内存）分配一片物理连续、带 Cache 的内存。</span><br><span class="line">[驱动 mmap] 映射到用户态： 应用程序调用 mmap()。驱动通过 remap_pfn_range()，把这片内核内存的物理页帧，映射到应用程序的虚拟地址空间。</span><br><span class="line">[用户态] 零拷贝写入： 应用程序拿到指针 *ptr，直接执行 memcpy(ptr, image_data, size)。数据此时光速写入 CPU 的 L1/L2 Cache。（注意：没有系统调用，没有跨态拷贝）。</span><br><span class="line">[用户态] 触发下发： 应用程序写完后，调用 ioctl(fd, START_DMA) 告诉内核“我的数据准备好了”。</span><br><span class="line">[驱动 ioctl] DMA 映射与刷缓存： 驱动在 ioctl 处理函数中，对这块内存执行 dma_map_single()。</span><br><span class="line">    内核强行把 L1/L2 Cache 里的数据 Flush 到物理 DDR，并向 IOMMU 申请一个 dma_addr_t (IOVA)。</span><br><span class="line">[硬件交互] 启动 DMA： 驱动把这个 dma_addr_t 写入 PCIe 的设备寄存器，敲响 Doorbell。硬件 DMA 从 DDR 中取走最新数据。</span><br></pre></td></tr></table></figure>
+
+<h3 id="用户态直写硬件描述符环"><a href="#用户态直写硬件描述符环" class="headerlink" title="用户态直写硬件描述符环"></a>用户态直写硬件描述符环</h3><p><strong>应用场景：</strong> 开发类似 NVMe 的 SQ&#x2F;CQ（提交队列&#x2F;完成队列），或者 AMD&#x2F;NVIDIA 显卡向 Ring Buffer 提交 Command。我们需要用户态<strong>直接操作硬件环形队列</strong>，绝不能有 Cache 延迟，写进去硬件必须立刻看见。</p>
+<p><strong>核心 API 链：</strong> <code>dma_alloc_coherent</code> -&gt; <code>dma_mmap_coherent</code> -&gt; 用户态指针赋值 -&gt; Device 自动&#x2F;Doorbell 嗅探</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">[驱动 Init] 分配一致性内存： 驱动调用 dma_alloc_coherent()，内核在底层（通常是 vmalloc 区）建表，分配一块无缓存 (Uncacheable) 的内存，并返回 cpu_vaddr 和 hw_dma_addr。</span><br><span class="line">[驱动 Init] 告知硬件： 驱动在初始化阶段，就把 hw_dma_addr 写死给硬件（比如设为 PCIe Descriptor Ring Base）。</span><br><span class="line">[驱动 mmap] 暴露给用户态： 驱动专门提供一个 mmap 接口，里面调用 dma_mmap_coherent()。这个 API 极其关键，它不仅把内存映射给用户态，还会强制把用户态的这段 VMA 属性也设为 Uncacheable。</span><br><span class="line">[用户态] 零拷贝+无缓存写入： 应用程序拿到 *ring_ptr，直接构建一个 16 字节的描述符 ring_ptr[0].cmd = 0x01。</span><br><span class="line">    因为是 Uncacheable，这句代码执行的瞬间，电信号绕过 Cache，直达物理 DDR。</span><br><span class="line">[用户态/硬件交互] 极速触发： 用户态直接往映射好的 Doorbell 寄存器（通过 ioremap + mmap 提供）写一个 1。硬件 DMA 立即去读 DDR，瞬间取走描述符。全程内核不介入</span><br></pre></td></tr></table></figure>
+
+<h3 id="传统大文件下发-Scatter-Gather-动态离散映射"><a href="#传统大文件下发-Scatter-Gather-动态离散映射" class="headerlink" title="传统大文件下发 (Scatter-Gather 动态离散映射)"></a>传统大文件下发 (Scatter-Gather 动态离散映射)</h3><p><strong>应用场景：</strong> 这是一个最经典的传统内核驱动场景。用户态不想搞复杂的 mmap，就想用最简单的 <code>write(fd, buffer, 100MB)</code> 把数据灌给硬件。</p>
+<p><strong>核心 API 链：</strong> 用户态 <code>write</code> -&gt; 内核 <code>vmalloc</code> -&gt; <code>copy_from_user</code> -&gt; <code>vmalloc_to_page</code> 循环 -&gt; <code>dma_map_sg</code> -&gt; 硬件描述符组装 -&gt; Device</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">[用户态] 发起系统调用： 应用程序调用 write(fd, buf, 100MB)。</span><br><span class="line">[驱动 write] 接收数据： 100MB 物理内存太难找连续的了，驱动调用 vmalloc(100MB) 申请一片虚拟连续、物理离散的内存。然后通过 copy_from_user() 把用户态数据拷贝进这块带 Cache 的内核内存中。（这里产生了一次拷贝）。</span><br><span class="line">[驱动 write] 构建 SG List： 驱动分配一个包含大量节点的 scatterlist。写一个 <span class="keyword">for</span> 循环，每次偏移 4KB，调用 vmalloc_to_page() 揪出底层的物理页，填入 SG 节点。</span><br><span class="line">[驱动 write] 映射 SG List： 驱动调用 dma_map_sg()。</span><br><span class="line">    内核把这 100MB 涉及的所有 Cache 刷入 DDR，如果系统有 IOMMU，还会尝试在 IO 虚拟地址空间里把这些碎片重新拼成连续的 IOVA。</span><br><span class="line">[驱动 write] 喂给硬件： 驱动遍历映射好的 SG List，把成百上千个（地址，长度）对，填入场景二中建好的 Descriptor Ring 中，敲响 Doorbell。</span><br><span class="line">[硬件交互] Scatter-Gather DMA： 硬件的 DMA 引擎根据描述符链表，满世界去收集这 100MB 被打散的物理碎片，拼成完整的数据流发送出去。完成释放 dma_unmap_sg 和 vfree。</span><br></pre></td></tr></table></figure>
+
+<h2 id="零拷贝"><a href="#零拷贝" class="headerlink" title="零拷贝"></a>零拷贝</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">user mode virtual address -&gt; physical address A</span><br><span class="line">kernel mode virtual address -&gt; physical address B</span><br><span class="line"><span class="comment">## 无 mmap</span></span><br><span class="line">physical address B data <span class="attr">--copy--</span>&gt; physical address A</span><br><span class="line">user access data</span><br><span class="line"><span class="comment">## 有 mmap</span></span><br><span class="line">mmap -&gt; remap_pfn_range</span><br><span class="line">     -&gt; user mode virtual address -&gt; physical address B</span><br><span class="line">user access data</span><br></pre></td></tr></table></figure>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          
+
+<div class="post-copyright">
+<ul>
+  <li class="post-copyright-author">
+      <strong>本文作者： </strong>CharXL
+  </li>
+  <li class="post-copyright-link">
+      <strong>本文链接：</strong>
+      <a href="https://charxl.github.io/2026/12/21/%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86-Linux-%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86%E4%B8%8E-I_O-%E5%AD%90%E7%B3%BB%E7%BB%9F/" title="Linux 内存管理与 I&#x2F;O 子系统">https://charxl.github.io/2026/12/21/内存管理-Linux-内存管理与-I_O-子系统/</a>
+  </li>
+  <li class="post-copyright-license">
+      <strong>版权声明： </strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" rel="noopener" target="_blank"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-SA</a> 许可协议。转载请注明出处！
+  </li>
+</ul>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86/" rel="tag"><i class="fa fa-tag"></i> 内存管理</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/09/14/ohmyzsh%E4%BE%BF%E6%8D%B7shell/" rel="prev" title="Zsh + Oh My Zsh 实用配置与 Conda 自定义 Prompt 主题改造">
+                  <i class="fa fa-angle-left"></i> Zsh + Oh My Zsh 实用配置与 Conda 自定义 Prompt 主题改造
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/21/zephyr-RTOS-%E9%A9%B1%E5%8A%A8%E6%A1%86%E6%9E%B6%E5%AD%A6%E4%B9%A0/" rel="next" title="zephyr：RTOS 驱动框架学习">
+                  zephyr：RTOS 驱动框架学习 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-code"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">CharXL Tech Notes</span>
+  </div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">198k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">8:15</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

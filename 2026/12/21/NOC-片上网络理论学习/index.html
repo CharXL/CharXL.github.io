@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"charxl.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":256,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"github","dark":"atom-one-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"flat"},"fold":{"enable":false,"height":500},"language":true},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="文档结构 · 任务拆分 &#x2F; 学习目标 · 将大任务拆分为可执行的小目标：">
+<meta property="og:type" content="article">
+<meta property="og:title" content="NOC：片上网络理论学习">
+<meta property="og:url" content="https://charxl.github.io/2026/12/21/NOC-%E7%89%87%E4%B8%8A%E7%BD%91%E7%BB%9C%E7%90%86%E8%AE%BA%E5%AD%A6%E4%B9%A0/index.html">
+<meta property="og:site_name" content="CharXL&#39;s Tech Notes">
+<meta property="og:description" content="文档结构 · 任务拆分 &#x2F; 学习目标 · 将大任务拆分为可执行的小目标：">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-21T11:26:07.000Z">
+<meta property="article:modified_time" content="2026-12-23T08:15:48.818Z">
+<meta property="article:author" content="CharXL">
+<meta property="article:tag" content="NOC">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://charxl.github.io/2026/12/21/NOC-%E7%89%87%E4%B8%8A%E7%BD%91%E7%BB%9C%E7%90%86%E8%AE%BA%E5%AD%A6%E4%B9%A0/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://charxl.github.io/2026/12/21/NOC-%E7%89%87%E4%B8%8A%E7%BD%91%E7%BB%9C%E7%90%86%E8%AE%BA%E5%AD%A6%E4%B9%A0/","path":"2026/12/21/NOC-片上网络理论学习/","title":"NOC：片上网络理论学习"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>NOC：片上网络理论学习 | CharXL's Tech Notes</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/medium-zoom/1.1.0/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
+  <script async src="https://events.vercount.one/js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.18.4/katex.min.css" integrity="sha256-GAwtd9Q019pR1mJcUKlk1P1v29ubyHlqCgFsMMSZMfs=" crossorigin="anonymous">
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">CharXL's Tech Notes</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">底层系统 / 固件 / 驱动 / 异构计算笔记</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类<span class="badge">5</span></a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档<span class="badge">49</span></a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签<span class="badge">109</span></a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+<div class="profile-header-card">
+  <a href="/" class="ph-avatar-link" aria-label="CharXL's Tech Notes">
+    <img class="ph-avatar" src="/images/avatar.jpg" alt="CharXL">
+  </a>
+  <a href="/" class="ph-title">CharXL's Tech Notes</a>
+    <p class="ph-desc">底层系统 / 固件 / 驱动 / 异构计算笔记</p>
+
+  <nav class="ph-stats" aria-label="站点统计">
+    <a class="ph-stat-item" href="/archives/">
+      <span class="ph-stat-count">49</span>
+      <span class="ph-stat-name">日志</span>
+    </a>
+    <a class="ph-stat-item" href="/categories/">
+      <span class="ph-stat-count">5</span>
+      <span class="ph-stat-name">分类</span>
+    </a>
+    <a class="ph-stat-item" href="/tags/">
+      <span class="ph-stat-count">109</span>
+      <span class="ph-stat-name">标签</span>
+    </a>
+  </nav>
+    <div class="ph-social">
+        <a class="ph-social-link" href="https://github.com/CharXL" title="GitHub" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>
+          <span>GitHub</span>
+        </a>
+    </div>
+</div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%96%87%E6%A1%A3%E7%BB%93%E6%9E%84"><span class="nav-number">1.</span> <span class="nav-text">文档结构</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E4%BB%BB%E5%8A%A1%E6%8B%86%E5%88%86-%E5%AD%A6%E4%B9%A0%E7%9B%AE%E6%A0%87"><span class="nav-number">1.1.</span> <span class="nav-text">1. 任务拆分 &#x2F; 学习目标</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86"><span class="nav-number">1.2.</span> <span class="nav-text">2. 基础知识</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#2-1-%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5"><span class="nav-number">1.2.1.</span> <span class="nav-text">2.1 核心概念</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#2-2-%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84"><span class="nav-number">1.2.2.</span> <span class="nav-text">2.2 系统架构</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#2-3-%E5%9F%BA%E6%9C%AC%E5%8E%9F%E7%90%86"><span class="nav-number">1.2.3.</span> <span class="nav-text">2.3 基本原理</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A1%86%E6%9E%B6-%E6%BA%90%E7%A0%81%E5%AD%A6%E4%B9%A0"><span class="nav-number">1.3.</span> <span class="nav-text">框架&#x2F;源码学习</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#3-1-PMU"><span class="nav-number">1.3.1.</span> <span class="nav-text">3.1 PMU</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-%E4%B8%AA%E4%BA%BA%E7%90%86%E8%A7%A3%E4%B8%8E%E6%80%BB%E7%BB%93"><span class="nav-number">1.4.</span> <span class="nav-text">4. 个人理解与总结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E6%A1%A3"><span class="nav-number">2.</span> <span class="nav-text">参考文档</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="CharXL"
+      src="/images/avatar.jpg">
+  <p class="site-author-name" itemprop="name">CharXL</p>
+  <div class="site-description" itemprop="description">个人技术学习笔记与系统架构沉淀</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">49</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+        <span class="site-state-item-count">5</span>
+        <span class="site-state-item-name">分类</span>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">109</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/CharXL" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;CharXL" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://charxl.github.io/2026/12/21/NOC-%E7%89%87%E4%B8%8A%E7%BD%91%E7%BB%9C%E7%90%86%E8%AE%BA%E5%AD%A6%E4%B9%A0/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.jpg">
+      <meta itemprop="name" content="CharXL">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="CharXL's Tech Notes">
+      <meta itemprop="description" content="个人技术学习笔记与系统架构沉淀">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="NOC：片上网络理论学习 | CharXL's Tech Notes">
+      <meta itemprop="description" content="文档结构 · 任务拆分 &#x2F; 学习目标 · 将大任务拆分为可执行的小目标：">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          NOC：片上网络理论学习
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-21 19:26:07" itemprop="dateCreated datePublished" datetime="2026-12-21T19:26:07+08:00">2026-12-21</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-23 16:15:48" itemprop="dateModified" datetime="2026-12-23T16:15:48+08:00">2026-12-23</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E8%8A%AF%E7%89%87%E6%9E%B6%E6%9E%84%E4%B8%8E%E7%A1%AC%E4%BB%B6/" itemprop="url" rel="index"><span itemprop="name">芯片架构与硬件</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>4.6k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>11 分钟</span>
+    </span>
+</div>
+
+            <div class="post-description">文档结构 · 任务拆分 / 学习目标 · 将大任务拆分为可执行的小目标：</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h2 id="文档结构"><a href="#文档结构" class="headerlink" title="文档结构"></a>文档结构</h2><h3 id="1-任务拆分-学习目标"><a href="#1-任务拆分-学习目标" class="headerlink" title="1. 任务拆分 &#x2F; 学习目标"></a>1. 任务拆分 &#x2F; 学习目标</h3><p>将大任务拆分为可执行的小目标：</p>
+<ul>
+<li><p><input disabled="" type="checkbox"> 
+1.1 了解 NOC 的相关基础概念</p>
+</li>
+<li><p><input disabled="" type="checkbox"> 
+1.2 了解 PMU 的相关基础概念</p>
+</li>
+<li><p><input disabled="" type="checkbox"> 
+1.3 子目标 C</p>
+</li>
+</ul>
+<h3 id="2-基础知识"><a href="#2-基础知识" class="headerlink" title="2. 基础知识"></a>2. 基础知识</h3><p>NoC作为更广泛的互联网络概念的一个子集，可以看成是帮助处理器节点之间数据传输的一个可编程系统，包括各种通道、缓冲区、开关和控制器。NoC可以以低面积和低功耗的开销提供可扩展的网络，且开销和节点的数量有亚线性关系。NoC在布线方面也非常高效，可以复用同一线路传输不同的信号，提升带宽。NoC的拓扑结构通常比较规则，可以使用重复性结构进行构建和优化，减轻验证的负担。</p>
+<p>PMU</p>
+<h4 id="2-1-核心概念"><a href="#2-1-核心概念" class="headerlink" title="2.1 核心概念"></a>2.1 核心概念</h4><ol>
+<li>拓扑结构：网络中节点和通道之间的物理布局和连接。</li>
+<li>路由：对一个给定的拓扑结构，路由算法决定了一个信号通过网络到达目的地的路径，直接影响了网络的吞吐量和性能。</li>
+<li>流量控制：信号通过网络时如何分配资源，如缓冲和通道带宽。</li>
+<li>路由器微架构：一个通用的路由器微架构由输入缓冲、路由器状态、路由逻辑、分配器和一个Crossbar（或开关）组成，通常包括一个流水线以提高吞吐量，通过片上网络中每个路由器的延迟是通信延迟的主要因素。</li>
+<li>链接结构：节点之间如何被连接的结构。</li>
+</ol>
+<h4 id="2-2-系统架构"><a href="#2-2-系统架构" class="headerlink" title="2.2 系统架构"></a>2.2 系统架构</h4><p><strong>NOC</strong></p>
+<p>整体架构图（ASCII art）：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">[ 事务层 ] 总线接口 (AXI / APB / ...)</span><br><span class="line">   ↕</span><br><span class="line">[ 传输层/网络层 ] NI</span><br><span class="line">   ↕</span><br><span class="line">[ 物理链路层 ] Router / Link</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>事务层：</strong>负责发起标准请求, 只需要了解 IP 核的总线协议 (AXI&#x2F;APB&#x2F;)</li>
+<li><strong>传输层：</strong>负责截获总线请求并进行寻址转换, 同时提供端到端流量控制</li>
+<li><strong>物理链路层:</strong> 负责逐跳转发和仲裁</li>
+</ul>
+<p><strong>PMU</strong></p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">事件选择寄存器 (Event Select Registers / Control Registers)</span><br><span class="line">   ↕</span><br><span class="line">性能计数器 (Performance Monitoring Counters, PMCs)</span><br><span class="line">   ↕</span><br><span class="line">中断生成逻辑 (Interrupt Generation Logic)</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>事件选择寄存器: 软件通过写这些寄存器，告诉 PMU 硬件“你现在去监控什么事件”。</li>
+<li>性能计数器: 通常是 32 位或 64 位的硬件累加器。一旦触发了配置好的事件，由于硬件电路的连通，这个寄存器的值就会在时钟沿到来时自动 +1。</li>
+<li>中断生成逻辑: 当事件发生太频繁，计数器累加到最大值发生溢出（Overflow）时，PMU 会向 CPU 的中断控制器（如 GIC&#x2F;APIC）发送一个物理中断信号（PMU IRQ）。</li>
+</ul>
+<h4 id="2-3-基本原理"><a href="#2-3-基本原理" class="headerlink" title="2.3 基本原理"></a>2.3 基本原理</h4><p><strong>PMU</strong> 关键数据结构：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">pmu</span> &#123;</span></span><br><span class="line">    <span class="comment">/* 1. 基础信息与 Sysfs 导出 */</span></span><br><span class="line">    <span class="type">const</span> <span class="type">char</span>                     *name;</span><br><span class="line">    <span class="type">const</span> <span class="class"><span class="keyword">struct</span> <span class="title">attribute_group</span>   **<span class="title">attr_groups</span>;</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">/* 2. 全局 PMU 启停 */</span></span><br><span class="line">    <span class="type">void</span> (*pmu_enable)             (<span class="keyword">struct</span> pmu *pmu);</span><br><span class="line">    <span class="type">void</span> (*pmu_disable)            (<span class="keyword">struct</span> pmu *pmu);</span><br><span class="line"></span><br><span class="line">    <span class="comment">/* 3. 事件初始化 (极重要) */</span></span><br><span class="line">    <span class="type">int</span>  (*event_init)             (<span class="keyword">struct</span> perf_event *event);</span><br><span class="line"></span><br><span class="line">    <span class="comment">/* 4. 单个事件的生命周期 (核心状态机) */</span></span><br><span class="line">    <span class="type">int</span>  (*add)                    (<span class="keyword">struct</span> perf_event *event, <span class="type">int</span> flags);</span><br><span class="line">    <span class="type">void</span> (*del)                    (<span class="keyword">struct</span> perf_event *event, <span class="type">int</span> flags);</span><br><span class="line">    <span class="type">void</span> (*start)                  (<span class="keyword">struct</span> perf_event *event, <span class="type">int</span> flags);</span><br><span class="line">    <span class="type">void</span> (*stop)                   (<span class="keyword">struct</span> perf_event *event, <span class="type">int</span> flags);</span><br><span class="line">    <span class="type">void</span> (*read)                   (<span class="keyword">struct</span> perf_event *event);</span><br><span class="line"></span><br><span class="line">    <span class="comment">/* ... 其他高级特性 (中断过滤、AUX buffer等) ... */</span></span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h3 id="框架-源码学习"><a href="#框架-源码学习" class="headerlink" title="框架&#x2F;源码学习"></a>框架&#x2F;源码学习</h3><h4 id="3-1-PMU"><a href="#3-1-PMU" class="headerlink" title="3.1 PMU"></a>3.1 PMU</h4><p>核心思想：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">用户/内核只描述“我要统计什么”</span><br><span class="line">Linux perf core 负责调度/生命周期/上下文</span><br><span class="line">具体 PMU driver 负责把事件翻译成硬件寄存器操作</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>用户态入口</li>
+</ul>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">perf_event_open(<span class="keyword">struct</span> perf_event_attr *attr, ...)</span><br><span class="line"><span class="comment">// 用户通过 perf_event_attr 描述事件</span></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">perf_event_attr</span> &#123;</span></span><br><span class="line">    __u32 type;</span><br><span class="line">    __u32 size;</span><br><span class="line">    __u64 config;</span><br><span class="line">    __u64 sample_period 或 sample_freq;</span><br><span class="line">    __u64 sample_type;</span><br><span class="line">    __u64 read_format;</span><br><span class="line">    ...</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>type 类型表明相应事件, 用户通过指定事件类型, 然后 linux 内核映射到底层 PMU</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// uapi/linux/perf_event.h</span></span><br><span class="line">PERF_TYPE_HARDWARE</span><br><span class="line">PERF_TYPE_SOFTWARE</span><br><span class="line">PERF_TYPE_TRACEPOINT</span><br><span class="line">PERF_TYPE_HW_CACHE</span><br><span class="line">PERF_TYPE_RAW</span><br><span class="line">PERF_TYPE_BREAKPOINT</span><br><span class="line"></span><br><span class="line">PERF_COUNT_HW_CPU_CYCLES</span><br><span class="line">PERF_COUNT_HW_INSTRUCTIONS</span><br><span class="line">PERF_COUNT_HW_CACHE_REFERENCES</span><br><span class="line">PERF_COUNT_HW_CACHE_MISSES</span><br><span class="line">PERF_COUNT_HW_BRANCH_INSTRUCTIONS</span><br><span class="line">PERF_COUNT_HW_BRANCH_MISSES</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>Linux 内核中的事件对象</li>
+</ul>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">struct</span> <span class="title class_">perf_event</span> &#123;</span><br><span class="line">    <span class="keyword">struct</span> <span class="title class_">pmu</span> *pmu;</span><br><span class="line">    <span class="keyword">struct</span> <span class="title class_">perf_event_attr</span> attr;</span><br><span class="line">    <span class="keyword">struct</span> <span class="title class_">hw_perf_event</span> hw;</span><br><span class="line">    <span class="type">local64_t</span> count;</span><br><span class="line">    <span class="keyword">struct</span> <span class="title class_">perf_event_context</span> *ctx;</span><br><span class="line">    <span class="keyword">struct</span> <span class="title class_">ring_buffer</span> *rb;</span><br><span class="line">    ...</span><br><span class="line">&#125;;</span><br><span class="line"><span class="comment">/*</span></span><br><span class="line"><span class="comment">perf_event</span></span><br><span class="line"><span class="comment">  = 一个正在被统计的事件对象</span></span><br><span class="line"><span class="comment">  = attr 记录用户想要什么</span></span><br><span class="line"><span class="comment">  = hw 记录硬件怎么实现</span></span><br><span class="line"><span class="comment">  = count 保存累计值</span></span><br><span class="line"><span class="comment">  = pmu 指向真正处理它的 PMU driver</span></span><br><span class="line"><span class="comment">*/</span></span><br></pre></td></tr></table></figure>
+
+<p>hw_perf_event 主要参数</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">hw_perf_event</span> &#123;</span></span><br><span class="line">    config</span><br><span class="line">    config_base</span><br><span class="line">    event_base</span><br><span class="line">    idx</span><br><span class="line">    prev_count</span><br><span class="line">    sample_period</span><br><span class="line">    period_left</span><br><span class="line">    state</span><br><span class="line">    ...</span><br><span class="line"> &#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>Linux PMU 抽象接口</li>
+</ul>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span>  (*event_init)(<span class="keyword">struct</span> perf_event *event);</span><br><span class="line"><span class="type">int</span>  (*add)(<span class="keyword">struct</span> perf_event *event, <span class="type">int</span> flags);</span><br><span class="line"><span class="type">void</span> (*del)(<span class="keyword">struct</span> perf_event *event, <span class="type">int</span> flags);</span><br><span class="line"><span class="type">void</span> (*start)(<span class="keyword">struct</span> perf_event *event, <span class="type">int</span> flags);</span><br><span class="line"><span class="type">void</span> (*stop)(<span class="keyword">struct</span> perf_event *event, <span class="type">int</span> flags);</span><br><span class="line"><span class="type">void</span> (*read)(<span class="keyword">struct</span> perf_event *event);</span><br><span class="line"><span class="comment">/*</span></span><br><span class="line"><span class="comment">perf core</span></span><br><span class="line"><span class="comment">  -&gt; event_init(): 判断事件是否支持，把通用 event 映射成硬件 event id</span></span><br><span class="line"><span class="comment">  -&gt; add(): 分配硬件 counter</span></span><br><span class="line"><span class="comment">  -&gt; start(): 编程 PMU 寄存器并启动</span></span><br><span class="line"><span class="comment">  -&gt; read(): 读取硬件 counter，更新 event-&gt;count</span></span><br><span class="line"><span class="comment">  -&gt; stop(): 停止 counter</span></span><br><span class="line"><span class="comment">  -&gt; del(): 释放硬件 counter</span></span><br><span class="line"><span class="comment">*/</span></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>ARM64 具体实现路径</li>
+</ul>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 在 pmu 结构体外再包一层</span></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">arm_pmu</span> &#123;</span></span><br><span class="line">    <span class="class"><span class="keyword">struct</span> <span class="title">pmu</span> <span class="title">pmu</span>;</span></span><br><span class="line">    <span class="type">irqreturn_t</span> (*handle_irq)(<span class="keyword">struct</span> arm_pmu *pmu);</span><br><span class="line">    <span class="type">void</span> (*enable)(<span class="keyword">struct</span> perf_event *event);</span><br><span class="line">    <span class="type">void</span> (*disable)(<span class="keyword">struct</span> perf_event *event);</span><br><span class="line">    <span class="type">int</span> (*get_event_idx)(...);</span><br><span class="line">    u64 (*read_counter)(<span class="keyword">struct</span> perf_event *event);</span><br><span class="line">    <span class="type">void</span> (*write_counter)(<span class="keyword">struct</span> perf_event *event, u64 val);</span><br><span class="line">    <span class="type">int</span> (*map_event)(<span class="keyword">struct</span> perf_event *event);</span><br><span class="line">    <span class="type">int</span> num_events;</span><br><span class="line">    <span class="class"><span class="keyword">struct</span> <span class="title">pmu_hw_events</span> __<span class="title">percpu</span> *<span class="title">hw_events</span>;</span></span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>真正读写寄存器的接口函数</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">read_sysreg(pmccntr_el0);</span><br><span class="line">write_sysreg(value, pmccntr_el0);</span><br><span class="line">write_sysreg(BIT(counter), pmcntenset_el0);</span><br><span class="line">write_sysreg(BIT(counter), pmcntenclr_el0);</span><br><span class="line">write_sysreg(BIT(counter), pmintenset_el1);</span><br><span class="line">write_sysreg(BIT(counter), pmintenclr_el1);</span><br><span class="line">write_sysreg(value, pmxevtyper_el0);</span><br><span class="line">write_sysreg(value, pmxevcntr_el0);</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>完整流程 (ARM64 为例)</li>
+</ul>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line">用户态 perf_event_open()</span><br><span class="line">  -&gt; 传入 attr.type = PERF_TYPE_HARDWARE</span><br><span class="line">  -&gt; attr.config = PERF_COUNT_HW_CPU_CYCLES</span><br><span class="line"></span><br><span class="line">kernel/events/core.c</span><br><span class="line">  -&gt; 创建 struct perf_event</span><br><span class="line">  -&gt; 找到匹配的 struct pmu</span><br><span class="line">  -&gt; pmu-&gt;event_init(event)</span><br><span class="line"></span><br><span class="line">ARM64 PMU driver</span><br><span class="line">  -&gt; map_event(): CPU cycles -&gt; ARMV8_PMUV3_PERFCTR_CPU_CYCLES</span><br><span class="line">  -&gt; get_event_idx(): 优先分配 cycle counter</span><br><span class="line">  -&gt; start():</span><br><span class="line">       写 PMXEVTYPER_EL0 / PMCCNTR_EL0</span><br><span class="line">       写 PMCNTENSET_EL0</span><br><span class="line">       写 PMINTENSET_EL1</span><br><span class="line">       写 PMCR_EL0 <span class="built_in">enable</span></span><br><span class="line"></span><br><span class="line">运行过程中</span><br><span class="line">  -&gt; 硬件 counter 自增</span><br><span class="line">  -&gt; <span class="built_in">read</span>() 读取 counter</span><br><span class="line">  -&gt; overflow 中断进入 handle_irq()</span><br><span class="line">  -&gt; perf_event_overflow()</span><br><span class="line">  -&gt; 数据写 perf ring buffer 或更新 count</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-个人理解与总结"><a href="#4-个人理解与总结" class="headerlink" title="4. 个人理解与总结"></a>4. 个人理解与总结</h3><ul>
+<li>可以理解为将宏观计算机网络（如以太网、路由交换体系的 TCP&#x2F;IP 概念）直接“微缩”并移植到了单块芯片的硅片之上</li>
+</ul>
+<h2 id="参考文档"><a href="#参考文档" class="headerlink" title="参考文档"></a>参考文档</h2><ul>
+<li><p>官方文档</p>
+</li>
+<li><p>技术博客</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://shili2017.github.io/posts/NOC2/">https://shili2017.github.io/posts/NOC2/</a></li>
+<li><a target="_blank" rel="noopener" href="https://leezhenghui.github.io/linux/2019/03/05/exploring-usdt-on-linux.html">https://leezhenghui.github.io/linux/2019/03/05/exploring-usdt-on-linux.html</a></li>
+</ul>
+</li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          
+
+<div class="post-copyright">
+<ul>
+  <li class="post-copyright-author">
+      <strong>本文作者： </strong>CharXL
+  </li>
+  <li class="post-copyright-link">
+      <strong>本文链接：</strong>
+      <a href="https://charxl.github.io/2026/12/21/NOC-%E7%89%87%E4%B8%8A%E7%BD%91%E7%BB%9C%E7%90%86%E8%AE%BA%E5%AD%A6%E4%B9%A0/" title="NOC：片上网络理论学习">https://charxl.github.io/2026/12/21/NOC-片上网络理论学习/</a>
+  </li>
+  <li class="post-copyright-license">
+      <strong>版权声明： </strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" rel="noopener" target="_blank"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-SA</a> 许可协议。转载请注明出处！
+  </li>
+</ul>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/NOC/" rel="tag"><i class="fa fa-tag"></i> NOC</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/21/RAS-%E5%8E%9F%E7%90%86%E5%92%8C%E5%B7%A5%E7%A8%8B%E8%B7%AF%E7%BA%BF/" rel="prev" title="RAS 原理和工程路线">
+                  <i class="fa fa-angle-left"></i> RAS 原理和工程路线
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/21/LLM-%E6%8E%A8%E7%90%86%E5%85%A8%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F/" rel="next" title="LLM Inference：LLM 推理全生命周期">
+                  LLM Inference：LLM 推理全生命周期 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-code"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">CharXL Tech Notes</span>
+  </div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">198k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">8:15</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

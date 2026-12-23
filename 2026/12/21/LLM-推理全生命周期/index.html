@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"charxl.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":256,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"github","dark":"atom-one-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"flat"},"fold":{"enable":false,"height":500},"language":true},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="通信协议和推理服务器 API &amp; Payload · 用户输入 prompt: &quot;天空为什么是&quot;, 用户的 prompt 被打包成 payload(可能是 JSON 格式), 通过 REST&#x2F;HTTP&#x2F;gRPC 协议从用户侧传输到服务器(LLM 侧) · 这个 JSON…">
+<meta property="og:type" content="article">
+<meta property="og:title" content="LLM Inference：LLM 推理全生命周期">
+<meta property="og:url" content="https://charxl.github.io/2026/12/21/LLM-%E6%8E%A8%E7%90%86%E5%85%A8%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F/index.html">
+<meta property="og:site_name" content="CharXL&#39;s Tech Notes">
+<meta property="og:description" content="通信协议和推理服务器 API &amp; Payload · 用户输入 prompt: &quot;天空为什么是&quot;, 用户的 prompt 被打包成 payload(可能是 JSON 格式), 通过 REST&#x2F;HTTP&#x2F;gRPC 协议从用户侧传输到服务器(LLM 侧) · 这个 JSON…">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-21T11:26:07.000Z">
+<meta property="article:modified_time" content="2026-12-23T08:15:48.684Z">
+<meta property="article:author" content="CharXL">
+<meta property="article:tag" content="LLM Inference">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://charxl.github.io/2026/12/21/LLM-%E6%8E%A8%E7%90%86%E5%85%A8%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://charxl.github.io/2026/12/21/LLM-%E6%8E%A8%E7%90%86%E5%85%A8%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F/","path":"2026/12/21/LLM-推理全生命周期/","title":"LLM Inference：LLM 推理全生命周期"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>LLM Inference：LLM 推理全生命周期 | CharXL's Tech Notes</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/medium-zoom/1.1.0/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
+  <script async src="https://events.vercount.one/js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.18.4/katex.min.css" integrity="sha256-GAwtd9Q019pR1mJcUKlk1P1v29ubyHlqCgFsMMSZMfs=" crossorigin="anonymous">
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">CharXL's Tech Notes</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">底层系统 / 固件 / 驱动 / 异构计算笔记</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类<span class="badge">5</span></a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档<span class="badge">49</span></a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签<span class="badge">109</span></a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+<div class="profile-header-card">
+  <a href="/" class="ph-avatar-link" aria-label="CharXL's Tech Notes">
+    <img class="ph-avatar" src="/images/avatar.jpg" alt="CharXL">
+  </a>
+  <a href="/" class="ph-title">CharXL's Tech Notes</a>
+    <p class="ph-desc">底层系统 / 固件 / 驱动 / 异构计算笔记</p>
+
+  <nav class="ph-stats" aria-label="站点统计">
+    <a class="ph-stat-item" href="/archives/">
+      <span class="ph-stat-count">49</span>
+      <span class="ph-stat-name">日志</span>
+    </a>
+    <a class="ph-stat-item" href="/categories/">
+      <span class="ph-stat-count">5</span>
+      <span class="ph-stat-name">分类</span>
+    </a>
+    <a class="ph-stat-item" href="/tags/">
+      <span class="ph-stat-count">109</span>
+      <span class="ph-stat-name">标签</span>
+    </a>
+  </nav>
+    <div class="ph-social">
+        <a class="ph-social-link" href="https://github.com/CharXL" title="GitHub" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>
+          <span>GitHub</span>
+        </a>
+    </div>
+</div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E9%80%9A%E4%BF%A1%E5%8D%8F%E8%AE%AE%E5%92%8C%E6%8E%A8%E7%90%86%E6%9C%8D%E5%8A%A1%E5%99%A8-API-Payload"><span class="nav-number">1.</span> <span class="nav-text">通信协议和推理服务器 API &amp; Payload</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%8E%A8%E7%90%86%E5%BC%95%E6%93%8E-vLLM-Nvidia-Triton"><span class="nav-number">2.</span> <span class="nav-text">推理引擎 vLLM &#x2F; Nvidia Triton</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#LLM-%E7%BB%93%E6%9E%84%E5%92%8C%E7%AE%97%E5%AD%90%E5%B1%82"><span class="nav-number">3.</span> <span class="nav-text">LLM 结构和算子层</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Host-%E4%BE%A7%E8%BF%90%E8%A1%8C%E6%97%B6-Runtime-Driver"><span class="nav-number">4.</span> <span class="nav-text">Host 侧运行时 Runtime &amp; Driver</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Device-%E4%BE%A7%E7%89%87%E4%B8%8A%E6%8E%A7%E5%88%B6%E5%92%8C%E7%A1%AC%E4%BB%B6%E8%B0%83%E5%BA%A6"><span class="nav-number">5.</span> <span class="nav-text">Device 侧片上控制和硬件调度</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%A1%AC%E4%BB%B6%E5%B1%82-AI-core-Warp"><span class="nav-number">6.</span> <span class="nav-text">硬件层 AI core &amp; Warp</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%9C%80%E7%BB%88%E9%93%BE%E8%B7%AF%E9%97%AD%E7%8E%AF"><span class="nav-number">7.</span> <span class="nav-text">最终链路闭环</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="CharXL"
+      src="/images/avatar.jpg">
+  <p class="site-author-name" itemprop="name">CharXL</p>
+  <div class="site-description" itemprop="description">个人技术学习笔记与系统架构沉淀</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">49</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+        <span class="site-state-item-count">5</span>
+        <span class="site-state-item-name">分类</span>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">109</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/CharXL" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;CharXL" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://charxl.github.io/2026/12/21/LLM-%E6%8E%A8%E7%90%86%E5%85%A8%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.jpg">
+      <meta itemprop="name" content="CharXL">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="CharXL's Tech Notes">
+      <meta itemprop="description" content="个人技术学习笔记与系统架构沉淀">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="LLM Inference：LLM 推理全生命周期 | CharXL's Tech Notes">
+      <meta itemprop="description" content="通信协议和推理服务器 API &amp; Payload · 用户输入 prompt: &quot;天空为什么是&quot;, 用户的 prompt 被打包成 payload(可能是 JSON 格式), 通过 REST&#x2F;HTTP&#x2F;gRPC 协议从用户侧传输到服务器(LLM 侧) · 这个 JSON…">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          LLM Inference：LLM 推理全生命周期
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-21 19:26:07" itemprop="dateCreated datePublished" datetime="2026-12-21T19:26:07+08:00">2026-12-21</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-23 16:15:48" itemprop="dateModified" datetime="2026-12-23T16:15:48+08:00">2026-12-23</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E5%BC%82%E6%9E%84%E8%BD%AF%E4%BB%B6%E4%B8%8E%E5%B7%A5%E5%85%B7%E6%A0%88/" itemprop="url" rel="index"><span itemprop="name">异构软件与工具栈</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>4.3k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>11 分钟</span>
+    </span>
+</div>
+
+            <div class="post-description">通信协议和推理服务器 API & Payload · 用户输入 prompt: "天空为什么是", 用户的 prompt 被打包成 payload(可能是 JSON 格式), 通过 REST/HTTP/gRPC 协议从用户侧传输到服务器(LLM 侧) · 这个 JSON…</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h2 id="通信协议和推理服务器-API-Payload"><a href="#通信协议和推理服务器-API-Payload" class="headerlink" title="通信协议和推理服务器 API &amp; Payload"></a>通信协议和推理服务器 API &amp; Payload</h2><p>用户输入 prompt: “天空为什么是”, 用户的 prompt 被打包成 payload(可能是 JSON 格式), 通过 REST&#x2F;HTTP&#x2F;gRPC 协议从用户侧传输到服务器(LLM 侧)</p>
+<p>这个 JSON 包可能除了用户 prompt 之外还有一些规则(超参数)</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;prompt&quot;</span><span class="punctuation">:</span> <span class="string">&quot;天空为什么是&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;max_tokens&quot;</span><span class="punctuation">:</span> <span class="number">10</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;temperature&quot;</span><span class="punctuation">:</span> <span class="number">0.7</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;top_p&quot;</span><span class="punctuation">:</span> <span class="number">0.9</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;top_k&quot;</span><span class="punctuation">:</span> <span class="number">50</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="推理引擎-vLLM-Nvidia-Triton"><a href="#推理引擎-vLLM-Nvidia-Triton" class="headerlink" title="推理引擎 vLLM &#x2F; Nvidia Triton"></a>推理引擎 vLLM &#x2F; Nvidia Triton</h2><p>JSON 包到了 LLM 侧:</p>
+<ul>
+<li>先进行分词, 通过 Tokenizer 将 prompt 转为 Token 序列(数字化),</li>
+<li>随后进行显存分配和 PagedAttention (因为服务器同时会接受很多请求), 即将显存切成小块 (block), 且需要将中间状态 (KV cache) 保存在显存中, 避免重复计算</li>
+<li>最后进行批处理, 将不同序列生命周期中的 Token 进行融合与重组, 实现 GPU 吞吐量最大化, <strong>用户矩阵的每一行（也就是每一个独立请求）在计算时是互不干扰的</strong>。</li>
+</ul>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 分词, 天 -&gt; 102，空 -&gt; 334，为什么 -&gt; 8899，是 -&gt; 10</span></span><br><span class="line">[102, 334, 8899, 10]</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 显存分配和 PagedAttention</span></span><br><span class="line">[102, 334] 放进了显存(HBM) block 5</span><br><span class="line">[8899, 10] 放进了显存(HBM) block 108</span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 批处理</span></span><br><span class="line">用户 A: 输入了 <span class="string">&quot;天空为什么是&quot;</span>, 状态在 block 5、block 108 -&gt; 等待下一个词</span><br><span class="line">用户 B: 输入了 <span class="string">&quot;写一首诗&quot;</span>，状态在 block 12 -&gt; 等待下一个词</span><br><span class="line">用户 C: 已经生成了 <span class="string">&quot;The apple is&quot;</span>，状态在 block 77、88 -&gt; 等待下一个词</span><br><span class="line"><span class="comment">## 3.1 拼接成一个大矩阵, 用来做矩阵乘法</span></span><br><span class="line">[ A 的最新向量 ]</span><br><span class="line">[ B 的最新向量 ]  x  [ 大模型的几千亿个权重参数 ]</span><br><span class="line">[ C 的最新向量 ]</span><br></pre></td></tr></table></figure>
+
+<h2 id="LLM-结构和算子层"><a href="#LLM-结构和算子层" class="headerlink" title="LLM 结构和算子层"></a>LLM 结构和算子层</h2><p><code>[102, 334, 8899, 10]</code> 进入了真正的 AI 模型 (如 deepseek&#x2F;claude&#x2F;chatgpt), 模型是由一层层神经元网络组成的，在这里，计算被抽象为<strong>算子（Operators）</strong></p>
+<p>核心算子: <strong>矩阵乘法</strong>和<strong>注意力机制</strong></p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. Embedding 词嵌入, 以 4096 维度为例 (数学理论)</span></span><br><span class="line"><span class="comment">## 可以理解为模型自己学习到的 4096 种打分/评判词的维度</span></span><br><span class="line"><span class="comment">## 如第 1 维可能是“与天气的相关度”，第 2 维可能是“名词属性”</span></span><br><span class="line">102 (天)  <span class="attr">--</span>&gt; [0.8, <span class="attr">-0</span>.2, 0.5, ..., 0.1] (总共 4096 个数字)</span><br><span class="line">334 (空)  <span class="attr">--</span>&gt; [0.7, <span class="attr">-0</span>.1, 0.4, ..., <span class="attr">-0</span>.2]</span><br><span class="line">10  (是)  <span class="attr">--</span>&gt; [-0.9, 0.8, <span class="attr">-0</span>.3, ..., 0.7]</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. Attention 注意力机制, 即 Transformer 结构 (数学理论)</span></span><br><span class="line"><span class="comment">## Q、K、V 机制（Query、Key、Value）</span></span><br><span class="line"><span class="comment">## 用“是”的查询意图（$q$），去匹配所有词的标签（$k$），算出关注度（$\text&#123;softmax&#125;$），最后按比例提取大家的内容（$v$），揉成一个全新的自己（$Z$）。</span></span><br><span class="line">从 HBM 把 Q 和 K 搬到 SRAM -&gt; 算出 Q*K 的中间结果表矩阵 -&gt; 把这个中间结果矩阵搬回 HBM 保存</span><br></pre></td></tr></table></figure>
+
+<p>$$Z_{是} &#x3D; \sum_{i \in {天,空,为什么,是}} \text{softmax}(q_{是} \cdot k_i) \cdot v_i$$</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 3. FlashAttention 算子 (代码实现), 优化 HBM &lt;-&gt; SRAM 反复数据搬运</span></span><br><span class="line"><span class="comment">## 3.1 Tiling 分块计算</span></span><br><span class="line"></span><br><span class="line"><span class="comment">## 3.2 Kernel Fusion 算子融合</span></span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h2 id="Host-侧运行时-Runtime-Driver"><a href="#Host-侧运行时-Runtime-Driver" class="headerlink" title="Host 侧运行时 Runtime &amp; Driver"></a>Host 侧运行时 Runtime &amp; Driver</h2><ul>
+<li>编译器和 runtime</li>
+</ul>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 编译器（Compile Time）:编译器决定的是&quot;是什么&quot;：指令序列、内存布局、函数映射</span></span><br><span class="line"><span class="comment">## 1.1 编译 device 侧代码：</span></span><br><span class="line">kernel 函数</span><br><span class="line">-&gt; 设备二进制（.cubin / fatbin）</span><br><span class="line">-&gt; 打包进可执行文件或独立 .t 文件</span><br><span class="line"><span class="comment">## 1.2 改写 host 侧调用点</span></span><br><span class="line">my_kernel&lt;&lt;&lt;<span class="string">grid, block&gt;&gt;&gt;(args)</span></span><br><span class="line"><span class="string">-&gt; cudaLaunchKernel(hostFuncPtr, grid</span>, block, args)</span><br><span class="line">-&gt; 同时插入注册代码（程序启动时自动执行）：</span><br><span class="line">    -&gt; __cudaRegisterFatBinary(device_binary)</span><br><span class="line">    -&gt; __cudaRegisterFunction(hostFuncPtr, <span class="string">&quot;my_kernel&quot;</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. Runtime Runtime 决定的是&quot;何时&quot;：何时加载、何时执行、用哪个 context</span></span><br><span class="line"><span class="comment">## 2.1 程序启动时（main 之前）：</span></span><br><span class="line">接收编译器插入的注册调用</span><br><span class="line">-&gt; FatbinRegistry 建立 hostFuncPtr</span><br><span class="line">-&gt; device 函数名</span><br><span class="line">-&gt; .cubin 的映射</span><br><span class="line"><span class="comment">## 2.2 首次 cudaLaunchKernel(hostFuncPtr, ...) 时：</span></span><br><span class="line">查 FatbinRegistry</span><br><span class="line">-&gt; 找到对应的 device binary</span><br><span class="line">-&gt; 懒加载：调 UMD 把 .cubin 搬到 GPU（taModuleLoad）</span><br><span class="line">-&gt; 调 UMD 提交执行（taLaunchKernel）</span><br><span class="line"><span class="comment">## 2.3 其他职责：</span></span><br><span class="line">线程本地 context 管理（每个线程独立的 GPU context）</span><br><span class="line">cudaMalloc / cudaMemcpy 等易用 API 封装</span><br><span class="line">懒初始化（第一次调用时才初始化 GPU）</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>Driver 层</li>
+</ul>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 3. umd</span></span><br><span class="line">将 cudaLaunchKernel(...) 传递的程序地址、线程数量、显存指针等参数序列化</span><br><span class="line">-&gt; 将序列化的参数等组成 <span class="built_in">command</span> packet</span><br><span class="line">-&gt; <span class="built_in">command</span> packet(其中包括控制指令) <span class="built_in">command</span> packet 存放到 host 侧流命令 buffer</span><br><span class="line">-&gt; 控制指令通过 PCIe/HDMA/MMIO 等方式写入 device 侧 CP(Command Processor) 中的 queue</span><br><span class="line">-&gt; 数据通过 DMA 写入 device 侧 HBM</span><br><span class="line">-&gt; ioctl 通知 KMD</span><br><span class="line"></span><br><span class="line"><span class="comment"># 4. kmd</span></span><br><span class="line">收到 ioctl</span><br><span class="line">-&gt; 写 Doorbell 寄存器（MMIO） 通知 Device CP</span><br></pre></td></tr></table></figure>
+
+<h2 id="Device-侧片上控制和硬件调度"><a href="#Device-侧片上控制和硬件调度" class="headerlink" title="Device 侧片上控制和硬件调度"></a>Device 侧片上控制和硬件调度</h2><ul>
+<li>GSP(GPU System Processor) 主要功能是 device 侧的统一管理架构(保障数据链路的稳定性, 错误上报等控制面)</li>
+</ul>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">GSP Firmware（运行在 GPU 内部的 RISC-V 核上）</span><br><span class="line">├── 初始化 GPU 硬件状态</span><br><span class="line">├── 电源管理（P-state 切换）</span><br><span class="line">├── 错误检测和恢复（ECC、NVLink 故障）</span><br><span class="line">├── 安全隔离（MIG 多实例 GPU）</span><br><span class="line">└── 频率/温度管理</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>实际参与的硬件调度</li>
+</ul>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. GSP firmware</span></span><br><span class="line">-&gt; 接收 Doorbell 中断</span><br><span class="line">-&gt; 从 SQ 共享内存读取 scmd / <span class="built_in">command</span></span><br><span class="line">-&gt; 权限检查、ASID 隔离、错误检测</span><br><span class="line">-&gt; 决策：派给哪个 CP / 哪个 queue</span><br><span class="line">-&gt; 写 CP 的硬件寄存器触发执行</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. Command Processor 命令处理器</span></span><br><span class="line">CP 根据不同的 Kernel 类型分发:</span><br><span class="line">-&gt; 矩阵计算: GigaThread Engine</span><br><span class="line">-&gt; DMA 搬运: Memory Controller</span><br><span class="line">-&gt; 其他 IP: 对应模块</span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. GigaThread Engine 全局调度器</span></span><br><span class="line">GE 能看到 H100 芯片上所有的 132 个 SM 的当前状态</span><br><span class="line">-&gt; 分配 Block (Thread Block Dispatch) 到 SM(Streaming Multiprocessor)</span><br><span class="line">-&gt; 某个 SM 算完自己的 Block 后会立刻向 GE 报告</span><br></pre></td></tr></table></figure>
+
+<h2 id="硬件层-AI-core-Warp"><a href="#硬件层-AI-core-Warp" class="headerlink" title="硬件层 AI core &amp; Warp"></a>硬件层 AI core &amp; Warp</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. Warp 线程束</span></span><br><span class="line"><span class="comment">## Nvidia GPU 中每 32 个线程绑定在一起组成一个最小物理执行单元，叫做 Warp</span></span><br><span class="line">SIMT 架构: 指令分发器下发乘法指令, 这 32 个线程同时执行</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. Registers 寄存器</span></span><br><span class="line">warp 发出物理读取信号</span><br><span class="line">-&gt; 将向量从 SRAM 搬到了这 32 个线程各自专属的寄存器</span><br><span class="line"><span class="comment">## 例如“天空”的 Query 向量的一部分，和“为什么”的 Key 向量的一部分</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. tensor core/cuda core</span></span><br><span class="line"><span class="comment">## tensor core</span></span><br><span class="line">用于矩阵计算, 执行矩阵乘加运算: A * B + C</span><br><span class="line">-&gt; 生成 Q、K、V</span><br><span class="line">-&gt; Attention 内积</span><br><span class="line">-&gt; 前馈神经网络 (FFN)</span><br><span class="line">-&gt; LM Head</span><br><span class="line"><span class="comment">## cuda core</span></span><br><span class="line">即 ALU(算术逻辑单元) 或者 FPU(浮点单元), 执行乘加运算: a * b + c</span><br><span class="line">-&gt; RoPE (旋转位置编码), 主要是三角函数计算</span><br><span class="line">-&gt; RMSNorm (层归一化)</span><br><span class="line">-&gt; Activation (激活函数如 SiLU/GELU)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 4. write back 写回</span></span><br><span class="line">tensor core 计算完之后将结果(一小部分)写回到输出寄存器</span><br><span class="line"></span><br><span class="line"><span class="comment"># 5. loop</span></span><br><span class="line">循环再次喂给 tensor core</span><br><span class="line">-&gt; 直到 32 个线程跑完分配给它们的所有任务</span><br><span class="line">-&gt; 将最终结果从寄存器写回 SRAM</span><br><span class="line">-&gt; 通过 DMA 写回 HBM</span><br></pre></td></tr></table></figure>
+
+<h2 id="最终链路闭环"><a href="#最终链路闭环" class="headerlink" title="最终链路闭环"></a>最终链路闭环</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">-&gt; GSP 发出中断通知 host 已完成</span><br><span class="line">-&gt; runtime &amp; driver 从 HBM 中取回结果, 并标记该 kernel 结束</span><br><span class="line">-&gt; 算子层的 pytorch 进程被唤醒拿到结果 Logits(包含所有词汇得分的数组)</span><br><span class="line">-&gt; 推理引擎的采样器根据用户设置的超参数开始选择输出</span><br><span class="line"><span class="comment">## 例如选中了 ID 为 4567 的词</span></span><br><span class="line">-&gt; 推理引擎查字典, 将 4567 解码为汉字 <span class="string">&quot;蓝&quot;</span>, 打包进 http payload 中</span><br><span class="line">-&gt; 用户侧显示 <span class="string">&quot;天空为什么是蓝&quot;</span>, 与此同时再次发起请求, 预测下一个字 <span class="string">&quot;色&quot;</span></span><br></pre></td></tr></table></figure>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          
+
+<div class="post-copyright">
+<ul>
+  <li class="post-copyright-author">
+      <strong>本文作者： </strong>CharXL
+  </li>
+  <li class="post-copyright-link">
+      <strong>本文链接：</strong>
+      <a href="https://charxl.github.io/2026/12/21/LLM-%E6%8E%A8%E7%90%86%E5%85%A8%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F/" title="LLM Inference：LLM 推理全生命周期">https://charxl.github.io/2026/12/21/LLM-推理全生命周期/</a>
+  </li>
+  <li class="post-copyright-license">
+      <strong>版权声明： </strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" rel="noopener" target="_blank"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-SA</a> 许可协议。转载请注明出处！
+  </li>
+</ul>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/LLM-Inference/" rel="tag"><i class="fa fa-tag"></i> LLM Inference</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/21/NOC-%E7%89%87%E4%B8%8A%E7%BD%91%E7%BB%9C%E7%90%86%E8%AE%BA%E5%AD%A6%E4%B9%A0/" rel="prev" title="NOC：片上网络理论学习">
+                  <i class="fa fa-angle-left"></i> NOC：片上网络理论学习
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/21/BL-Bootloader-ATF-%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B/" rel="next" title="BL：Bootloader ATF 启动流程">
+                  BL：Bootloader ATF 启动流程 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-code"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">CharXL Tech Notes</span>
+  </div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">198k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">8:15</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

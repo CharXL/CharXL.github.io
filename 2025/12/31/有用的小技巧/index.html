@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"charxl.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":256,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"github","dark":"atom-one-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"flat"},"fold":{"enable":false,"height":500},"language":true},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="日常在 Linux 服务器、嵌入式 ARM 开发板与交叉编译环境中高频使用的命令与配置备忘，按场景分类汇总。 Conda 创建与激活环境 screen 后台会话管理 Linux 后台运行与作业控制 make 与 CMake 核心指令速查 make：在 Makefile…">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Linux 与嵌入式开发高频实用命令及配置速查手册">
+<meta property="og:url" content="https://charxl.github.io/2025/12/31/%E6%9C%89%E7%94%A8%E7%9A%84%E5%B0%8F%E6%8A%80%E5%B7%A7/index.html">
+<meta property="og:site_name" content="CharXL&#39;s Tech Notes">
+<meta property="og:description" content="日常在 Linux 服务器、嵌入式 ARM 开发板与交叉编译环境中高频使用的命令与配置备忘，按场景分类汇总。 Conda 创建与激活环境 screen 后台会话管理 Linux 后台运行与作业控制 make 与 CMake 核心指令速查 make：在 Makefile…">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2025-12-31T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-23T08:15:48.942Z">
+<meta property="article:author" content="CharXL">
+<meta property="article:tag" content="Linux">
+<meta property="article:tag" content="嵌入式">
+<meta property="article:tag" content="NFS">
+<meta property="article:tag" content="CMake">
+<meta property="article:tag" content="效率工具">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://charxl.github.io/2025/12/31/%E6%9C%89%E7%94%A8%E7%9A%84%E5%B0%8F%E6%8A%80%E5%B7%A7/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://charxl.github.io/2025/12/31/%E6%9C%89%E7%94%A8%E7%9A%84%E5%B0%8F%E6%8A%80%E5%B7%A7/","path":"2025/12/31/有用的小技巧/","title":"Linux 与嵌入式开发高频实用命令及配置速查手册"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>Linux 与嵌入式开发高频实用命令及配置速查手册 | CharXL's Tech Notes</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/medium-zoom/1.1.0/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
+  <script async src="https://events.vercount.one/js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.18.4/katex.min.css" integrity="sha256-GAwtd9Q019pR1mJcUKlk1P1v29ubyHlqCgFsMMSZMfs=" crossorigin="anonymous">
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">CharXL's Tech Notes</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">底层系统 / 固件 / 驱动 / 异构计算笔记</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类<span class="badge">5</span></a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档<span class="badge">49</span></a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签<span class="badge">109</span></a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+<div class="profile-header-card">
+  <a href="/" class="ph-avatar-link" aria-label="CharXL's Tech Notes">
+    <img class="ph-avatar" src="/images/avatar.jpg" alt="CharXL">
+  </a>
+  <a href="/" class="ph-title">CharXL's Tech Notes</a>
+    <p class="ph-desc">底层系统 / 固件 / 驱动 / 异构计算笔记</p>
+
+  <nav class="ph-stats" aria-label="站点统计">
+    <a class="ph-stat-item" href="/archives/">
+      <span class="ph-stat-count">49</span>
+      <span class="ph-stat-name">日志</span>
+    </a>
+    <a class="ph-stat-item" href="/categories/">
+      <span class="ph-stat-count">5</span>
+      <span class="ph-stat-name">分类</span>
+    </a>
+    <a class="ph-stat-item" href="/tags/">
+      <span class="ph-stat-count">109</span>
+      <span class="ph-stat-name">标签</span>
+    </a>
+  </nav>
+    <div class="ph-social">
+        <a class="ph-social-link" href="https://github.com/CharXL" title="GitHub" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>
+          <span>GitHub</span>
+        </a>
+    </div>
+</div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-Conda-%E5%88%9B%E5%BB%BA%E4%B8%8E%E6%BF%80%E6%B4%BB%E7%8E%AF%E5%A2%83"><span class="nav-number">1.</span> <span class="nav-text">1. Conda 创建与激活环境</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-screen-%E5%90%8E%E5%8F%B0%E4%BC%9A%E8%AF%9D%E7%AE%A1%E7%90%86"><span class="nav-number">2.</span> <span class="nav-text">2. screen 后台会话管理</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-Linux-%E5%90%8E%E5%8F%B0%E8%BF%90%E8%A1%8C%E4%B8%8E%E4%BD%9C%E4%B8%9A%E6%8E%A7%E5%88%B6"><span class="nav-number">3.</span> <span class="nav-text">3. Linux 后台运行与作业控制</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-make-%E4%B8%8E-CMake-%E6%A0%B8%E5%BF%83%E6%8C%87%E4%BB%A4%E9%80%9F%E6%9F%A5"><span class="nav-number">4.</span> <span class="nav-text">4. make 与 CMake 核心指令速查</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#5-Ubuntu-%E8%BD%AF%E4%BB%B6%E6%BA%90%E4%B8%8E-Docker-%E9%95%9C%E5%83%8F%E6%BA%90%E9%85%8D%E7%BD%AE"><span class="nav-number">5.</span> <span class="nav-text">5. Ubuntu 软件源与 Docker 镜像源配置</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#5-1-Ubuntu-apt-%E6%8D%A2%E6%BA%90"><span class="nav-number">5.1.</span> <span class="nav-text">5.1 Ubuntu apt 换源</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-2-Docker-%E9%95%9C%E5%83%8F%E6%BA%90%E9%85%8D%E7%BD%AE"><span class="nav-number">5.2.</span> <span class="nav-text">5.2 Docker 镜像源配置</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#6-GitHub-SSH-%E5%85%8D%E5%AF%86%E7%99%BB%E5%BD%95"><span class="nav-number">6.</span> <span class="nav-text">6. GitHub SSH 免密登录</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#7-ARM-%E5%BC%80%E5%8F%91%E6%9D%BF%E4%BA%A4%E5%8F%89%E7%BC%96%E8%AF%91%E5%B7%A5%E5%85%B7%E9%93%BE%E4%B8%8E-NFS-%E6%8C%82%E8%BD%BD"><span class="nav-number">7.</span> <span class="nav-text">7. ARM 开发板交叉编译工具链与 NFS 挂载</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#7-1-%E9%85%8D%E7%BD%AE%E4%BA%A4%E5%8F%89%E7%BC%96%E8%AF%91%E7%8E%AF%E5%A2%83%E5%8F%98%E9%87%8F"><span class="nav-number">7.1.</span> <span class="nav-text">7.1 配置交叉编译环境变量</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#7-2-%E5%BC%80%E5%8F%91%E6%9D%BF%E4%B8%8E-QEMU-%E6%8C%82%E8%BD%BD-NFS"><span class="nav-number">7.2.</span> <span class="nav-text">7.2 开发板与 QEMU 挂载 NFS</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#8-%E4%BE%BF%E6%8D%B7-Vim-%E6%93%8D%E4%BD%9C%EF%BC%9A%E5%B0%86-CapsLock-%E8%AE%BE%E4%B8%BA-Ctrl%EF%BC%88%E9%95%BF%E6%8C%89%EF%BC%89%E4%B8%8E-Esc%EF%BC%88%E7%82%B9%E6%8C%89%EF%BC%89"><span class="nav-number">8.</span> <span class="nav-text">8. 便捷 Vim 操作：将 CapsLock 设为 Ctrl（长按）与 Esc（点按）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#9-%E6%8E%88%E4%BA%88%E6%99%AE%E9%80%9A%E7%94%A8%E6%88%B7-sudo-%E6%9D%83%E9%99%90"><span class="nav-number">9.</span> <span class="nav-text">9. 授予普通用户 sudo 权限</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#10-%E8%AE%BE%E5%A4%87%E6%A0%91%EF%BC%88DTS%EF%BC%89%E4%BF%AE%E6%94%B9%E3%80%81%E7%BC%96%E8%AF%91%E4%B8%8E%E6%9B%B4%E6%96%B0%E6%B5%81%E7%A8%8B"><span class="nav-number">10.</span> <span class="nav-text">10. 设备树（DTS）修改、编译与更新流程</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#11-ARM-%E5%BC%80%E5%8F%91%E6%9D%BF%E5%86%85%E6%A0%B8%E9%A9%B1%E5%8A%A8%E5%AE%89%E8%A3%85%E3%80%81%E5%8D%B8%E8%BD%BD%E4%B8%8E%E6%97%A5%E5%BF%97%E6%9F%A5%E7%9C%8B"><span class="nav-number">11.</span> <span class="nav-text">11. ARM 开发板内核驱动安装、卸载与日志查看</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#12-Linux-tar-%E5%8E%8B%E7%BC%A9%E4%B8%8E%E8%A7%A3%E5%8E%8B%E7%BC%A9"><span class="nav-number">12.</span> <span class="nav-text">12. Linux tar 压缩与解压缩</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#13-VS-Code-%E9%85%8D%E7%BD%AE-C-C-%E5%86%85%E6%A0%B8%E5%A4%B4%E6%96%87%E4%BB%B6%E7%B4%A2%E5%BC%95"><span class="nav-number">13.</span> <span class="nav-text">13. VS Code 配置 C&#x2F;C++ 内核头文件索引</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#14-%E4%B8%B4%E6%97%B6%E7%A6%81%E7%94%A8%E6%8C%87%E5%AE%9A%E7%BD%91%E5%8D%A1%E7%9A%84-IPv6"><span class="nav-number">14.</span> <span class="nav-text">14. 临时禁用指定网卡的 IPv6</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#15-%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6%E5%A4%87%E4%BB%BD%E4%B8%8E%E8%BF%98%E5%8E%9F"><span class="nav-number">15.</span> <span class="nav-text">15. 配置文件备份与还原</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#16-%E5%B1%80%E5%9F%9F%E7%BD%91%E5%8F%8C%E6%9C%BA-NFS-%E6%8C%82%E8%BD%BD%E4%B8%8E%E5%BC%80%E6%9C%BA%E8%87%AA%E5%8A%A8%E6%8C%82%E8%BD%BD"><span class="nav-number">16.</span> <span class="nav-text">16. 局域网双机 NFS 挂载与开机自动挂载</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9C%8D%E5%8A%A1%E7%AB%AF%EF%BC%88%E5%85%B1%E4%BA%AB%E7%9B%AE%E5%BD%95%E6%89%80%E5%9C%A8%E4%B8%BB%E6%9C%BA%EF%BC%89"><span class="nav-number">16.1.</span> <span class="nav-text">服务端（共享目录所在主机）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AE%A2%E6%88%B7%E7%AB%AF%EF%BC%88%E6%8C%82%E8%BD%BD%E6%96%B9%E4%B8%BB%E6%9C%BA%EF%BC%89"><span class="nav-number">16.2.</span> <span class="nav-text">客户端（挂载方主机）</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#17-%E4%B8%A4%E5%8F%B0%E8%BF%9C%E7%A8%8B%E4%B8%BB%E6%9C%BA%E4%BC%A0%E8%BE%93%E6%95%B0%E6%8D%AE%E5%B8%B8%E7%94%A8%E6%96%B9%E5%BC%8F"><span class="nav-number">17.</span> <span class="nav-text">17. 两台远程主机传输数据常用方式</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#scp%EF%BC%88%E7%82%B9%E5%AF%B9%E7%82%B9%E5%8D%95%E6%AC%A1%E6%8B%B7%E8%B4%9D%EF%BC%89"><span class="nav-number">17.1.</span> <span class="nav-text">scp（点对点单次拷贝）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#rsync%EF%BC%88%E5%A4%A7%E6%96%87%E4%BB%B6-%E5%A4%9A%E6%96%87%E4%BB%B6%E5%90%8C%E6%AD%A5%EF%BC%8C%E6%94%AF%E6%8C%81%E6%96%AD%E7%82%B9%E7%BB%AD%E4%BC%A0%EF%BC%89"><span class="nav-number">17.2.</span> <span class="nav-text">rsync（大文件&#x2F;多文件同步，支持断点续传）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#sftp%EF%BC%88%E4%BA%A4%E4%BA%92%E5%BC%8F%E4%B8%8A%E4%BC%A0%E4%B8%8B%E8%BD%BD%EF%BC%89"><span class="nav-number">17.3.</span> <span class="nav-text">sftp（交互式上传下载）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Python-%E4%B8%B4%E6%97%B6-HTTP-%E6%9C%8D%E5%8A%A1%EF%BC%88%E5%8D%95%E5%90%91%E5%BF%AB%E9%80%9F%E5%88%86%E4%BA%AB%EF%BC%89"><span class="nav-number">17.4.</span> <span class="nav-text">Python 临时 HTTP 服务（单向快速分享）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#tar-ssh-%E7%AE%A1%E9%81%93%E6%B5%81%E5%BC%8F%E4%BC%A0%E8%BE%93%EF%BC%88%E5%85%8D%E8%90%BD%E5%9C%B0%E4%B8%B4%E6%97%B6%E5%8E%8B%E7%BC%A9%E5%8C%85%EF%BC%89"><span class="nav-number">17.5.</span> <span class="nav-text">tar + ssh 管道流式传输（免落地临时压缩包）</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#18-%E7%A6%BB%E7%BA%BF%E7%8E%AF%E5%A2%83%E5%AE%89%E8%A3%85-VS-Code-%E6%8F%92%E4%BB%B6"><span class="nav-number">18.</span> <span class="nav-text">18. 离线环境安装 VS Code 插件</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#19-%E5%8D%95%E5%8F%B0%E6%9C%BA%E5%99%A8%E9%85%8D%E7%BD%AE%E5%A4%9A%E4%B8%AA-Git-%E8%B4%A6%E5%8F%B7%EF%BC%88SSH-Key-%E9%9A%94%E7%A6%BB%EF%BC%89"><span class="nav-number">19.</span> <span class="nav-text">19. 单台机器配置多个 Git 账号（SSH Key 隔离）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#20-strace-%E5%B8%B8%E7%94%A8%E6%8E%92%E6%9F%A5%E7%94%A8%E6%B3%95"><span class="nav-number">20.</span> <span class="nav-text">20. strace 常用排查用法</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#21-%E7%A8%8B%E5%BA%8F%E5%B4%A9%E6%BA%83%E7%94%9F%E6%88%90-Core-%E6%96%87%E4%BB%B6"><span class="nav-number">21.</span> <span class="nav-text">21. 程序崩溃生成 Core 文件</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#22-%E6%A0%B9%E6%8D%AE-PCIe-%E8%AE%BE%E5%A4%87%E5%8F%B7%EF%BC%88BDF%EF%BC%89%E6%9F%A5%E6%89%BE%E9%A9%B1%E5%8A%A8%E4%BB%A3%E7%A0%81"><span class="nav-number">22.</span> <span class="nav-text">22. 根据 PCIe 设备号（BDF）查找驱动代码</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#23-%E4%B8%AD%E6%96%87%E8%BE%93%E5%85%A5%E6%B3%95%E5%BF%AB%E9%80%9F%E5%88%87%E6%8D%A2%E4%B8%AD-%E8%8B%B1%E6%96%87%E6%A0%87%E7%82%B9"><span class="nav-number">23.</span> <span class="nav-text">23. 中文输入法快速切换中&#x2F;英文标点</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="CharXL"
+      src="/images/avatar.jpg">
+  <p class="site-author-name" itemprop="name">CharXL</p>
+  <div class="site-description" itemprop="description">个人技术学习笔记与系统架构沉淀</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">49</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+        <span class="site-state-item-count">5</span>
+        <span class="site-state-item-name">分类</span>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">109</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/CharXL" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;CharXL" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://charxl.github.io/2025/12/31/%E6%9C%89%E7%94%A8%E7%9A%84%E5%B0%8F%E6%8A%80%E5%B7%A7/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.jpg">
+      <meta itemprop="name" content="CharXL">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="CharXL's Tech Notes">
+      <meta itemprop="description" content="个人技术学习笔记与系统架构沉淀">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="Linux 与嵌入式开发高频实用命令及配置速查手册 | CharXL's Tech Notes">
+      <meta itemprop="description" content="日常在 Linux 服务器、嵌入式 ARM 开发板与交叉编译环境中高频使用的命令与配置备忘，按场景分类汇总。 Conda 创建与激活环境 screen 后台会话管理 Linux 后台运行与作业控制 make 与 CMake 核心指令速查 make：在 Makefile…">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          Linux 与嵌入式开发高频实用命令及配置速查手册
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2025-12-31 12:00:00" itemprop="dateCreated datePublished" datetime="2025-12-31T12:00:00+08:00">2025-12-31</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-23 16:15:48" itemprop="dateModified" datetime="2026-12-23T16:15:48+08:00">2026-12-23</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E5%BC%80%E5%8F%91%E4%B8%8E%E8%B0%83%E8%AF%95%E5%B7%A5%E5%85%B7/" itemprop="url" rel="index"><span itemprop="name">开发与调试工具</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>8.8k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>22 分钟</span>
+    </span>
+</div>
+
+            <div class="post-description">日常在 Linux 服务器、嵌入式 ARM 开发板与交叉编译环境中高频使用的命令与配置备忘，按场景分类汇总。 Conda 创建与激活环境 screen 后台会话管理 Linux 后台运行与作业控制 make 与 CMake 核心指令速查 make：在 Makefile…</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>日常在 Linux 服务器、嵌入式 ARM 开发板与交叉编译环境中高频使用的命令与配置备忘，按场景分类汇总。</p>
+<h2 id="1-Conda-创建与激活环境"><a href="#1-Conda-创建与激活环境" class="headerlink" title="1. Conda 创建与激活环境"></a>1. Conda 创建与激活环境</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 查看已有环境</span></span><br><span class="line">conda <span class="built_in">env</span> list</span><br><span class="line"></span><br><span class="line"><span class="comment"># 创建指定 Python 版本的环境</span></span><br><span class="line">conda create <span class="attr">-n</span> py38 python=3.8</span><br><span class="line"></span><br><span class="line"><span class="comment"># 激活与退出环境</span></span><br><span class="line">conda activate py38</span><br><span class="line">conda deactivate</span><br></pre></td></tr></table></figure>
+
+<h2 id="2-screen-后台会话管理"><a href="#2-screen-后台会话管理" class="headerlink" title="2. screen 后台会话管理"></a>2. <code>screen</code> 后台会话管理</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 创建名为 work1 的新会话</span></span><br><span class="line">screen <span class="attr">-S</span> work1</span><br><span class="line"></span><br><span class="line"><span class="comment"># 分离当前会话（程序继续在后台运行）：按快捷键 Ctrl+A 再按 D</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 查看当前后台会话列表</span></span><br><span class="line">screen <span class="attr">-ls</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 恢复连接到指定会话（名称唯一时可直接用名称）</span></span><br><span class="line">screen <span class="attr">-r</span> work1</span><br><span class="line"></span><br><span class="line"><span class="comment"># 强制踢掉已有连接并重连（会话显示 Attached 时很有用）</span></span><br><span class="line">screen <span class="attr">-D</span> <span class="attr">-r</span> work1</span><br><span class="line"></span><br><span class="line"><span class="comment"># 仅远程分离某会话（替换为实际的 &lt;pid&gt;.&lt;name&gt;）</span></span><br><span class="line">screen <span class="attr">-d</span> &lt;session_id&gt;</span><br><span class="line"></span><br><span class="line"><span class="comment"># 在会话内直接退出并销毁会话：输入 exit 或按 Ctrl+D</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="3-Linux-后台运行与作业控制"><a href="#3-Linux-后台运行与作业控制" class="headerlink" title="3. Linux 后台运行与作业控制"></a>3. Linux 后台运行与作业控制</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 简单后台运行（关闭终端可能触发 SIGHUP 导致退出）</span></span><br><span class="line"><span class="built_in">command</span> &amp;</span><br><span class="line">./app <span class="attr">-i</span> input.h264 <span class="attr">-o</span> output.yuv &amp;</span><br><span class="line"></span><br><span class="line"><span class="comment"># 忽略 SIGHUP 信号，退出终端后进程仍继续运行，并将日志重定向</span></span><br><span class="line"><span class="built_in">nohup</span> ./app <span class="attr">-i</span> input.h264 <span class="attr">-o</span> output.yuv &gt; log.txt 2&gt;&amp;1 &amp;</span><br><span class="line"></span><br><span class="line"><span class="comment"># 将已在当前 Shell 启动的后台作业从终端剥离</span></span><br><span class="line"><span class="built_in">command</span> &amp;</span><br><span class="line"><span class="built_in">disown</span> <span class="attr">-h</span> %1</span><br><span class="line"></span><br><span class="line"><span class="comment"># 查看当前 Shell 的后台作业（含 PID）</span></span><br><span class="line"><span class="built_in">jobs</span> <span class="attr">-l</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 将作业 1 切回前台 / 直接终止作业 1</span></span><br><span class="line"><span class="built_in">fg</span> %1</span><br><span class="line"><span class="built_in">kill</span> %1</span><br></pre></td></tr></table></figure>
+
+<h2 id="4-make-与-CMake-核心指令速查"><a href="#4-make-与-CMake-核心指令速查" class="headerlink" title="4. make 与 CMake 核心指令速查"></a>4. <code>make</code> 与 <code>CMake</code> 核心指令速查</h2><ul>
+<li>**<code>make</code>**：在 <code>Makefile</code> 中封装常用编译、清理与安装目标，直接通过 <code>make &lt;target&gt;</code> 执行。</li>
+<li>**<code>CMake</code>**：跨平台构建系统生成器，读取 <code>CMakeLists.txt</code> 后生成目标平台的 <code>Makefile</code> &#x2F; <code>Ninja</code> &#x2F; VS 工程文件。</li>
+</ul>
+<p>常用 <code>CMakeLists.txt</code> 指令分组：</p>
+<ol>
+<li><strong>项目基本设置</strong><ul>
+<li><code>cmake_minimum_required()</code>：指定所需的最低 CMake 版本。</li>
+<li><code>project()</code>：定义项目名称、版本与语言。</li>
+</ul>
+</li>
+<li><strong>寻找依赖库与头文件</strong><ul>
+<li><code>find_package()</code>：查找并加载外部依赖包配置。</li>
+</ul>
+</li>
+<li><strong>定义构建目标</strong><ul>
+<li><code>add_executable()</code>：从源文件生成可执行文件。</li>
+<li><code>add_library()</code>：生成静态库（<code>.a</code>）或动态库（<code>.so</code> &#x2F; <code>.dll</code>）。</li>
+</ul>
+</li>
+<li><strong>配置目标属性</strong><ul>
+<li><code>target_include_directories()</code>：指定头文件搜索路径。</li>
+<li><code>target_link_libraries()</code>：链接依赖库。</li>
+<li><code>target_compile_definitions()</code>：添加编译宏定义。</li>
+<li><code>target_compile_options()</code>：指定编译选项（如 <code>-O2</code>、<code>-Wall</code>）。</li>
+</ul>
+</li>
+</ol>
+<h2 id="5-Ubuntu-软件源与-Docker-镜像源配置"><a href="#5-Ubuntu-软件源与-Docker-镜像源配置" class="headerlink" title="5. Ubuntu 软件源与 Docker 镜像源配置"></a>5. Ubuntu 软件源与 Docker 镜像源配置</h2><h3 id="5-1-Ubuntu-apt-换源"><a href="#5-1-Ubuntu-apt-换源" class="headerlink" title="5.1 Ubuntu apt 换源"></a>5.1 Ubuntu <code>apt</code> 换源</h3><p>软件源配置文件为 <code>/etc/apt/sources.list</code>，修改前先备份：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> <span class="built_in">cp</span> /etc/apt/sources.list /etc/apt/sources.list.bak</span><br><span class="line"><span class="built_in">sudo</span> vim /etc/apt/sources.list</span><br></pre></td></tr></table></figure>
+
+<p>以清华源为例（请将 <code>&lt;codename&gt;</code> 替换为实际系统代号，如 <code>jammy</code> &#x2F; <code>noble</code>，可通过 <code>lsb_release -cs</code> 查看）：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">deb https://mirrors.tuna.tsinghua.edu.cn/ubuntu/ &lt;codename&gt; main restricted universe multiverse</span><br><span class="line">deb https://mirrors.tuna.tsinghua.edu.cn/ubuntu/ &lt;codename&gt;-updates main restricted universe multiverse</span><br><span class="line">deb https://mirrors.tuna.tsinghua.edu.cn/ubuntu/ &lt;codename&gt;-backports main restricted universe multiverse</span><br><span class="line">deb https://mirrors.tuna.tsinghua.edu.cn/ubuntu/ &lt;codename&gt;-security main restricted universe multiverse</span><br></pre></td></tr></table></figure>
+
+<p>保存后更新索引：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> apt-get update</span><br></pre></td></tr></table></figure>
+
+<h3 id="5-2-Docker-镜像源配置"><a href="#5-2-Docker-镜像源配置" class="headerlink" title="5.2 Docker 镜像源配置"></a>5.2 Docker 镜像源配置</h3><p>编辑 <code>/etc/docker/daemon.json</code>（镜像地址会随时间变化，按实际可用源填写）：</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;registry-mirrors&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">    <span class="string">&quot;https://dockerpull.com&quot;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="string">&quot;https://atomhub.openatom.cn&quot;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="string">&quot;https://hub.rat.dev&quot;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="string">&quot;https://docker.ckyl.me&quot;</span></span><br><span class="line">  <span class="punctuation">]</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<p>重载配置并重启 Docker，验证 <code>Registry Mirrors</code> 字段已生效：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> systemctl daemon-reload</span><br><span class="line"><span class="built_in">sudo</span> systemctl restart docker</span><br><span class="line">docker info</span><br></pre></td></tr></table></figure>
+
+<h2 id="6-GitHub-SSH-免密登录"><a href="#6-GitHub-SSH-免密登录" class="headerlink" title="6. GitHub SSH 免密登录"></a>6. GitHub SSH 免密登录</h2><ol>
+<li>本机生成 SSH 密钥对（如已有可跳过）：<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">ssh-keygen <span class="attr">-t</span> ed25519 <span class="attr">-C</span> <span class="string">&quot;your_email@example.com&quot;</span></span><br><span class="line"><span class="built_in">cat</span> ~/.ssh/id_ed25519.pub</span><br></pre></td></tr></table></figure></li>
+<li>登录 GitHub，依次进入 <strong>右上角头像 → Settings → SSH and GPG keys → New SSH key</strong>，粘贴公钥内容并保存。</li>
+<li>验证连通性：<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ssh <span class="attr">-T</span> git@github.com</span><br></pre></td></tr></table></figure></li>
+</ol>
+<h2 id="7-ARM-开发板交叉编译工具链与-NFS-挂载"><a href="#7-ARM-开发板交叉编译工具链与-NFS-挂载" class="headerlink" title="7. ARM 开发板交叉编译工具链与 NFS 挂载"></a>7. ARM 开发板交叉编译工具链与 NFS 挂载</h2><h3 id="7-1-配置交叉编译环境变量"><a href="#7-1-配置交叉编译环境变量" class="headerlink" title="7.1 配置交叉编译环境变量"></a>7.1 配置交叉编译环境变量</h3><p>交叉编译核心需配置 <code>ARCH</code>、<code>CROSS_COMPILE</code> 和 <code>PATH</code> 三个环境变量：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 临时生效：直接在当前终端执行</span></span><br><span class="line"><span class="comment"># 永久生效：追加到 ~/.bashrc 末尾后执行 source ~/.bashrc</span></span><br><span class="line"><span class="built_in">export</span> ARCH=arm</span><br><span class="line"><span class="built_in">export</span> CROSS_COMPILE=arm-linux-gnueabihf-</span><br><span class="line"><span class="built_in">export</span> PATH=<span class="string">&quot;<span class="variable">$PATH</span>:&lt;TOOLCHAIN_DIR&gt;/bin&quot;</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="7-2-开发板与-QEMU-挂载-NFS"><a href="#7-2-开发板与-QEMU-挂载-NFS" class="headerlink" title="7.2 开发板与 QEMU 挂载 NFS"></a>7.2 开发板与 QEMU 挂载 NFS</h3><p>在主机端 <code>/etc/exports</code> 添加共享目录并重启服务：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">/srv/nfs_rootfs *(rw,nohide,insecure,no_subtree_check,async,no_root_squash)</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> systemctl restart nfs-kernel-server</span><br></pre></td></tr></table></figure>
+
+<p>在目标端（QEMU 或 ARM 开发板）挂载：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># QEMU user-mode 网络挂载宿主机 NFS（宿主机网关默认指向 QEMU 内置地址）</span></span><br><span class="line">mount <span class="attr">-t</span> nfs <span class="attr">-o</span> nolock,vers=3 &lt;QEMU_HOST_GW&gt;:/srv/nfs_rootfs /mnt</span><br><span class="line"></span><br><span class="line"><span class="comment"># 实体开发板通过局域网挂载 Ubuntu 主机 NFS</span></span><br><span class="line">mount <span class="attr">-t</span> nfs <span class="attr">-o</span> nolock,vers=3 &lt;HOST_IP&gt;:/srv/nfs_rootfs /mnt</span><br></pre></td></tr></table></figure>
+
+<h2 id="8-便捷-Vim-操作：将-CapsLock-设为-Ctrl（长按）与-Esc（点按）"><a href="#8-便捷-Vim-操作：将-CapsLock-设为-Ctrl（长按）与-Esc（点按）" class="headerlink" title="8. 便捷 Vim 操作：将 CapsLock 设为 Ctrl（长按）与 Esc（点按）"></a>8. 便捷 Vim 操作：将 <code>CapsLock</code> 设为 <code>Ctrl</code>（长按）与 <code>Esc</code>（点按）</h2><p>在 Linux 桌面环境下，可先将 <code>CapsLock</code> 与 <code>Ctrl</code> 交换，再通过 <code>xcape</code> 实现单按左 <code>Ctrl</code>（即物理 <code>CapsLock</code>）触发 <code>Esc</code>：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 编辑 /etc/default/keyboard，将 XKBOPTIONS 设置为：</span></span><br><span class="line"><span class="comment">#    XKBOPTIONS=&quot;ctrl:swapcaps&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 安装 xcape（Ubuntu/Debian 或 Arch）</span></span><br><span class="line"><span class="built_in">sudo</span> apt install xcape</span><br><span class="line"><span class="comment"># sudo pacman -Sy xcape</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 添加桌面自启动项 ~/.config/autostart/xcape.desktop</span></span><br><span class="line"><span class="built_in">mkdir</span> <span class="attr">-p</span> ~/.config/autostart</span><br><span class="line"><span class="built_in">cat</span> &lt;&lt; <span class="string">&#x27;EOF&#x27;</span> &gt; ~/.config/autostart/xcape.desktop</span><br><span class="line">[Desktop Entry]</span><br><span class="line">Name=Xcape</span><br><span class="line">Exec=/usr/bin/xcape <span class="attr">-e</span> <span class="string">&#x27;Control_L=Escape&#x27;</span></span><br><span class="line">Terminal=<span class="literal">false</span></span><br><span class="line">Type=Application</span><br><span class="line">StartupNotify=<span class="literal">true</span></span><br><span class="line">EOF</span><br><span class="line"></span><br><span class="line"><span class="built_in">chmod</span> +x ~/.config/autostart/xcape.desktop</span><br><span class="line"><span class="comment"># 注销或重启桌面会话生效</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="9-授予普通用户-sudo-权限"><a href="#9-授予普通用户-sudo-权限" class="headerlink" title="9. 授予普通用户 sudo 权限"></a>9. 授予普通用户 <code>sudo</code> 权限</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> usermod <span class="attr">-aG</span> <span class="built_in">sudo</span> &lt;username&gt;</span><br><span class="line">su - &lt;username&gt;</span><br><span class="line"><span class="built_in">sudo</span> <span class="built_in">ls</span> /root</span><br></pre></td></tr></table></figure>
+
+<h2 id="10-设备树（DTS）修改、编译与更新流程"><a href="#10-设备树（DTS）修改、编译与更新流程" class="headerlink" title="10. 设备树（DTS）修改、编译与更新流程"></a>10. 设备树（DTS）修改、编译与更新流程</h2><p>以 STM32MP1 平台新增串口为例：</p>
+<ol>
+<li><strong>确认硬件资源</strong>：对照原理图确定目标外设对应的控制器（如 <code>uart8</code>）及引脚。</li>
+<li><strong>查看 SoC 级设备树</strong>：在 <code>arch/arm/boot/dts/stm32mp151.dtsi</code> 确认节点默认 <code>status</code>（通常为 <code>disabled</code>）。</li>
+<li><strong>在板级 <code>.dtsi</code> 中配置 <code>pinctrl</code> 并使能节点</strong>（如 <code>arch/arm/boot/dts/stm32mp15xx-100ask.dtsi</code>）：<figure class="highlight dts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="variable">&amp;uart8</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">pinctrl-names</span> <span class="operator">=</span> <span class="string">&quot;default&quot;</span>, <span class="string">&quot;sleep&quot;</span><span class="punctuation">;</span></span><br><span class="line">    pinctrl<span class="number">-0</span> = <span class="params">&lt;<span class="variable">&amp;uart8_pins_mx</span>&gt;</span><span class="punctuation">;</span></span><br><span class="line">    pinctrl<span class="number">-1</span> = <span class="params">&lt;<span class="variable">&amp;uart8_sleep_pins_mx</span>&gt;</span><span class="punctuation">;</span></span><br><span class="line">    <span class="attr">status</span> <span class="operator">=</span> <span class="string">&quot;okay&quot;</span><span class="punctuation">;</span></span><br><span class="line"><span class="punctuation">&#125;;</span></span><br></pre></td></tr></table></figure></li>
+<li><strong>在板级 <code>.dts</code> 中声明设备别名</strong>（如 <code>arch/arm/boot/dts/stm32mp15xx-100ask.dts</code>）：<figure class="highlight dts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="title class_">aliases</span> <span class="punctuation">&#123;</span></span><br><span class="line">    ethernet0 = <span class="variable">&amp;ethernet0</span><span class="punctuation">;</span></span><br><span class="line">    serial0 = <span class="variable">&amp;uart4</span><span class="punctuation">;</span>  <span class="comment">// debug</span></span><br><span class="line">    serial1 = <span class="variable">&amp;usart6</span><span class="punctuation">;</span> <span class="comment">// rs485</span></span><br><span class="line">    serial2 = <span class="variable">&amp;usart1</span><span class="punctuation">;</span> <span class="comment">// bluetooth</span></span><br><span class="line">    serial3 = <span class="variable">&amp;uart8</span><span class="punctuation">;</span>  <span class="comment">// extend board uart, /dev/ttySTM3</span></span><br><span class="line"><span class="punctuation">&#125;;</span></span><br></pre></td></tr></table></figure></li>
+<li>**交叉编译并部署到开发板 <code>/boot</code>**：<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 主机侧编译设备树并拷贝到 NFS 目录</span></span><br><span class="line">make dtbs</span><br><span class="line"></span><br><span class="line"><span class="comment"># 开发板侧挂载 /boot 分区并替换 dtb</span></span><br><span class="line">mount /dev/mmcblk2p2 /boot</span><br><span class="line"><span class="built_in">cp</span> /mnt/stm32mp15xx-100ask-512d-lcd-v1.dtb /boot</span><br><span class="line"><span class="built_in">sync</span></span><br></pre></td></tr></table></figure></li>
+</ol>
+<h2 id="11-ARM-开发板内核驱动安装、卸载与日志查看"><a href="#11-ARM-开发板内核驱动安装、卸载与日志查看" class="headerlink" title="11. ARM 开发板内核驱动安装、卸载与日志查看"></a>11. ARM 开发板内核驱动安装、卸载与日志查看</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 加载驱动模块</span></span><br><span class="line">insmod hello_drv.ko</span><br><span class="line"></span><br><span class="line"><span class="comment"># 卸载驱动模块</span></span><br><span class="line">rmmod hello_drv</span><br><span class="line"></span><br><span class="line"><span class="comment"># 查看当前已加载模块</span></span><br><span class="line">lsmod</span><br><span class="line"></span><br><span class="line"><span class="comment"># 查看已注册的字符/块设备号</span></span><br><span class="line"><span class="built_in">cat</span> /proc/devices</span><br><span class="line"></span><br><span class="line"><span class="comment"># 查看最近 20 行内核日志</span></span><br><span class="line">dmesg | <span class="built_in">tail</span> <span class="attr">-n</span> 20</span><br></pre></td></tr></table></figure>
+
+<h2 id="12-Linux-tar-压缩与解压缩"><a href="#12-Linux-tar-压缩与解压缩" class="headerlink" title="12. Linux tar 压缩与解压缩"></a>12. Linux <code>tar</code> 压缩与解压缩</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 打包并压缩（gzip / bzip2）</span></span><br><span class="line">tar <span class="attr">-czvf</span> archive.tar.gz &lt;dir_or_file&gt;</span><br><span class="line">tar <span class="attr">-cjvf</span> archive.tar.bz2 &lt;dir_or_file&gt;</span><br><span class="line"></span><br><span class="line"><span class="comment"># 解压缩</span></span><br><span class="line">tar <span class="attr">-xzvf</span> archive.tar.gz</span><br><span class="line">tar <span class="attr">-xjvf</span> archive.tar.bz2</span><br></pre></td></tr></table></figure>
+
+<h2 id="13-VS-Code-配置-C-C-内核头文件索引"><a href="#13-VS-Code-配置-C-C-内核头文件索引" class="headerlink" title="13. VS Code 配置 C&#x2F;C++ 内核头文件索引"></a>13. VS Code 配置 C&#x2F;C++ 内核头文件索引</h2><p>若遇到 <code>#include</code> 报错或跳转到宿主机系统头文件，可在 <code>.vscode/c_cpp_properties.json</code> 中显式指定目标内核头文件目录并通过 <code>-nostdinc</code> 屏蔽宿主机默认路径：</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;configurations&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">    <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;name&quot;</span><span class="punctuation">:</span> <span class="string">&quot;Linux&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;includePath&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">        <span class="string">&quot;&lt;KERNEL_SRC_DIR&gt;/include/**&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="string">&quot;&lt;KERNEL_SRC_DIR&gt;/include/asm-generic/**&quot;</span></span><br><span class="line">      <span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;browse&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;path&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">          <span class="string">&quot;&lt;KERNEL_SRC_DIR&gt;/include/**&quot;</span><span class="punctuation">,</span></span><br><span class="line">          <span class="string">&quot;&lt;KERNEL_SRC_DIR&gt;/include/asm-generic/**&quot;</span></span><br><span class="line">        <span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">        <span class="attr">&quot;limitSymbolsToIncludedHeaders&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span></span><br><span class="line">      <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;defines&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;cStandard&quot;</span><span class="punctuation">:</span> <span class="string">&quot;c17&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;cppStandard&quot;</span><span class="punctuation">:</span> <span class="string">&quot;c++14&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;intelliSenseMode&quot;</span><span class="punctuation">:</span> <span class="string">&quot;linux-clang-arm&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;compilerArgs&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span></span><br><span class="line">        <span class="string">&quot;-nostdinc&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="string">&quot;-I&lt;KERNEL_SRC_DIR&gt;/include/asm-generic&quot;</span><span class="punctuation">,</span></span><br><span class="line">        <span class="string">&quot;-I&lt;KERNEL_SRC_DIR&gt;/include&quot;</span></span><br><span class="line">      <span class="punctuation">]</span></span><br><span class="line">    <span class="punctuation">&#125;</span></span><br><span class="line">  <span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;version&quot;</span><span class="punctuation">:</span> <span class="number">4</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="14-临时禁用指定网卡的-IPv6"><a href="#14-临时禁用指定网卡的-IPv6" class="headerlink" title="14. 临时禁用指定网卡的 IPv6"></a>14. 临时禁用指定网卡的 IPv6</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> sysctl <span class="attr">-w</span> net.ipv6.conf.wlan0.disable_ipv6=1</span><br><span class="line"><span class="built_in">sudo</span> sysctl <span class="attr">-w</span> net.ipv6.conf.wlan1.disable_ipv6=1</span><br></pre></td></tr></table></figure>
+
+<h2 id="15-配置文件备份与还原"><a href="#15-配置文件备份与还原" class="headerlink" title="15. 配置文件备份与还原"></a>15. 配置文件备份与还原</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 备份（惯例使用 .bak 后缀）</span></span><br><span class="line"><span class="built_in">cp</span> config.txt config.txt.bak</span><br><span class="line"></span><br><span class="line"><span class="comment"># 还原</span></span><br><span class="line"><span class="built_in">mv</span> config.txt.bak config.txt</span><br></pre></td></tr></table></figure>
+
+<h2 id="16-局域网双机-NFS-挂载与开机自动挂载"><a href="#16-局域网双机-NFS-挂载与开机自动挂载" class="headerlink" title="16. 局域网双机 NFS 挂载与开机自动挂载"></a>16. 局域网双机 NFS 挂载与开机自动挂载</h2><h3 id="服务端（共享目录所在主机）"><a href="#服务端（共享目录所在主机）" class="headerlink" title="服务端（共享目录所在主机）"></a>服务端（共享目录所在主机）</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 安装 NFS 服务</span></span><br><span class="line"><span class="built_in">sudo</span> apt update</span><br><span class="line"><span class="built_in">sudo</span> apt install nfs-kernel-server</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 编辑 /etc/exports，添加共享规则（将路径与客户端 IP/网段替换为实际值）</span></span><br><span class="line"><span class="comment"># /srv/share &lt;CLIENT_IP&gt;(rw,sync,no_subtree_check)</span></span><br><span class="line"><span class="built_in">sudo</span> vim /etc/exports</span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 生效配置并重启服务（确保防火墙放行 TCP/UDP 2049 端口）</span></span><br><span class="line"><span class="built_in">sudo</span> exportfs <span class="attr">-a</span></span><br><span class="line"><span class="built_in">sudo</span> systemctl restart nfs-kernel-server</span><br></pre></td></tr></table></figure>
+
+<h3 id="客户端（挂载方主机）"><a href="#客户端（挂载方主机）" class="headerlink" title="客户端（挂载方主机）"></a>客户端（挂载方主机）</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 安装 NFS 客户端支持</span></span><br><span class="line"><span class="built_in">sudo</span> apt install nfs-common</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 创建挂载点并手动挂载</span></span><br><span class="line"><span class="built_in">sudo</span> <span class="built_in">mkdir</span> <span class="attr">-p</span> /mnt/share</span><br><span class="line"><span class="built_in">sudo</span> mount &lt;SERVER_IP&gt;:/srv/share /mnt/share</span><br></pre></td></tr></table></figure>
+
+<p>如需开机自动挂载，可在 <code>/etc/fstab</code> 中追加一行：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">&lt;SERVER_IP&gt;:/srv/share /mnt/share nfs defaults 0 0</span><br></pre></td></tr></table></figure>
+
+<h2 id="17-两台远程主机传输数据常用方式"><a href="#17-两台远程主机传输数据常用方式" class="headerlink" title="17. 两台远程主机传输数据常用方式"></a>17. 两台远程主机传输数据常用方式</h2><h3 id="scp（点对点单次拷贝）"><a href="#scp（点对点单次拷贝）" class="headerlink" title="scp（点对点单次拷贝）"></a><code>scp</code>（点对点单次拷贝）</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 从本机拷贝到远端</span></span><br><span class="line">scp /path/to/file user@remote_host:/path/to/destination</span><br><span class="line"></span><br><span class="line"><span class="comment"># 从远端拷贝到本机</span></span><br><span class="line">scp user@remote_host:/path/to/file /path/to/local</span><br></pre></td></tr></table></figure>
+
+<h3 id="rsync（大文件-多文件同步，支持断点续传）"><a href="#rsync（大文件-多文件同步，支持断点续传）" class="headerlink" title="rsync（大文件&#x2F;多文件同步，支持断点续传）"></a><code>rsync</code>（大文件&#x2F;多文件同步，支持断点续传）</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">rsync <span class="attr">-avzP</span> /local/path user@remote_host:/remote/path</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>-a</code>：归档模式，保留权限、时间戳与软链接。</li>
+<li><code>-v</code>：显示详细过程。</li>
+<li><code>-z</code>：传输过程中压缩（文本&#x2F;代码&#x2F;日志效果显著；已压缩包或视频可省去）。</li>
+<li><code>-P</code>：显示传输进度并支持断点续传。</li>
+</ul>
+<h3 id="sftp（交互式上传下载）"><a href="#sftp（交互式上传下载）" class="headerlink" title="sftp（交互式上传下载）"></a><code>sftp</code>（交互式上传下载）</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">sftp user@remote_host</span><br><span class="line"><span class="comment"># sftp&gt; put file.txt</span></span><br><span class="line"><span class="comment"># sftp&gt; get file.txt</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="Python-临时-HTTP-服务（单向快速分享）"><a href="#Python-临时-HTTP-服务（单向快速分享）" class="headerlink" title="Python 临时 HTTP 服务（单向快速分享）"></a>Python 临时 HTTP 服务（单向快速分享）</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 在文件所在目录启动（默认 8000 端口）</span></span><br><span class="line"><span class="built_in">cd</span> /path/to/files</span><br><span class="line">python3 <span class="attr">-m</span> http.server 8000</span><br></pre></td></tr></table></figure>
+
+<h3 id="tar-ssh-管道流式传输（免落地临时压缩包）"><a href="#tar-ssh-管道流式传输（免落地临时压缩包）" class="headerlink" title="tar + ssh 管道流式传输（免落地临时压缩包）"></a><code>tar</code> + <code>ssh</code> 管道流式传输（免落地临时压缩包）</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">tar <span class="attr">-czf</span> - /path/to/source_dir/ | ssh user@remote_host <span class="string">&quot;tar -xzf - -C /path/to/dest_dir/&quot;</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="18-离线环境安装-VS-Code-插件"><a href="#18-离线环境安装-VS-Code-插件" class="headerlink" title="18. 离线环境安装 VS Code 插件"></a>18. 离线环境安装 VS Code 插件</h2><ol>
+<li>在可联网主机从公开插件市场（如 <a target="_blank" rel="noopener" href="https://open-vsx.org/">Open VSX Registry</a> 或 VS Code Marketplace）下载对应版本的 <code>.vsix</code> 安装包（如 <code>ms-vscode-remote.remote-ssh</code>、<code>ms-python.python</code>、<code>ms-vscode.cpptools-extension-pack</code>、中文语言包等）。</li>
+<li>将 <code>.vsix</code> 文件拷贝至离线主机后，使用命令行安装：</li>
+</ol>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">code <span class="attr">--install-extension</span> &lt;plugin-name-version&gt;.vsix</span><br></pre></td></tr></table></figure>
+
+<h2 id="19-单台机器配置多个-Git-账号（SSH-Key-隔离）"><a href="#19-单台机器配置多个-Git-账号（SSH-Key-隔离）" class="headerlink" title="19. 单台机器配置多个 Git 账号（SSH Key 隔离）"></a>19. 单台机器配置多个 Git 账号（SSH Key 隔离）</h2><p>当同一台主机需要同时访问 GitHub 个人仓库和自建 GitLab 工作仓库时，可通过 <code>~/.ssh/config</code> 按 Host 别名绑定不同的私钥：</p>
+<ol>
+<li>为新账号生成独立 SSH 密钥：<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ssh-keygen <span class="attr">-t</span> ed25519 <span class="attr">-C</span> <span class="string">&quot;work_email@example.com&quot;</span> <span class="attr">-f</span> ~/.ssh/id_ed25519_work</span><br></pre></td></tr></table></figure></li>
+<li>编辑 <code>~/.ssh/config</code>，定义 Host 别名：<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">Host gitlab-work</span><br><span class="line">    HostName gitlab.example.com</span><br><span class="line">    User git</span><br><span class="line">    IdentityFile ~/.ssh/id_ed25519_work</span><br></pre></td></tr></table></figure></li>
+<li>将 <code>~/.ssh/id_ed25519_work.pub</code> 公钥添加到目标 Git 平台。</li>
+<li>克隆或修改远端地址时使用配置好的别名：<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">git <span class="built_in">clone</span> git@gitlab-work:org/project.git</span><br></pre></td></tr></table></figure></li>
+</ol>
+<h2 id="20-strace-常用排查用法"><a href="#20-strace-常用排查用法" class="headerlink" title="20. strace 常用排查用法"></a>20. <code>strace</code> 常用排查用法</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 仅追踪特定系统调用</span></span><br><span class="line">strace <span class="attr">-e</span> trace=openat,close <span class="built_in">command</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 输出更详细的系统调用参数与结构体</span></span><br><span class="line">strace <span class="attr">-v</span> <span class="built_in">command</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 将追踪日志输出到文件</span></span><br><span class="line">strace <span class="attr">-o</span> trace_output.txt <span class="built_in">command</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 4. 仅输出失败（返回错误码）的系统调用</span></span><br><span class="line">strace <span class="attr">-Z</span> <span class="built_in">command</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 5. 对指定系统调用进行故障注入测试（如模拟 epoll_wait 失败）</span></span><br><span class="line">strace <span class="attr">-e</span> fault=epoll_wait <span class="built_in">command</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 6. 同时跟踪子进程与线程</span></span><br><span class="line">strace <span class="attr">-f</span> <span class="built_in">command</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 7. 仅追踪特定信号</span></span><br><span class="line">strace <span class="attr">-e</span> signal=<span class="built_in">kill</span> <span class="built_in">command</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 8. 使用 -- 分隔 strace 参数与被测程序参数</span></span><br><span class="line">strace <span class="attr">-o</span> trace_output.txt <span class="attr">--</span> <span class="built_in">command</span> arg1 arg2</span><br><span class="line"></span><br><span class="line"><span class="comment"># 9. 结合 grep / awk 过滤输出</span></span><br><span class="line">strace <span class="built_in">command</span> 2&gt;&amp;1 | grep <span class="string">&#x27;open&#x27;</span> | awk <span class="string">&#x27;&#123;print $1&#125;&#x27;</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="21-程序崩溃生成-Core-文件"><a href="#21-程序崩溃生成-Core-文件" class="headerlink" title="21. 程序崩溃生成 Core 文件"></a>21. 程序崩溃生成 Core 文件</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 启用 core 文件输出且不限制大小</span></span><br><span class="line"><span class="built_in">ulimit</span> <span class="attr">-c</span> unlimited</span><br><span class="line"></span><br><span class="line"><span class="comment"># 查看当前限制</span></span><br><span class="line"><span class="built_in">ulimit</span> <span class="attr">-c</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="22-根据-PCIe-设备号（BDF）查找驱动代码"><a href="#22-根据-PCIe-设备号（BDF）查找驱动代码" class="headerlink" title="22. 根据 PCIe 设备号（BDF）查找驱动代码"></a>22. 根据 PCIe 设备号（BDF）查找驱动代码</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 1. 列出 PCIe 设备并记下目标设备的 BDF 地址（例如 01:00.0）</span></span><br><span class="line">lspci</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 查看该设备的详细信息及 BAR 内存区域映射</span></span><br><span class="line"><span class="built_in">sudo</span> lspci <span class="attr">-vvv</span> <span class="attr">-s</span> 01:00.0</span><br><span class="line"><span class="comment"># 示例输出：</span></span><br><span class="line"><span class="comment"># Region 0: Memory at a0000000 (64-bit, prefetchable) [size=8G]</span></span><br><span class="line"><span class="comment"># Region 2: Memory at b1000000 (64-bit, non-prefetchable) [size=16M]</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 查看当前绑定该设备的内核驱动名（Kernel driver in use: &lt;driver_name&gt;）</span></span><br><span class="line"><span class="built_in">sudo</span> lspci <span class="attr">-k</span> <span class="attr">-s</span> 01:00.0</span><br><span class="line"></span><br><span class="line"><span class="comment"># 4. 在内核源码 drivers/ 目录下搜索该驱动名对应的 probe() 函数及 BAR 映射逻辑</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="23-中文输入法快速切换中-英文标点"><a href="#23-中文输入法快速切换中-英文标点" class="headerlink" title="23. 中文输入法快速切换中&#x2F;英文标点"></a>23. 中文输入法快速切换中&#x2F;英文标点</h2><p>在多数中文输入法（搜狗、微软拼音、Rime&#x2F;小狼毫等）中，按 <strong><code>Ctrl + .</code></strong> 可直接在中英文标点之间切换。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          
+
+<div class="post-copyright">
+<ul>
+  <li class="post-copyright-author">
+      <strong>本文作者： </strong>CharXL
+  </li>
+  <li class="post-copyright-link">
+      <strong>本文链接：</strong>
+      <a href="https://charxl.github.io/2025/12/31/%E6%9C%89%E7%94%A8%E7%9A%84%E5%B0%8F%E6%8A%80%E5%B7%A7/" title="Linux 与嵌入式开发高频实用命令及配置速查手册">https://charxl.github.io/2025/12/31/有用的小技巧/</a>
+  </li>
+  <li class="post-copyright-license">
+      <strong>版权声明： </strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" rel="noopener" target="_blank"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-SA</a> 许可协议。转载请注明出处！
+  </li>
+</ul>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/Linux/" rel="tag"><i class="fa fa-tag"></i> Linux</a>
+              <a href="/tags/%E5%B5%8C%E5%85%A5%E5%BC%8F/" rel="tag"><i class="fa fa-tag"></i> 嵌入式</a>
+              <a href="/tags/NFS/" rel="tag"><i class="fa fa-tag"></i> NFS</a>
+              <a href="/tags/CMake/" rel="tag"><i class="fa fa-tag"></i> CMake</a>
+              <a href="/tags/%E6%95%88%E7%8E%87%E5%B7%A5%E5%85%B7/" rel="tag"><i class="fa fa-tag"></i> 效率工具</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2025/12/17/qemu%20%E8%AE%BE%E7%BD%AE%20linux%20%E7%8E%AF%E5%A2%83/" rel="prev" title="使用 QEMU 搭建 ARM Linux 内核与 9p 共享目录调试环境">
+                  <i class="fa fa-angle-left"></i> 使用 QEMU 搭建 ARM Linux 内核与 9p 共享目录调试环境
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2025/12/31/%E6%9C%8D%E5%8A%A1%E5%99%A8%E7%BD%91%E7%BB%9C%E9%85%8D%E7%BD%AE/" rel="next" title="Linux（CentOS &#x2F; RHEL）静态 IP 与基础网络配置速查">
+                  Linux（CentOS / RHEL）静态 IP 与基础网络配置速查 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-code"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">CharXL Tech Notes</span>
+  </div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">198k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">8:15</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

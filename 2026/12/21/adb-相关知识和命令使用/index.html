@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"charxl.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":256,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"github","dark":"atom-one-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"flat"},"fold":{"enable":false,"height":500},"language":true},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="任务拆分 · 下载并编译 ADB 程序（用户态工具） · 基于下载的源码，修改&#x2F;适配 adb，使其通过 rpmsg 通信，而非 USB。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="adb：相关知识和命令使用">
+<meta property="og:url" content="https://charxl.github.io/2026/12/21/adb-%E7%9B%B8%E5%85%B3%E7%9F%A5%E8%AF%86%E5%92%8C%E5%91%BD%E4%BB%A4%E4%BD%BF%E7%94%A8/index.html">
+<meta property="og:site_name" content="CharXL&#39;s Tech Notes">
+<meta property="og:description" content="任务拆分 · 下载并编译 ADB 程序（用户态工具） · 基于下载的源码，修改&#x2F;适配 adb，使其通过 rpmsg 通信，而非 USB。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-21T11:26:07.000Z">
+<meta property="article:modified_time" content="2026-12-23T08:15:48.913Z">
+<meta property="article:author" content="CharXL">
+<meta property="article:tag" content="adb">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://charxl.github.io/2026/12/21/adb-%E7%9B%B8%E5%85%B3%E7%9F%A5%E8%AF%86%E5%92%8C%E5%91%BD%E4%BB%A4%E4%BD%BF%E7%94%A8/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://charxl.github.io/2026/12/21/adb-%E7%9B%B8%E5%85%B3%E7%9F%A5%E8%AF%86%E5%92%8C%E5%91%BD%E4%BB%A4%E4%BD%BF%E7%94%A8/","path":"2026/12/21/adb-相关知识和命令使用/","title":"adb：相关知识和命令使用"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>adb：相关知识和命令使用 | CharXL's Tech Notes</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/medium-zoom/1.1.0/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
+  <script async src="https://events.vercount.one/js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.18.4/katex.min.css" integrity="sha256-GAwtd9Q019pR1mJcUKlk1P1v29ubyHlqCgFsMMSZMfs=" crossorigin="anonymous">
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">CharXL's Tech Notes</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">底层系统 / 固件 / 驱动 / 异构计算笔记</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类<span class="badge">5</span></a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档<span class="badge">49</span></a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签<span class="badge">109</span></a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+<div class="profile-header-card">
+  <a href="/" class="ph-avatar-link" aria-label="CharXL's Tech Notes">
+    <img class="ph-avatar" src="/images/avatar.jpg" alt="CharXL">
+  </a>
+  <a href="/" class="ph-title">CharXL's Tech Notes</a>
+    <p class="ph-desc">底层系统 / 固件 / 驱动 / 异构计算笔记</p>
+
+  <nav class="ph-stats" aria-label="站点统计">
+    <a class="ph-stat-item" href="/archives/">
+      <span class="ph-stat-count">49</span>
+      <span class="ph-stat-name">日志</span>
+    </a>
+    <a class="ph-stat-item" href="/categories/">
+      <span class="ph-stat-count">5</span>
+      <span class="ph-stat-name">分类</span>
+    </a>
+    <a class="ph-stat-item" href="/tags/">
+      <span class="ph-stat-count">109</span>
+      <span class="ph-stat-name">标签</span>
+    </a>
+  </nav>
+    <div class="ph-social">
+        <a class="ph-social-link" href="https://github.com/CharXL" title="GitHub" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>
+          <span>GitHub</span>
+        </a>
+    </div>
+</div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E4%BB%BB%E5%8A%A1%E6%8B%86%E5%88%86"><span class="nav-number">1.</span> <span class="nav-text">1. 任务拆分</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-1-%E4%B8%8B%E8%BD%BD%E5%B9%B6%E7%BC%96%E8%AF%91-ADB-%E7%A8%8B%E5%BA%8F%EF%BC%88%E7%94%A8%E6%88%B7%E6%80%81%E5%B7%A5%E5%85%B7%EF%BC%89"><span class="nav-number">1.1.</span> <span class="nav-text">1.1 下载并编译 ADB 程序（用户态工具）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-2-%E7%90%86%E8%A7%A3%E4%BF%AE%E6%94%B9host%E4%BE%A7adb%E7%9A%84%E4%BD%BF%E5%85%B6%E5%BA%95%E5%B1%82%E9%80%9A%E4%BF%A1%E6%94%AF%E6%8C%81rpmsg"><span class="nav-number">1.2.</span> <span class="nav-text">1.2 理解修改host侧adb的使其底层通信支持rpmsg</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#device%EF%BC%88%E5%89%AF%E6%A0%B8%EF%BC%8C%E5%8F%AF%E8%83%BD%E6%98%AF-Cortex-M-%E6%88%96-Linux-%E5%AD%90%E6%A0%B8%EF%BC%89"><span class="nav-number">1.2.1.</span> <span class="nav-text">device（副核，可能是 Cortex-M 或 Linux 子核）</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#host%EF%BC%88%E4%B8%BB%E6%A0%B8-PC%E7%AB%AF%EF%BC%89"><span class="nav-number">1.2.2.</span> <span class="nav-text">host（主核&#x2F;PC端）</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-3-adb-s-dev-rpmsg-adb0-%E7%9A%84%E4%BD%BF%E7%94%A8"><span class="nav-number">1.3.</span> <span class="nav-text">1.3 adb -s &#x2F;dev&#x2F;rpmsg_adb0 的使用</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-4-%E5%A6%82%E6%9E%9C-device-%E9%9D%9E-Linux%EF%BC%8C%E8%A6%81%E9%87%8D%E5%86%99-%E8%A3%81%E5%89%AA-adbd-%E5%8D%8F%E8%AE%AE"><span class="nav-number">1.4.</span> <span class="nav-text">1.4 如果 device 非 Linux，要重写&#x2F;裁剪 adbd 协议</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-adb%E7%AE%80%E5%8D%95%E7%90%86%E8%A7%A3"><span class="nav-number">2.</span> <span class="nav-text">2. adb简单理解</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-RPMsg%E9%80%9A%E4%BF%A1%E5%9F%BA%E6%9C%AC%E7%90%86%E8%A7%A3"><span class="nav-number">3.</span> <span class="nav-text">3. RPMsg通信基本理解</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#3-1-%E6%9E%B6%E6%9E%84%E7%BB%84%E6%88%90"><span class="nav-number">3.1.</span> <span class="nav-text">3.1 架构组成</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-2-%E9%80%9A%E4%BF%A1%E6%B5%81%E7%A8%8B"><span class="nav-number">3.2.</span> <span class="nav-text">3.2 通信流程</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-3-%E5%B7%A5%E4%BD%9C%E6%B5%81"><span class="nav-number">3.3.</span> <span class="nav-text">3.3 工作流</span></a></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="CharXL"
+      src="/images/avatar.jpg">
+  <p class="site-author-name" itemprop="name">CharXL</p>
+  <div class="site-description" itemprop="description">个人技术学习笔记与系统架构沉淀</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">49</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+        <span class="site-state-item-count">5</span>
+        <span class="site-state-item-name">分类</span>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">109</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/CharXL" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;CharXL" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://charxl.github.io/2026/12/21/adb-%E7%9B%B8%E5%85%B3%E7%9F%A5%E8%AF%86%E5%92%8C%E5%91%BD%E4%BB%A4%E4%BD%BF%E7%94%A8/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.jpg">
+      <meta itemprop="name" content="CharXL">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="CharXL's Tech Notes">
+      <meta itemprop="description" content="个人技术学习笔记与系统架构沉淀">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="adb：相关知识和命令使用 | CharXL's Tech Notes">
+      <meta itemprop="description" content="任务拆分 · 下载并编译 ADB 程序（用户态工具） · 基于下载的源码，修改&#x2F;适配 adb，使其通过 rpmsg 通信，而非 USB。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          adb：相关知识和命令使用
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-21 19:26:07" itemprop="dateCreated datePublished" datetime="2026-12-21T19:26:07+08:00">2026-12-21</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-23 16:15:48" itemprop="dateModified" datetime="2026-12-23T16:15:48+08:00">2026-12-23</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E6%80%BB%E7%BA%BF%E4%B8%8E%E6%A0%B8%E9%97%B4%E9%80%9A%E4%BF%A1/" itemprop="url" rel="index"><span itemprop="name">总线与核间通信</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>2.7k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>7 分钟</span>
+    </span>
+</div>
+
+            <div class="post-description">任务拆分 · 下载并编译 ADB 程序（用户态工具） · 基于下载的源码，修改/适配 adb，使其通过 rpmsg 通信，而非 USB。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h2 id="1-任务拆分"><a href="#1-任务拆分" class="headerlink" title="1. 任务拆分"></a>1. <strong>任务拆分</strong></h2><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line">1.下载安卓代码 300多G</span><br><span class="line">repo init -u https://mirrors.tuna.tsinghua.edu.cn/git/AOSP/platform/manifest -b android-7.1.2_r12 --repo-url https://aosp.tuna.tsinghua.edu.cn/android/git-repo</span><br><span class="line"></span><br><span class="line">adb 代码目录 system/core/adb/</span><br><span class="line">编译 make adb</span><br><span class="line"></span><br><span class="line">2.底层用的都是rpmsg</span><br><span class="line">device:</span><br><span class="line">常驻 adbd 进程</span><br><span class="line">rpsmg代码位置 kernel/drivers/rpmsg/rpmsg_adb.c</span><br><span class="line"></span><br><span class="line">host:</span><br><span class="line">adb程序</span><br><span class="line">rpmsg 驱动位置（示例）：host_driver/rpmsg/rpmsg_adb.c</span><br><span class="line"></span><br><span class="line">3. adb host侧常用命令</span><br><span class="line">sudo adb -s /dev/rpmsg_adb0 shell // 登录到 device linux 串口</span><br><span class="line">sudo adb -s /dev/rpmsg_adb0 shell &quot;pwd&quot; // 在 device linux 上执行一条shell命令</span><br><span class="line">sudo adb -s /dev/rpmsg_adb0 push push file1 /root/  // 传一个文件到 device linux</span><br></pre></td></tr></table></figure>
+
+<h3 id="1-1-下载并编译-ADB-程序（用户态工具）"><a href="#1-1-下载并编译-ADB-程序（用户态工具）" class="headerlink" title="1.1 下载并编译 ADB 程序（用户态工具）"></a>1.1 <strong>下载并编译 ADB 程序（用户态工具）</strong></h3><p>基于下载的源码，修改&#x2F;适配 adb，使其通过 rpmsg 通信，而非 USB。</p>
+<h3 id="1-2-理解修改host侧adb的使其底层通信支持rpmsg"><a href="#1-2-理解修改host侧adb的使其底层通信支持rpmsg" class="headerlink" title="1.2 理解修改host侧adb的使其底层通信支持rpmsg"></a>1.2 <strong>理解修改host侧adb的使其底层通信支持rpmsg</strong></h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">PC 侧 ADB 客户端</span><br><span class="line">   ↓</span><br><span class="line">host 侧 ADB server</span><br><span class="line">   ↓</span><br><span class="line">RPMsg Transport 层（你自定义的 transport）</span><br><span class="line">   ↓</span><br><span class="line">virtio_rpmsg_bus（RPMsg 驱动框架）</span><br><span class="line">   ↓</span><br><span class="line">/dev/rpmsg0 或共享内存 + 中断</span><br><span class="line">   ↓</span><br><span class="line">远程处理器ADBD （接收 ADB 数据，做响应）</span><br></pre></td></tr></table></figure>
+
+<h4 id="device（副核，可能是-Cortex-M-或-Linux-子核）"><a href="#device（副核，可能是-Cortex-M-或-Linux-子核）" class="headerlink" title="device（副核，可能是 Cortex-M 或 Linux 子核）"></a><strong>device（副核，可能是 Cortex-M 或 Linux 子核）</strong></h4><p>常驻进程是 adbd，它负责处理来自 host 的 ADB 请求</p>
+<p>通信底层实现放在内核：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">kernel/drivers/rpmsg/rpmsg_adb.c</span><br></pre></td></tr></table></figure>
+
+<p>类似于一个 rpmsg_chrdev 的实现，向上暴露 &#x2F;dev&#x2F;rpmsg_adb0 设备，向下通过 virtio_rpmsg_bus 传输消息</p>
+<h4 id="host（主核-PC端）"><a href="#host（主核-PC端）" class="headerlink" title="host（主核&#x2F;PC端）"></a><strong>host（主核&#x2F;PC端）</strong></h4><p>启动的是 adb 程序（user-space CLI 工具）</p>
+<p>使用 rpmsg 方式通信：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">host_driver/rpmsg/rpmsg_adb.c  # Host 侧自定义 RPMsg ADB 字符设备驱动示例路径</span><br></pre></td></tr></table></figure>
+
+<p>这是 host 侧的底层传输封装，作用等同于原本 adb 使用的 usb_ffs, tcp, transport_local.c 等模块。</p>
+<h3 id="1-3-adb-s-dev-rpmsg-adb0-的使用"><a href="#1-3-adb-s-dev-rpmsg-adb0-的使用" class="headerlink" title="1.3 adb -s &#x2F;dev&#x2F;rpmsg_adb0 的使用"></a>1.3 <strong>adb -s &#x2F;dev&#x2F;rpmsg_adb0 的使用</strong></h3><p>将 &#x2F;dev&#x2F;rpmsg_adb0 抽象为一个“伪设备 ID”，通过 adb CLI 使用 -s 参数调用：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">sudo adb -s /dev/rpmsg_adb0 shell</span><br></pre></td></tr></table></figure>
+
+<p>实现目标设备 Linux 的远程 shell 调试功能。</p>
+<h3 id="1-4-如果-device-非-Linux，要重写-裁剪-adbd-协议"><a href="#1-4-如果-device-非-Linux，要重写-裁剪-adbd-协议" class="headerlink" title="1.4 如果 device 非 Linux，要重写&#x2F;裁剪 adbd 协议"></a>1.4 <strong>如果 device 非 Linux，要重写&#x2F;裁剪 adbd 协议</strong></h3><p>要把 ADB device 端（adbd）从 Linux 用户空间移植到 RTOS &#x2F; 裸机 &#x2F; 其他自研平台，需要完全理解 adbd 的协议处理流程</p>
+<p>查看 system&#x2F;core&#x2F;adb&#x2F;daemon&#x2F; 下的代码，核心点有：</p>
+<p>main.cpp 启动守护进程</p>
+<p>接收 transport 数据，解析命令（ADB protocol）</p>
+<p>管理 shell、文件系统、install 等命令处理逻辑</p>
+<h2 id="2-adb简单理解"><a href="#2-adb简单理解" class="headerlink" title="2. adb简单理解"></a>2. <strong>adb简单理解</strong></h2><p>ADB 是 Android SDK 里的一个工具, 用这个工具可以直接操作管理Android模拟器或者真实的Android设备。它的主要功能有:</p>
+<p>在设备上运行Shell命令；</p>
+<p>将本地APK软件安装至模拟器或Android设备；</p>
+<p>管理设备或手机模拟器上的预定端口；</p>
+<p>在设备或手机模拟器上复制或粘贴文件。</p>
+<p>ADB 是一个客户端-服务器程序，包括三个组件：</p>
+<p><strong>客户端</strong>：该组件发送命令。客户端在开发计算机上运行。您可以通过发出 adb 命令从命令行终端调用客户端。</p>
+<p><strong>后台程序</strong>：该组件在设备上运行命令。后台程序在每个模拟器或设备实例上作为后台进程运行。</p>
+<p><strong>服务器</strong>：该组件管理客户端和后台程序之间的通信。服务器在开发计算机上作为后台进程运行。</p>
+<h2 id="3-RPMsg通信基本理解"><a href="#3-RPMsg通信基本理解" class="headerlink" title="3. RPMsg通信基本理解"></a>3. <strong>RPMsg通信基本理解</strong></h2><h3 id="3-1-架构组成"><a href="#3-1-架构组成" class="headerlink" title="3.1 架构组成"></a>3.1 <strong>架构组成</strong></h3><p>VirtIO：在 Linux 中，VirtIO 是一个标准的虚拟化 I&#x2F;O 协议，用于处理虚拟机与主机之间的 I&#x2F;O 操作。RPMsg 使用 VirtIO 来实现数据传输。</p>
+<p>RemoteProc（远程处理器框架）：用于管理副核的启动、停止和内存共享。通过它，主核和副核可以共享内存和传输消息。</p>
+<p>RPMsg 消息通道：通过共享内存和消息队列，主核与副核可以交换数据。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line">[ Linux 主核 ]</span><br><span class="line">   ↕</span><br><span class="line">virtio_rpmsg_bus (驱动)</span><br><span class="line">   ↕</span><br><span class="line">virtio_device（通过 virtqueue 通信）</span><br><span class="line">   ↕</span><br><span class="line">共享内存（共享环形缓冲区）</span><br><span class="line">   ↕</span><br><span class="line">远程核（如 M4，裸机/RTOS）</span><br><span class="line">   ↕</span><br><span class="line">remoteproc + RPMsg-lite（或 OpenAMP）</span><br><span class="line"></span><br><span class="line">[ Linux Cortex-A ]</span><br><span class="line">    ↑</span><br><span class="line">  /dev/rpmsgX   ←→  mmap/read/write</span><br><span class="line">    ↑</span><br><span class="line">virtio_rpmsg_bus (内核)</span><br><span class="line">    ↑</span><br><span class="line">virtqueue（ring buffer）+ 中断通知</span><br><span class="line">    ↑</span><br><span class="line">共享内存</span><br><span class="line">    ↑</span><br><span class="line">[ 远程 Cortex-M / R5 / DSP ]</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-2-通信流程"><a href="#3-2-通信流程" class="headerlink" title="3.2 通信流程"></a>3.2 <strong>通信流程</strong></h3><p>内存共享：</p>
+<p>主核和副核之间通过共享内存区域来交换数据。RPMsg 在内核中创建一个虚拟设备，将消息传递到这片共享内存中。</p>
+<p>消息格式：</p>
+<p>RPMsg 消息通过固定格式的消息包（带有头部和数据）传递。通常，RPMsg 包含一个头部（包含消息类型、消息长度等）和一个有效载荷部分（数据内容）。</p>
+<p>传输机制：</p>
+<p>通过 VirtQueue（虚拟队列）进行消息传递。主核和副核通过各自的队列（VirtQueue）来发送和接收消息。</p>
+<h3 id="3-3-工作流"><a href="#3-3-工作流" class="headerlink" title="3.3 工作流"></a>3.3 <strong>工作流</strong></h3><p>RPMsg 在 Linux 内核中有非常明确的实现方式，以下是内核中的工作流：</p>
+<p>主核（Host）：</p>
+<p>在主核上，通过 remoteproc 框架启动副核，并通过 rpmsg 驱动与副核进行通信。</p>
+<p>rpmsg_char 驱动用于与副核通信，并通过字符设备提供接口。</p>
+<p>副核（Remote Processor）：</p>
+<p>副核通过 remoteproc 启动并映射共享内存区域，等待主核发送消息。</p>
+<p>副核接收到消息后，通过内核中的 rpmsg 驱动将消息处理并响应。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          
+
+<div class="post-copyright">
+<ul>
+  <li class="post-copyright-author">
+      <strong>本文作者： </strong>CharXL
+  </li>
+  <li class="post-copyright-link">
+      <strong>本文链接：</strong>
+      <a href="https://charxl.github.io/2026/12/21/adb-%E7%9B%B8%E5%85%B3%E7%9F%A5%E8%AF%86%E5%92%8C%E5%91%BD%E4%BB%A4%E4%BD%BF%E7%94%A8/" title="adb：相关知识和命令使用">https://charxl.github.io/2026/12/21/adb-相关知识和命令使用/</a>
+  </li>
+  <li class="post-copyright-license">
+      <strong>版权声明： </strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" rel="noopener" target="_blank"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-SA</a> 许可协议。转载请注明出处！
+  </li>
+</ul>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/adb/" rel="tag"><i class="fa fa-tag"></i> adb</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/21/address-%E5%AF%84%E5%AD%98%E5%99%A8%E5%9C%B0%E5%9D%80%E5%92%8C%E8%AE%BE%E5%A4%87%E5%9C%B0%E5%9D%80/" rel="prev" title="address：寄存器地址和设备地址">
+                  <i class="fa fa-angle-left"></i> address：寄存器地址和设备地址
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/21/RAS-%E5%8E%9F%E7%90%86%E5%92%8C%E5%B7%A5%E7%A8%8B%E8%B7%AF%E7%BA%BF/" rel="next" title="RAS 原理和工程路线">
+                  RAS 原理和工程路线 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-code"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">CharXL Tech Notes</span>
+  </div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">198k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">8:15</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

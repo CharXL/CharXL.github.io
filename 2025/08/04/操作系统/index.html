@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"charxl.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":256,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"github","dark":"atom-one-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"flat"},"fold":{"enable":false,"height":500},"language":true},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="MIT6.S081（6.828） · 🔗 https:&#x2F;&#x2F;www.bilibili.com&#x2F;video&#x2F;BV1rS4y1n7y1&#x2F;?spm_id_from&#x3D;333.337.search-card.all.click&amp;vd_source&#x3D;76e918104fc2b…">
+<meta property="og:type" content="article">
+<meta property="og:title" content="操作系统核心原理笔记">
+<meta property="og:url" content="https://charxl.github.io/2025/08/04/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/index.html">
+<meta property="og:site_name" content="CharXL&#39;s Tech Notes">
+<meta property="og:description" content="MIT6.S081（6.828） · 🔗 https:&#x2F;&#x2F;www.bilibili.com&#x2F;video&#x2F;BV1rS4y1n7y1&#x2F;?spm_id_from&#x3D;333.337.search-card.all.click&amp;vd_source&#x3D;76e918104fc2b…">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS01.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS02.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS03.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS04.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS05.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS06.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS07.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS08.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS09.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS10.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS11.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS12.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS13.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS14.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS15.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS16.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS17.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS18.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS19.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS20.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS21.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS22.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS23.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS24.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS25.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS26.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS27.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS28.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS29.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS30.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS31.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS32.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS33.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS34.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS35.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS36.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS37.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS38.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS39.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS40.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS41.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS42.png">
+<meta property="og:image" content="https://charxl.github.io/images/posts/post-405ba526/OS43.png">
+<meta property="article:published_time" content="2025-08-04T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-23T08:15:48.782Z">
+<meta property="article:author" content="CharXL">
+<meta property="article:tag" content="内存管理">
+<meta property="article:tag" content="操作系统">
+<meta property="article:tag" content="进程与线程">
+<meta property="article:tag" content="文件系统">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://charxl.github.io/images/posts/post-405ba526/OS01.png">
+
+
+<link rel="canonical" href="https://charxl.github.io/2025/08/04/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://charxl.github.io/2025/08/04/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/","path":"2025/08/04/操作系统/","title":"操作系统核心原理笔记"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>操作系统核心原理笔记 | CharXL's Tech Notes</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/medium-zoom/1.1.0/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
+  <script async src="https://events.vercount.one/js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.18.4/katex.min.css" integrity="sha256-GAwtd9Q019pR1mJcUKlk1P1v29ubyHlqCgFsMMSZMfs=" crossorigin="anonymous">
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">CharXL's Tech Notes</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">底层系统 / 固件 / 驱动 / 异构计算笔记</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类<span class="badge">5</span></a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档<span class="badge">49</span></a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签<span class="badge">109</span></a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+<div class="profile-header-card">
+  <a href="/" class="ph-avatar-link" aria-label="CharXL's Tech Notes">
+    <img class="ph-avatar" src="/images/avatar.jpg" alt="CharXL">
+  </a>
+  <a href="/" class="ph-title">CharXL's Tech Notes</a>
+    <p class="ph-desc">底层系统 / 固件 / 驱动 / 异构计算笔记</p>
+
+  <nav class="ph-stats" aria-label="站点统计">
+    <a class="ph-stat-item" href="/archives/">
+      <span class="ph-stat-count">49</span>
+      <span class="ph-stat-name">日志</span>
+    </a>
+    <a class="ph-stat-item" href="/categories/">
+      <span class="ph-stat-count">5</span>
+      <span class="ph-stat-name">分类</span>
+    </a>
+    <a class="ph-stat-item" href="/tags/">
+      <span class="ph-stat-count">109</span>
+      <span class="ph-stat-name">标签</span>
+    </a>
+  </nav>
+    <div class="ph-social">
+        <a class="ph-social-link" href="https://github.com/CharXL" title="GitHub" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>
+          <span>GitHub</span>
+        </a>
+    </div>
+</div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#MIT6-S081%EF%BC%886-828%EF%BC%89"><span class="nav-number">1.</span> <span class="nav-text">MIT6.S081（6.828）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#introduce-and-examples%EF%BC%88%E7%AE%80%E4%BB%8B%EF%BC%89"><span class="nav-number">2.</span> <span class="nav-text">introduce and examples（简介）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#lab%E5%87%86%E5%A4%87%E5%B7%A5%E4%BD%9C"><span class="nav-number">3.</span> <span class="nav-text">lab准备工作</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#lab1"><span class="nav-number">4.</span> <span class="nav-text">lab1</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#sleep"><span class="nav-number">4.1.</span> <span class="nav-text">sleep</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#pingpong"><span class="nav-number">4.2.</span> <span class="nav-text">pingpong</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#primes"><span class="nav-number">4.3.</span> <span class="nav-text">primes</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#organization-and-system%EF%BC%88%E7%BB%84%E7%BB%87%E7%BB%93%E6%9E%84%EF%BC%89"><span class="nav-number">5.</span> <span class="nav-text">organization and system（组织结构）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#page-tables%EF%BC%88%E9%A1%B5%E8%A1%A8%E3%80%81%E8%99%9A%E6%8B%9F%E5%86%85%E5%AD%98%EF%BC%89"><span class="nav-number">6.</span> <span class="nav-text">page tables（页表、虚拟内存）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#RISC-V-calling-convention-and-stack-frames%EF%BC%88%E5%93%8D%E5%BA%94%E8%BD%AC%E6%8D%A2%E5%92%8C%E6%A0%88%EF%BC%89"><span class="nav-number">7.</span> <span class="nav-text">RISC-V calling convention and stack frames（响应转换和栈）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Isolation-System-Call-Entry-Exit%EF%BC%88%E7%B3%BB%E7%BB%9F%E8%B0%83%E7%94%A8%EF%BC%8C%E7%94%A8%E6%88%B7%E4%B8%8E%E5%86%85%E6%A0%B8%E4%B9%8B%E9%97%B4%E7%9A%84%E8%B7%B3%E8%B7%83%EF%BC%89"><span class="nav-number">8.</span> <span class="nav-text">Isolation &amp; System Call Entry_Exit（系统调用，用户与内核之间的跳跃）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Page-Faults%EF%BC%88%E9%A1%B5%E9%94%99%E8%AF%AF%EF%BC%89"><span class="nav-number">9.</span> <span class="nav-text">Page Faults（页错误）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#interrupt-%E4%B8%AD%E6%96%AD"><span class="nav-number">10.</span> <span class="nav-text">interrupt(中断)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#multiprocessors-and-Locks%EF%BC%88%E5%A4%9A%E5%A4%84%E7%90%86%E5%99%A8%E5%92%8C%E9%94%81%EF%BC%89"><span class="nav-number">11.</span> <span class="nav-text">multiprocessors and Locks（多处理器和锁）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#thread-switching%EF%BC%88%E7%BA%BF%E7%A8%8B%E5%88%87%E6%8D%A2%EF%BC%89"><span class="nav-number">12.</span> <span class="nav-text">thread switching（线程切换）</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#sleep-and-wakeup%EF%BC%88%E7%9D%A1%E7%9C%A0%E5%92%8C%E5%94%A4%E9%86%92%EF%BC%89"><span class="nav-number">13.</span> <span class="nav-text">sleep and wakeup（睡眠和唤醒）</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="CharXL"
+      src="/images/avatar.jpg">
+  <p class="site-author-name" itemprop="name">CharXL</p>
+  <div class="site-description" itemprop="description">个人技术学习笔记与系统架构沉淀</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">49</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+        <span class="site-state-item-count">5</span>
+        <span class="site-state-item-name">分类</span>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">109</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/CharXL" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;CharXL" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://charxl.github.io/2025/08/04/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.jpg">
+      <meta itemprop="name" content="CharXL">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="CharXL's Tech Notes">
+      <meta itemprop="description" content="个人技术学习笔记与系统架构沉淀">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="操作系统核心原理笔记 | CharXL's Tech Notes">
+      <meta itemprop="description" content="MIT6.S081（6.828） · 🔗 https:&#x2F;&#x2F;www.bilibili.com&#x2F;video&#x2F;BV1rS4y1n7y1&#x2F;?spm_id_from&#x3D;333.337.search-card.all.click&amp;vd_source&#x3D;76e918104fc2b…">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          操作系统核心原理笔记
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2025-08-04 12:00:00" itemprop="dateCreated datePublished" datetime="2025-08-04T12:00:00+08:00">2025-08-04</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-23 16:15:48" itemprop="dateModified" datetime="2026-12-23T16:15:48+08:00">2026-12-23</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E5%90%AF%E5%8A%A8%E4%B8%8E%E7%B3%BB%E7%BB%9F%E5%BA%95%E5%B1%82/" itemprop="url" rel="index"><span itemprop="name">启动与系统底层</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>9k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>22 分钟</span>
+    </span>
+</div>
+
+            <div class="post-description">MIT6.S081（6.828） · 🔗 https://www.bilibili.com/video/BV1rS4y1n7y1/?spm_id_from=333.337.search-card.all.click&amp;vd_source=76e918104fc2b…</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h2 id="MIT6-S081（6-828）"><a href="#MIT6-S081（6-828）" class="headerlink" title="MIT6.S081（6.828）"></a><strong>MIT6.S081（6.828）</strong></h2><p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1rS4y1n7y1/?spm_id_from=333.337.search-card.all.click&amp;vd_source=76e918104fc2bc4ccd245944b8820b8b">🔗 https://www.bilibili.com/video/BV1rS4y1n7y1/?spm_id_from&#x3D;333.337.search-card.all.click&amp;vd_source&#x3D;76e918104fc2bc4ccd245944b8820b8b</a></p>
+<p><a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1VZ4y197uk/?spm_id_from=333.788&amp;vd_source=76e918104fc2bc4ccd245944b8820b8b">🔗 https://www.bilibili.com/video/BV1VZ4y197uk/?spm_id_from&#x3D;333.788&amp;vd_source&#x3D;76e918104fc2bc4ccd245944b8820b8b</a></p>
+<p><a target="_blank" rel="noopener" href="https://pdos.csail.mit.edu/6.828/2021/labs/">🔗 https://pdos.csail.mit.edu/6.828/2021/labs/</a></p>
+<p>学习笔记借鉴：</p>
+<p><a target="_blank" rel="noopener" href="https://xv6.dgs.zone/labs/requirements/lab5.html">🔗 https://xv6.dgs.zone/labs/requirements/lab5.html</a></p>
+<h2 id="introduce-and-examples（简介）"><a href="#introduce-and-examples（简介）" class="headerlink" title="introduce and examples（简介）"></a>introduce and examples（简介）</h2><p><img src="/images/posts/post-405ba526/OS01.png" alt="OS01"></p>
+<p>系统调用与应用程序</p>
+<p><img src="/images/posts/post-405ba526/OS02.png" alt="OS02"></p>
+<p>0在unix代表输入的文件描述符</p>
+<p>1在unix代表输出的文件描述符</p>
+<p><img src="/images/posts/post-405ba526/OS03.png" alt="OS03"></p>
+<p><img src="/images/posts/post-405ba526/OS04.png" alt="OS04"></p>
+<p>fork返回新创建的进程的pid</p>
+<p><img src="/images/posts/post-405ba526/OS05.png" alt="OS05"></p>
+<p><img src="/images/posts/post-405ba526/OS06.png" alt="OS06"></p>
+<p>IO重定向</p>
+<p>echo是不知道IO重定向的，只有shell是知道的。</p>
+<p><img src="/images/posts/post-405ba526/OS07.png" alt="OS07"></p>
+<h2 id="lab准备工作"><a href="#lab准备工作" class="headerlink" title="lab准备工作"></a>lab准备工作</h2><p>安装必须的工具链</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">apt-get install git build-essentialgdb-multiarch qemu-system-misc gcc-riscv64-linux-gnu binutils-riscv64-linux-gnu</span><br></pre></td></tr></table></figure>
+
+<p>卸载qemu的新版本，下载以前的旧版本</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> apt-get remove qemu-system-misc</span><br><span class="line">wget https://download.qemu.org/qemu-5.1.0.tar.xz</span><br><span class="line">tar xf gemu-5.1.0.tar.xz</span><br><span class="line"><span class="built_in">cd</span> quemu-5.1.0</span><br><span class="line">./configure <span class="attr">--disable-kvm</span> <span class="attr">--disable-werror</span> <span class="attr">--prefix</span>=/usr/local <span class="attr">--target-list</span>=<span class="string">&quot;riscv64-softmmu&quot;</span></span><br><span class="line">make</span><br><span class="line">make install</span><br></pre></td></tr></table></figure>
+
+<p>克隆XV6实验仓库，并进行编译，进入XV6操作系统</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">git <span class="built_in">clone</span> git://g.csail.mit.edu/xv6-labs-2020</span><br><span class="line"><span class="built_in">cd</span> xv6-labs-2020/</span><br><span class="line">git checkout util</span><br><span class="line">make qemu</span><br></pre></td></tr></table></figure>
+
+<h2 id="lab1"><a href="#lab1" class="headerlink" title="lab1"></a>lab1</h2><p>进入系统后使用ls命令查看</p>
+<p><img src="/images/posts/post-405ba526/OS08.png" alt="OS08"></p>
+<h3 id="sleep"><a href="#sleep" class="headerlink" title="sleep"></a>sleep</h3><p>编写相关代码在&#x2F;user：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&quot;kernel/types.h&quot;</span></span></span><br><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&quot;user/user.h&quot;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">mian</span><span class="params">(<span class="type">int</span> argc, <span class="type">char</span>* argv[])</span> &#123;</span><br><span class="line"><span class="keyword">if</span> (argc != <span class="number">2</span>) &#123;</span><br><span class="line"><span class="built_in">printf</span>(<span class="string">&quot;Error Example: sleep 2&quot;</span>);</span><br><span class="line"><span class="built_in">exit</span>(<span class="number">-1</span>);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="type">int</span> num_of_ticks = atoi(argv[<span class="number">1</span>]);</span><br><span class="line"><span class="keyword">if</span> (sleep(num_of_ticks) &lt; <span class="number">0</span>) &#123;</span><br><span class="line"><span class="built_in">printf</span>(<span class="string">&quot;Can not sleep!&quot;</span>);</span><br><span class="line"><span class="built_in">exit</span>(<span class="number">-1</span>);</span><br><span class="line">&#125;</span><br><span class="line"><span class="built_in">exit</span>(<span class="number">0</span>);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>在Makefile中加入对应的程序</p>
+<p><img src="/images/posts/post-405ba526/OS09.png" alt="OS09"></p>
+<p>让qemu编译我的程序</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">make qemu</span><br></pre></td></tr></table></figure>
+
+<p><img src="/images/posts/post-405ba526/OS10.png" alt="OS10"></p>
+<p>退出qemu</p>
+<p>同时按下 Ctrl + A 之后松开再按下 X</p>
+<h3 id="pingpong"><a href="#pingpong" class="headerlink" title="pingpong"></a>pingpong</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">#include &quot;kernel/types.h&quot;</span></span><br><span class="line"><span class="comment">#include &quot;kernel/stat.h&quot;</span></span><br><span class="line"><span class="comment">#include &quot;user/user.h&quot;</span></span><br><span class="line"></span><br><span class="line">int main(int argc, char* argv[]) &#123;</span><br><span class="line"><span class="keyword">if</span> (argc != 1) &#123;</span><br><span class="line"><span class="built_in">printf</span>(<span class="string">&quot;Error&quot;</span>);</span><br><span class="line"><span class="built_in">exit</span>(-1);</span><br><span class="line">&#125;</span><br><span class="line">char content;</span><br><span class="line">//create pipe</span><br><span class="line">int pipe1[2];</span><br><span class="line">pipe(pipe1);</span><br><span class="line">//create fork</span><br><span class="line">int pid;</span><br><span class="line"><span class="keyword">if</span> (fork() == 0) &#123;</span><br><span class="line">//child process</span><br><span class="line">pid = getpid();</span><br><span class="line">//received 1 byte</span><br><span class="line"><span class="built_in">read</span>(pipe1[0], &amp;content, 1);</span><br><span class="line">close(pipe1[0]);</span><br><span class="line"><span class="built_in">printf</span>(<span class="string">&quot;%d: received ping\n&quot;</span>, pid);</span><br><span class="line">//send 1 byte</span><br><span class="line">write(pipe1[1], <span class="string">&quot;0&quot;</span>, 1);</span><br><span class="line">close(pipe1[1]);</span><br><span class="line">&#125;</span><br><span class="line"><span class="keyword">else</span> &#123;</span><br><span class="line">//parent process</span><br><span class="line">pid = getpid();</span><br><span class="line">//sent 1 byte</span><br><span class="line">write(pipe1[1], <span class="string">&quot;0&quot;</span>, 1);</span><br><span class="line">close(pipe1[1]);</span><br><span class="line"><span class="built_in">wait</span>(0);</span><br><span class="line">//receive 1 byte</span><br><span class="line"><span class="built_in">read</span>(pipe1[0], &amp;content, 1);</span><br><span class="line">close(pipe1[0]);</span><br><span class="line"><span class="built_in">printf</span>(<span class="string">&quot;%d: received pong\n&quot;</span>, pid);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="built_in">exit</span>(0);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="primes"><a href="#primes" class="headerlink" title="primes"></a>primes</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h2 id="organization-and-system（组织结构）"><a href="#organization-and-system（组织结构）" class="headerlink" title="organization and system（组织结构）"></a>organization and system（组织结构）</h2><p>可以更多的去使用exec()函数</p>
+<p><img src="/images/posts/post-405ba526/OS11.png" alt="OS11"></p>
+<p><img src="/images/posts/post-405ba526/OS12.png" alt="OS12"></p>
+<p>隔离性 isolation ：为了实现multiplexing和内存隔离</p>
+<p>没有操作系统的话，应用程序会直接跟硬件交互，即没有了中间的抽象层；应用程序&lt;—&gt;操作系统&lt;—&gt;硬件资源</p>
+<p><img src="/images/posts/post-405ba526/OS13.png" alt="OS13"></p>
+<p>Unix中的接口：抽象接口以实现强隔离性，应用程序不直接与硬件交互，而是交给一个个进程，然后进程再交由内核处理。</p>
+<p>多个程序，单个CPU，CPU会进行时分复用</p>
+<p>操作系统：exec抽象了内存、files抽象了磁盘</p>
+<p><img src="/images/posts/post-405ba526/OS14.png" alt="OS14"></p>
+<p>操作系统应该做到的几点：</p>
+<ol>
+<li><p>能够应对恶意的应用程序</p>
+</li>
+<li><p>应用程序不能打破对它的隔离（防止攻击者直接攻击，并利用内核）</p>
+</li>
+<li><p>防御性</p>
+</li>
+</ol>
+<p>在应用程序和操作系统之间竖起一道“墙”</p>
+<p>能够支持多个应用程序的OS，需支持 ：</p>
+<ol>
+<li><p>监督模式：user&#x2F;kernel mode</p>
+</li>
+<li><p>虚拟内存：page table、virtual memory</p>
+</li>
+</ol>
+<p><img src="/images/posts/post-405ba526/OS15.png" alt="OS15"></p>
+<p>user和kernel意味着不同的权限，普通权限&#x2F;特殊权限</p>
+<p>User&#x2F;Kernel&#x2F;Machine mode</p>
+<ol>
+<li>User mode</li>
+</ol>
+<p>CPU只能使用普通的权限</p>
+<ol start="2">
+<li>Kernel mode</li>
+</ol>
+<p>具有更高的权限，可以调用特殊权限指令改变硬件状态</p>
+<p>虚拟内存：</p>
+<p>页表：虚拟地址映射到物理地址（物理内存）</p>
+<p>每个进程拥有自己的页表，也就是只能访问对应的物理内存—&gt;强隔离性</p>
+<p>处理器上的页表(page table)用于讲虚拟地址映射到物理地址，每一个进程都有自己独立的页表，进程只能访问自己页表上物理内存，也就意味着每一个用户进程都有自己对于内存的独立视图(页表)，内存隔离性。</p>
+<p><img src="/images/posts/post-405ba526/OS16.png" alt="OS16"></p>
+<p>用户程序将程序执行的控制权—&gt;转移到内核，具体而言：ECALL指令(ecall )—&gt;syscall\</p>
+<p><img src="/images/posts/post-405ba526/OS17.png" alt="OS17"></p>
+<p>kernel &#x3D; trusted computing base(TCB):</p>
+<ol>
+<li><p>no bugs</p>
+</li>
+<li><p>将用户进程看作恶意的</p>
+</li>
+</ol>
+<p>什么程序应该运行在内核？</p>
+<p>用户空间&#x2F;内核空间</p>
+<p>宏内核：所有的操作系统程序都运行在内核空间（文件系统、虚拟内存、进程管理等。。。）</p>
+<p>缺点：内核中有很多代码（容易出现bug）</p>
+<p>优点：紧密的集成在一起，提供较好的性能</p>
+<p>微内核：内核空间中运行尽可能少的代码（IPC</p>
+<p>信息传递、page table、分时复用等）</p>
+<p>缺点：在user&#x2F;kernel mode之间反复横跳，存在性能开销</p>
+<p>内核如何编译：</p>
+<p><img src="/images/posts/post-405ba526/OS18.png" alt="OS18"></p>
+<p>Makefile读取XXX.c文件</p>
+<p>调用gcc编译器，生成XXX.s文件</p>
+<p>调用汇编解释器，生成XXX.o文件，汇编语言的二进制格式</p>
+<p>同时还会创建kernel.asm里面包含kernel的完整汇编语言，可以查看指令执行来定位bug</p>
+<p>所有文件makefile都会做相同的事</p>
+<h2 id="page-tables（页表、虚拟内存）"><a href="#page-tables（页表、虚拟内存）" class="headerlink" title="page tables（页表、虚拟内存）"></a>page tables（页表、虚拟内存）</h2><p>地址空间、支持虚拟内存的硬件、虚拟内存代码</p>
+<p>隔离性：</p>
+<p><img src="/images/posts/post-405ba526/OS19.png" alt="OS19"></p>
+<p><img src="/images/posts/post-405ba526/OS20.png" alt="OS20"></p>
+<p>MMU:内存管理单元不存储页表，它只负责查找页表位置然后继续虚拟地址和物理地址的转换，页表存储在内存中</p>
+<p>index：用于查找page，最大2^27bits</p>
+<p>offset：对应page中的哪个字节</p>
+<p>虚拟内存地址64bits，也就是可以存放2^64个虚拟地址，一个虚拟地址指向4KB的page</p>
+<p>RISC-V，高25位没用，只用了剩下的2^39个，大概512G</p>
+<p>物理内存可以大于单个虚拟内存地址空间</p>
+<p><img src="/images/posts/post-405ba526/OS21.png" alt="OS21"></p>
+<ol>
+<li><p>index分为三个部分（三个级别高L2，中L1，低L0），每个部分2^9bits&#x3D;512，有512个条目（PTE），每个PTE有64bits（8Bytes），所以每个部分有512个PTE*8Bytes为4096Bytes</p>
+</li>
+<li><p>指向其中一个物理地址，SATP寄存器只需要指向最高级的page目录（L2），然后L2指向L1，再然后L1指向L0，L0最后指向物理地址</p>
+</li>
+<li><p>PTE（64bits）&#x3D;PPN（44bits）+标志位Flags（10bits）+留作未来扩展（10bits）</p>
+</li>
+<li><p>注意，每一个L2页表指向的L1页表是不一样的。</p>
+</li>
+</ol>
+<p><img src="/images/posts/post-405ba526/OS22.png" alt="OS22"></p>
+<p>问题1：在这种规则中，查找一次物理地址，要访问三次内存，开销过大</p>
+<p>于是在实际中，出现了页表缓存TLB，即cache of PTE entry，用于存储访问记录，即多次访问只需要访问一次内存，用于解决问题1</p>
+<p>在RISC-V，清空TLB的指令是sfence_vma</p>
+<p>由虚拟地址索引的cache位于MMU之前</p>
+<p>由物理地址索引的cache位于MMU之后</p>
+<p><img src="/images/posts/post-405ba526/OS23.png" alt="OS23"></p>
+<ol>
+<li><p>PLIC：中断</p>
+</li>
+<li><p>CLINT：中断</p>
+</li>
+<li><p>UART：与console和显示设备交互</p>
+</li>
+<li><p>VIRTIO disk：与磁盘进行交互</p>
+</li>
+</ol>
+<p><img src="/images/posts/post-405ba526/OS24.png" alt="OS24"></p>
+<p>其中Guard page作为一个溢出位，当kernel stack一处到下一位时，即Guard page会被启动，随后触发一个panic，提醒kernel stack出错，所以Guard page不会映射到任何物理地址</p>
+<p>很多时候可以做一些设置，将虚拟地址设置为等于物理地址的映射，这样在某些转换的关键节点防止出错</p>
+<p>layout split：layout用于分割窗口，可以一边查看代码，一边测试，split显示源代码和汇编窗口</p>
+<p><img src="/images/posts/post-405ba526/OS25.png" alt="OS25"></p>
+<h2 id="RISC-V-calling-convention-and-stack-frames（响应转换和栈）"><a href="#RISC-V-calling-convention-and-stack-frames（响应转换和栈）" class="headerlink" title="RISC-V calling convention and stack frames（响应转换和栈）"></a>RISC-V calling convention and stack frames（响应转换和栈）</h2><p>C→ASM(汇编，.S文件)→Binary(obj&#x2F;.o文件)</p>
+<p>处理器是RISC-V时，表示它可以理解RISC-V指令集(ISA)</p>
+<p>不同的处理器有不同的ISA(指令集)，不同的ISA不可以兼容，x86（CISC复杂指令集），RISC-V（RISC 精简指令集）等</p>
+<p>当一个函数有超过8个参数时，就会使用内存，否则寄存器的优先级高于内存。</p>
+<p>Caller Saved寄存器：函数调用时不会保存，可能会被其他函数重写</p>
+<p>Callee Saved寄存器：函数调用时会保存</p>
+<p>栈总是向下增长，地址从高到低</p>
+<p>函数序言：</p>
+<p><img src="/images/posts/post-405ba526/OS26.png" alt="OS26"></p>
+<p>leaf函数：不调用其他函数的函数</p>
+<p>一个汇编函数的基本结构：</p>
+<ol>
+<li>function prologue函数序言：在函数执行之前，处理器或编译器生成的一系列指令或操作。这些操作通常用于设置函数执行所需的环境，</li>
+</ol>
+<ul>
+<li><p><strong>保存调用者保存的寄存器</strong>：函数需要保存调用前状态的寄存器，例如保存调用者保存的寄存器，以便在函数结束时能够恢复它们的值。</p>
+</li>
+<li><p><strong>设置栈帧</strong>：在函数开始时，需要为局部变量和临时变量分配空间。这通常通过调整栈指针（Stack Pointer，SP）来完成，将栈帧所需的空间分配出来。</p>
+</li>
+<li><p><strong>保存帧指针（Frame Pointer，FP）</strong>：有些架构在调用过程中使用帧指针（也称为基址指针，Base Pointer，BP）来寻址局部变量和参数。函数序言中可能会保存和设置帧指针，以便在函数内部能够准确访问局部变量和参数。</p>
+</li>
+<li><p><strong>清零或初始化寄存器</strong>：可能会清零或者初始化一些寄存器，确保它们的初始状态适合函数的执行需求。</p>
+</li>
+</ul>
+<ol start="2">
+<li><p>function body函数体：函数内容</p>
+</li>
+<li><p>Epllogue尾声：在函数执行的末尾指的是与函数序言相对应的部分。它主要负责清理函数执行过程中所设置的环境，并进行最终的处理，以确保函数返回到调用者时的正确状态。</p>
+</li>
+</ol>
+<p><img src="/images/posts/post-405ba526/OS27.png" alt="OS27"></p>
+<p>加减最好是16的倍数，因为RISC-V中这是为了内存对齐，有很多流处理的操作需要16字节大小的数据</p>
+<p>struct在内存是一段连续的空间，可以看作数组的存储方式，但是值是不同类型的</p>
+<p>补课程CS61C&#x2F;MitS6.004</p>
+<h2 id="Isolation-System-Call-Entry-Exit（系统调用，用户与内核之间的跳跃）"><a href="#Isolation-System-Call-Entry-Exit（系统调用，用户与内核之间的跳跃）" class="headerlink" title="Isolation &amp; System Call Entry_Exit（系统调用，用户与内核之间的跳跃）"></a>Isolation &amp; System Call Entry_Exit（系统调用，用户与内核之间的跳跃）</h2><p>trap：用户态和内核态的切换</p>
+<p>硬件：</p>
+<ol>
+<li><p>32个寄存器（包括堆栈寄存器）</p>
+</li>
+<li><p>MODE程序计数器：记录当前是用户态&#x2F;内核态</p>
+</li>
+<li><p>SATP寄存器</p>
+</li>
+<li><p>STVEC寄存器</p>
+</li>
+<li><p>MEPC寄存器：机器模式下保存出现异常的指令（program count）的地址</p>
+</li>
+<li><p>SEPC寄存器：保存出现异常的指令（program count）的地址</p>
+</li>
+<li><p>SSCRATCH</p>
+</li>
+</ol>
+<p>用户态调用内核态在返回用户态过程</p>
+<p><img src="/images/posts/post-405ba526/OS28.png" alt="OS28"></p>
+<p>让SATP寄存器指向kernel page table，直接使用maping（映射关系）</p>
+<p>csrrw交换寄存器与sscratch的内容，sscratch会存储trapframe page地址</p>
+<p>保护寄存器的目的是防止之前的数据被临时需要执行的程序覆盖</p>
+<p>trampoline page在kernel page table和user page table都有相同的映射，不同的page保持相同的映射，因为trampoline page保存当前运行的程序地址，所以它可以作为user到kernel切换使用</p>
+<p>trapframe包含当前进程的内核堆栈地址、当前CPU的hartid、usertrap函数的地址以及内核页表的地址。 uservec检索这些值，将satp切换到内核页表，并调用usertrap</p>
+<h2 id="Page-Faults（页错误）"><a href="#Page-Faults（页错误）" class="headerlink" title="Page Faults（页错误）"></a>Page Faults（页错误）</h2><p>虚拟内存</p>
+<p><img src="/images/posts/post-405ba526/OS29.png" alt="OS29"></p>
+<p>通过page fault，内核可以更新page table</p>
+<p>当出现page fault时，内核会打印出错的虚拟地址，并将其保存在STVAL寄存器中</p>
+<p><img src="/images/posts/post-405ba526/OS30.png" alt="OS30"></p>
+<p><img src="/images/posts/post-405ba526/OS31.png" alt="OS31"></p>
+<p>当一个应用程序启动时，sbrk指向stack的顶部（p- &gt;sz)，sbrk()→eager allocation立即分配</p>
+<p>lazy allocation：sbrk()不做反应，p- &gt;sz+n，等同于内核实际没分配空间，但是有申请，于是会出现：va &gt; p- &gt;sz &gt; stack，于是说明这是一个page fault 的响应</p>
+<p>zero-fill-on-demand：</p>
+<ol>
+<li><p>BSS：未被初始化的全局变量</p>
+</li>
+<li><p>Data：初始化了的全局变量</p>
+</li>
+<li><p>text：程序的指令</p>
+</li>
+</ol>
+<p><img src="/images/posts/post-405ba526/OS32.png" alt="OS32"></p>
+<p>copy-on-write fork(COW fork)：</p>
+<p>子进程共享父进程的物理内存page，而不是另外创建相同大小的物理内存</p>
+<p>为了防止子进程的更新影响到父进程，可以设置只读，需要修改时，申请pagefault</p>
+<p><img src="/images/posts/post-405ba526/OS33.png" alt="OS33"></p>
+<p>为了防止在多个子进程引用物理page，其共同维护一个计数器，每当一个虚拟地址被释放，计数器减一，当计数器为零时，才能释放物理内存</p>
+<p>Demand paging：</p>
+<p>当内存已满时，出现page fault</p>
+<ol>
+<li><p>撤回page（什么样的page可以被撤回）</p>
+</li>
+<li><p>使用新空出来的page，然后重新启动指令</p>
+</li>
+</ol>
+<p>Least Recently Used（LRU)：在内存或缓存空间不足时，确保被淘汰的数据是最近一段时间使用频率最低的。</p>
+<p>dirty page&#x2F;non-dirty page：前者是曾经被写过，后者是只被读过</p>
+<p>怎么判断dirty：其依赖于内存和存储设备之间的数据同步</p>
+<p>实现LRU：重要的两个位（PTE_D：判断是否dirty和PTE_A：判断是否被访问）</p>
+<p>Memory-mapped-files(mmap)：将文件或设备的内容直接映射到进程的虚拟内存空间中，从而可以通过内存操作（例如指针访问）来读写文件或设备</p>
+<h2 id="interrupt-中断"><a href="#interrupt-中断" class="headerlink" title="interrupt(中断)"></a>interrupt(中断)</h2><p>硬件想得到操作系统的关注</p>
+<ol>
+<li><p>保存中断之前的工作</p>
+</li>
+<li><p>处理中断</p>
+</li>
+<li><p>回复中断之前的工作</p>
+</li>
+</ol>
+<p>中断的特性：异步性、并发性</p>
+<p>每个外部设备都有自己的中断线——&gt;PLIC路由这些中断——&gt; 中断将会发给不同的CPU核进行处理</p>
+<p><img src="/images/posts/post-405ba526/OS34.png" alt="OS34"></p>
+<p>管理设备的代码称为驱动</p>
+<p>驱动代码架构(如果分为两块，top bottom):</p>
+<p><img src="/images/posts/post-405ba526/OS35.png" alt="OS35"></p>
+<p>一个驱动top和bottom是并行执行的，即可以在不同的CPU上运行，即可以通过中断而影响，为了解决这个问题，使用锁lock来确保只被一个CPU核所操作<br>bottom：下面的部分为中断处理器（中断到了CPU处理器，要CPU设置接收这个中断，于是CPU就会调用相应的中断处理器），这部分代码只处理中断</p>
+<p>top：上面的部分是用户进程，或内核其他部分调用的接口，以UART为例，有read&#x2F;write接口，用于被更高级的代码调用；其次有一些队列，top的代码会从队列中读写数据</p>
+<p>对驱动进行编程是通过memory mapping I&#x2F;O完成的</p>
+<p>以$ ls为例，设备和中断是如何运行的：</p>
+<ol>
+<li><p>$会存储在UART中，UART会产生一个中断，当字符被发送时</p>
+</li>
+<li><p>ls(用户输入的指令)，键盘连接到了UART的接收线，当键盘按下一个键，会将其对应的字符通过串口线发送到另一端的UART芯片</p>
+</li>
+<li><p>另一端的UART芯片先将数据bit合并成一个字节再产生中断</p>
+</li>
+<li><p>Interrupt handler处理来自UART的字符</p>
+</li>
+</ol>
+<p>RISC-V寄存器：</p>
+<ol>
+<li><p>SIE：有一个位(E)专门处理UART的外部中断，有一个位(S)专门处理软件中断</p>
+</li>
+<li><p>SSTATUS寄存器：有一个位专门打开或关闭所有中断</p>
+</li>
+<li><p>SIP：CPU查看实际上有什么中断</p>
+</li>
+<li><p>SVAVSE</p>
+</li>
+<li><p>STVEC</p>
+</li>
+</ol>
+<p>Console控制台背后是UART设备， 但是对于应用程序而言，这个shell程序就只是一个普通文件（操作系统向上层提供的抽象，所有的io设备都是文件）</p>
+<p>向Console输出字符时，如果发生中断，系统如何处理：</p>
+<ol start="0">
+<li><p>如果一个CPU核开启了SIE的E位处理外部中断</p>
+</li>
+<li><p>清楚SIE寄存器对应的位（阻止CPU被其他中断影响）</p>
+</li>
+<li><p>设置SEPC作为当前的程序计数器</p>
+</li>
+<li><p>将其设置位Supervisor模式</p>
+</li>
+<li><p>将程序计数器的值设置位STVEC&#x2F;STVC（用户空间&#x2F;内核空间）的值</p>
+</li>
+</ol>
+<p>键盘输入”ls”—UART产生中断—PLIC路由到CPU—触发devintr函数—发现是UART中断，调用对应的函数—输出的console给用户查看—字符被存放到buffer—等待唤醒的进程—等待的进程从buffer中将数据读出</p>
+<h2 id="multiprocessors-and-Locks（多处理器和锁）"><a href="#multiprocessors-and-Locks（多处理器和锁）" class="headerlink" title="multiprocessors and Locks（多处理器和锁）"></a>multiprocessors and Locks（多处理器和锁）</h2><p>app运行在多核CPU—&gt;内核需要处理并行的系统调用—&gt;并行访问内核中共享的数据结构—&gt;锁：协调对于共享数据的更新，确保数据一致性—&gt;限制了性能，锁使其从并行变回的串行</p>
+<p><img src="/images/posts/post-405ba526/OS36.png" alt="OS36"></p>
+<p>什么时候使用锁：<br>当出现竞态条件race condition时，即多个进程使用同一个共享数据</p>
+<p>临界区critical section</p>
+<p><img src="/images/posts/post-405ba526/OS37.png" alt="OS37"></p>
+<p>锁的优点：</p>
+<p>避免丢失更新</p>
+<p>打包多个操作，使其不可分割（原子性）</p>
+<p>维护共享数据结构的不变性</p>
+<p>锁的缺点：</p>
+<ol>
+<li><p>死锁：获取锁的方式以及顺序出现问题，导致互相请求，程序一直等待，导致死锁</p>
+</li>
+<li><p>例：acquire一个锁，进入critical section后acquire同一个锁，第二个锁会等待第一个锁的release，但第一个锁在等待第二个锁的acquire</p>
+</li>
+</ol>
+<p><img src="/images/posts/post-405ba526/OS38.png" alt="OS38"></p>
+<ol start="2">
+<li>破坏程序的模块化</li>
+</ol>
+<p>应对死锁的解决方案时造成：当存在多个锁时，对锁进行排序，所有的操作必须以相同的顺序获取锁（全局定义）<br>破坏程序的模块化：在全局定义锁的顺序时，**需要获取其他函数调用的锁的种类（不透明），丢失了程序的抽象性 **</p>
+<ol start="3">
+<li>锁与性能之间的均衡</li>
+</ol>
+<p>想要性能随CPU的数量增加而增加，需要将数据结构和锁进行拆分—&gt;而拆分是一个挑战—&gt;较大的工作量</p>
+<p>开发流程：从大锁开始拆分—&gt;测试是否适应多核（适合就够了）—&gt;不适合说明锁之间存在竞争—&gt;重构程序</p>
+<p>编写代码时，存在acquire被两个cpu访问</p>
+<p><img src="/images/posts/post-405ba526/OS39.png" alt="OS39"></p>
+<p>解决方法：</p>
+<ol>
+<li>通过硬件指令amoswap保证test-and-set操作的原子性</li>
+</ol>
+<p><img src="/images/posts/post-405ba526/OS40.png" alt="OS40"></p>
+<p>为什么不在release中直接使用store指令写入0？<br>答：store在不同实现下，可能不一定是一个原子操作，例如当cache line的大小大于一个整数时，store指令变为：加载cache line，更新cache line。(包含两个微指令)，就有可能出错。</p>
+<p>memory ordering内存排序：在代码中写明的操作顺序。虽然从程序角度来看代码按顺序执行，但硬件或编译器可能会<strong>重排序指令</strong>，从而导致与编写顺序不同的实际执行顺序。</p>
+<p><img src="/images/posts/post-405ba526/OS41.png" alt="OS41"></p>
+<p>_sync_synchronize()函数：任何在这个函数之前的load&#x2F;store指令都不能移动到其之后</p>
+<h2 id="thread-switching（线程切换）"><a href="#thread-switching（线程切换）" class="headerlink" title="thread switching（线程切换）"></a>thread switching（线程切换）</h2><p>使用多线程：  </p>
+<ol>
+<li>希望计算机能够同时执行多个任务  </li>
+<li>让程序的结构变得简单</li>
+</ol>
+<p>将程序进行拆分，然后由不同线程运行程序不同部分在不同CPU上<br><strong>线程：单个串行</strong>执行代码的单元，只占用一个CPU，并且按常规方式一个接一个地执行命令；线程还具备状态，可以通过恢复状态来恢复线程的运行（线程状态最重要的就是程序计数器PC，PC保存执行过程中的位置）</p>
+<p>线程状态：  </p>
+<ol>
+<li>PC：程序计数器，保存执行过程中的位置  </li>
+<li>REGS：保存变量的寄存器  </li>
+<li>STACK：每个线程都有属于自己的堆栈</li>
+</ol>
+<p>线程管理：</p>
+<ol>
+<li><p>并行</p>
+</li>
+<li><p>一个CPU只运行一个线程</p>
+</li>
+<li><p>一个CPU在不同线程之间切换</p>
+</li>
+</ol>
+<p>挑战：</p>
+<ol>
+<li><p>如何实现线程切换？（线程调度）</p>
+</li>
+<li><p>线程的哪些信息必须保存，保存在哪里？</p>
+</li>
+<li><p>如何处理运算密集型线程？</p>
+</li>
+</ol>
+<p>CPU控制权的切换：定时器中断—&gt;内核—&gt;内核自愿yield(出让)给CPU<br>yield：将线程由RUNNING转为RUNNABLE</p>
+<p>线程状态：  </p>
+<ol>
+<li>RUNNING  </li>
+<li>RUNNABLE  </li>
+<li>SLEEPING</li>
+</ol>
+<p><img src="/images/posts/post-405ba526/OS42.png" alt="OS42"></p>
+<p>CPU核同一时间内只能运行一个线程，不管是用户态线程、内核态线程还是调度器线程，同时一个线程也只能运行在一个CPU核上</p>
+<p><img src="/images/posts/post-405ba526/OS43.png" alt="OS43"></p>
+<p>切换线程时，swtch只需要保存被调用者保存寄存器Callee-Saved Register，另一部分由调用者保存Caller-Saved Register</p>
+<h2 id="sleep-and-wakeup（睡眠和唤醒）"><a href="#sleep-and-wakeup（睡眠和唤醒）" class="headerlink" title="sleep and wakeup（睡眠和唤醒）"></a>sleep and wakeup（睡眠和唤醒）</h2>
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          
+
+<div class="post-copyright">
+<ul>
+  <li class="post-copyright-author">
+      <strong>本文作者： </strong>CharXL
+  </li>
+  <li class="post-copyright-link">
+      <strong>本文链接：</strong>
+      <a href="https://charxl.github.io/2025/08/04/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" title="操作系统核心原理笔记">https://charxl.github.io/2025/08/04/操作系统/</a>
+  </li>
+  <li class="post-copyright-license">
+      <strong>版权声明： </strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" rel="noopener" target="_blank"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-SA</a> 许可协议。转载请注明出处！
+  </li>
+</ul>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86/" rel="tag"><i class="fa fa-tag"></i> 内存管理</a>
+              <a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" rel="tag"><i class="fa fa-tag"></i> 操作系统</a>
+              <a href="/tags/%E8%BF%9B%E7%A8%8B%E4%B8%8E%E7%BA%BF%E7%A8%8B/" rel="tag"><i class="fa fa-tag"></i> 进程与线程</a>
+              <a href="/tags/%E6%96%87%E4%BB%B6%E7%B3%BB%E7%BB%9F/" rel="tag"><i class="fa fa-tag"></i> 文件系统</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2025/08/04/%E8%AE%BE%E5%A4%87%E9%A9%B1%E5%8A%A8%E7%90%86%E8%AE%BA%E4%B8%8E%E5%BC%80%E5%8F%91/" rel="prev" title="Linux 设备驱动理论与字符设备开发基础">
+                  <i class="fa fa-angle-left"></i> Linux 设备驱动理论与字符设备开发基础
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2025/08/04/%E5%BA%94%E7%94%A8%E5%B1%82%E5%BC%80%E5%8F%91/" rel="next" title="嵌入式 Linux 应用层开发笔记（文件 I&#x2F;O、Framebuffer、输入与网络）">
+                  嵌入式 Linux 应用层开发笔记（文件 I/O、Framebuffer、输入与网络） <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-code"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">CharXL Tech Notes</span>
+  </div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">198k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">8:15</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>

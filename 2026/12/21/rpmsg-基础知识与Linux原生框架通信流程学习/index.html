@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 7.3.0">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"charxl.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":256,"display":"post","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"github","dark":"atom-one-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"flat"},"fold":{"enable":false,"height":500},"language":true},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="rpmsg知识学习 · 基础知识 · rpmsg：在Linux Kernel中，RPMsg（Remote Processor Messaging）是一种用于不同处理器之间通信的机制，通常用于多核系统中的通信，如主处理器和协处理器之间的消息传递。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="rpmsg：基础知识与Linux原生框架通信流程学习">
+<meta property="og:url" content="https://charxl.github.io/2026/12/21/rpmsg-%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86%E4%B8%8ELinux%E5%8E%9F%E7%94%9F%E6%A1%86%E6%9E%B6%E9%80%9A%E4%BF%A1%E6%B5%81%E7%A8%8B%E5%AD%A6%E4%B9%A0/index.html">
+<meta property="og:site_name" content="CharXL&#39;s Tech Notes">
+<meta property="og:description" content="rpmsg知识学习 · 基础知识 · rpmsg：在Linux Kernel中，RPMsg（Remote Processor Messaging）是一种用于不同处理器之间通信的机制，通常用于多核系统中的通信，如主处理器和协处理器之间的消息传递。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-21T11:26:07.000Z">
+<meta property="article:modified_time" content="2026-12-23T08:15:48.913Z">
+<meta property="article:author" content="CharXL">
+<meta property="article:tag" content="RPMsg">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://charxl.github.io/2026/12/21/rpmsg-%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86%E4%B8%8ELinux%E5%8E%9F%E7%94%9F%E6%A1%86%E6%9E%B6%E9%80%9A%E4%BF%A1%E6%B5%81%E7%A8%8B%E5%AD%A6%E4%B9%A0/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://charxl.github.io/2026/12/21/rpmsg-%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86%E4%B8%8ELinux%E5%8E%9F%E7%94%9F%E6%A1%86%E6%9E%B6%E9%80%9A%E4%BF%A1%E6%B5%81%E7%A8%8B%E5%AD%A6%E4%B9%A0/","path":"2026/12/21/rpmsg-基础知识与Linux原生框架通信流程学习/","title":"rpmsg：基础知识与Linux原生框架通信流程学习"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>rpmsg：基础知识与Linux原生框架通信流程学习 | CharXL's Tech Notes</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/medium-zoom/1.1.0/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
+  <script async src="https://events.vercount.one/js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.18.4/katex.min.css" integrity="sha256-GAwtd9Q019pR1mJcUKlk1P1v29ubyHlqCgFsMMSZMfs=" crossorigin="anonymous">
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">CharXL's Tech Notes</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">底层系统 / 固件 / 驱动 / 异构计算笔记</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类<span class="badge">5</span></a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档<span class="badge">49</span></a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签<span class="badge">109</span></a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+<div class="profile-header-card">
+  <a href="/" class="ph-avatar-link" aria-label="CharXL's Tech Notes">
+    <img class="ph-avatar" src="/images/avatar.jpg" alt="CharXL">
+  </a>
+  <a href="/" class="ph-title">CharXL's Tech Notes</a>
+    <p class="ph-desc">底层系统 / 固件 / 驱动 / 异构计算笔记</p>
+
+  <nav class="ph-stats" aria-label="站点统计">
+    <a class="ph-stat-item" href="/archives/">
+      <span class="ph-stat-count">49</span>
+      <span class="ph-stat-name">日志</span>
+    </a>
+    <a class="ph-stat-item" href="/categories/">
+      <span class="ph-stat-count">5</span>
+      <span class="ph-stat-name">分类</span>
+    </a>
+    <a class="ph-stat-item" href="/tags/">
+      <span class="ph-stat-count">109</span>
+      <span class="ph-stat-name">标签</span>
+    </a>
+  </nav>
+    <div class="ph-social">
+        <a class="ph-social-link" href="https://github.com/CharXL" title="GitHub" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>
+          <span>GitHub</span>
+        </a>
+    </div>
+</div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#rpmsg%E7%9F%A5%E8%AF%86%E5%AD%A6%E4%B9%A0"><span class="nav-number">1.</span> <span class="nav-text">rpmsg知识学习</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-1-%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86"><span class="nav-number">1.1.</span> <span class="nav-text">1.1. 基础知识</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#rpmsg%E6%95%B4%E4%BD%93%E9%80%9A%E4%BF%A1%E6%B5%81%E7%A8%8B%E5%88%86%E6%9E%90%EF%BC%88%E4%BB%A5STM32MP151%E4%B8%BA%E4%BE%8B%EF%BC%89"><span class="nav-number">2.</span> <span class="nav-text">rpmsg整体通信流程分析（以STM32MP151为例）</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#2-1-rpmsg%E5%90%AF%E5%8A%A8%E6%B5%81%E7%A8%8B"><span class="nav-number">2.1.</span> <span class="nav-text">2.1. rpmsg启动流程</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-2-rpmsg%E9%80%9A%E4%BF%A1%E6%B5%81%E7%A8%8B%EF%BC%88device%E5%9B%9E%E6%98%BE%EF%BC%89"><span class="nav-number">2.2.</span> <span class="nav-text">2.2. rpmsg通信流程（device回显）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-3-rpmsg%E9%80%9A%E4%BF%A1%E6%B5%81%E7%A8%8B%EF%BC%88device%E4%B8%BB%E5%8A%A8%E9%80%9A%E4%BF%A1%EF%BC%89"><span class="nav-number">2.3.</span> <span class="nav-text">2.3. rpmsg通信流程（device主动通信）</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%A1%86%E6%9E%B6%E5%AD%A6%E4%B9%A0%EF%BC%88%E4%BB%A5Linux-4-14-143%E4%B8%BA%E4%BE%8B%EF%BC%89"><span class="nav-number">3.</span> <span class="nav-text">框架学习（以Linux-4.14.143为例）</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#3-1-rpmsg%E5%AD%90%E7%B3%BB%E7%BB%9F"><span class="nav-number">3.1.</span> <span class="nav-text">3.1. rpmsg子系统</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#3-1-1-rpmsg%E9%85%8D%E7%BD%AE"><span class="nav-number">3.1.1.</span> <span class="nav-text">3.1.1. rpmsg配置</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#3-1-2-rpmsg%E5%AD%90%E7%B3%BB%E7%BB%9F%E5%88%9D%E5%A7%8B%E5%8C%96"><span class="nav-number">3.1.2.</span> <span class="nav-text">3.1.2. rpmsg子系统初始化</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-2-virtio%E5%AD%90%E7%B3%BB%E7%BB%9F"><span class="nav-number">3.2.</span> <span class="nav-text">3.2. virtio子系统</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#3-2-1-vitrio%E9%85%8D%E7%BD%AE"><span class="nav-number">3.2.1.</span> <span class="nav-text">3.2.1. vitrio配置</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-3-remoteproc%E5%AD%90%E7%B3%BB%E7%BB%9F"><span class="nav-number">3.3.</span> <span class="nav-text">3.3. remoteproc子系统</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#3-3-1-remoteproc%E9%85%8D%E7%BD%AE"><span class="nav-number">3.3.1.</span> <span class="nav-text">3.3.1. remoteproc配置</span></a></li></ol></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%82%E8%80%83%E6%96%87%E6%A1%A3"><span class="nav-number">4.</span> <span class="nav-text">参考文档</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="CharXL"
+      src="/images/avatar.jpg">
+  <p class="site-author-name" itemprop="name">CharXL</p>
+  <div class="site-description" itemprop="description">个人技术学习笔记与系统架构沉淀</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">49</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+        <span class="site-state-item-count">5</span>
+        <span class="site-state-item-name">分类</span>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">109</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/CharXL" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;CharXL" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://charxl.github.io/2026/12/21/rpmsg-%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86%E4%B8%8ELinux%E5%8E%9F%E7%94%9F%E6%A1%86%E6%9E%B6%E9%80%9A%E4%BF%A1%E6%B5%81%E7%A8%8B%E5%AD%A6%E4%B9%A0/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.jpg">
+      <meta itemprop="name" content="CharXL">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="CharXL's Tech Notes">
+      <meta itemprop="description" content="个人技术学习笔记与系统架构沉淀">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="rpmsg：基础知识与Linux原生框架通信流程学习 | CharXL's Tech Notes">
+      <meta itemprop="description" content="rpmsg知识学习 · 基础知识 · rpmsg：在Linux Kernel中，RPMsg（Remote Processor Messaging）是一种用于不同处理器之间通信的机制，通常用于多核系统中的通信，如主处理器和协处理器之间的消息传递。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          rpmsg：基础知识与Linux原生框架通信流程学习
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-21 19:26:07" itemprop="dateCreated datePublished" datetime="2026-12-21T19:26:07+08:00">2026-12-21</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar-check"></i>
+      </span>
+      <span class="post-meta-item-text">更新于</span>
+      <time title="修改时间：2026-12-23 16:15:48" itemprop="dateModified" datetime="2026-12-23T16:15:48+08:00">2026-12-23</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/%E6%80%BB%E7%BA%BF%E4%B8%8E%E6%A0%B8%E9%97%B4%E9%80%9A%E4%BF%A1/" itemprop="url" rel="index"><span itemprop="name">总线与核间通信</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>15k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>37 分钟</span>
+    </span>
+</div>
+
+            <div class="post-description">rpmsg知识学习 · 基础知识 · rpmsg：在Linux Kernel中，RPMsg（Remote Processor Messaging）是一种用于不同处理器之间通信的机制，通常用于多核系统中的通信，如主处理器和协处理器之间的消息传递。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h2 id="rpmsg知识学习"><a href="#rpmsg知识学习" class="headerlink" title="rpmsg知识学习"></a>rpmsg知识学习</h2><h3 id="1-1-基础知识"><a href="#1-1-基础知识" class="headerlink" title="1.1. 基础知识"></a>1.1. 基础知识</h3><p><strong>rpmsg：</strong>在Linux Kernel中，RPMsg（Remote Processor Messaging）是一种用于不同处理器之间通信的机制，通常用于多核系统中的通信，如主处理器和协处理器之间的消息传递。</p>
+<p><strong>AMP</strong>(非对称多处理)：采用在不同的处理核上运行不同的软件环境并执行各自的代码程序，各核心之间通力合作实现处理器性能的提升。在AMP系统中，所谓的主处理器通常是指最先启动且主要负责管理其他CPU以及这些CPU上软件环境的CPU处理器。而远程处理器简单的讲就是指被主核所支配的CPU。主软件环境通常需要进行远程核心的管理以及任务调度，在需要进行计算任务分配时，将选择性地驱动远程内核上的远程软件环境，并交代任务信息。</p>
+<p><strong>OpenAMP</strong>(开源的非对称多处理框架)：OpenAMP框架提供了非对称多处理系统软件开发所需的软件组件。OpenAMP框架是一种软件框架，这种软件框架能够为非对称多处理(AMP)系统开发人员提供三大重要组件：</p>
+<ul>
+<li>RPMsg：该组件是RPMsg组件的实现基础，在使用Remoteproc和RPMsg进行核间通信时使用到了这个概念。</li>
+<li>Remoteproc：该组件用于主机上，实现对远程处理器及其相关软件环境进行生命周期管理(LCM)，就是能够对远程处理器实现启动和关闭、加载远程处理器运用程序到内存适合位置，并完成virtio和RPMsg设备的注册等。</li>
+<li>VirtIO：实现多核处理器IPC通信的通道，核心是基于共享内存的环形缓冲区——vring。</li>
+</ul>
+<p>OpenAMP框架可以被用在、或者裸机环境下，通过和组件实现不同软件环境之间的通讯。嵌入式多核框架同样可以作为独立库使用。允许主处理器RTOS或者裸机软件环境中的程序对远程处理器进行生命周期管理并且使用与远程处理器进行通信。</p>
+<p>Linux 主核（Master Core）与 OpenAMP 框架的副核（Remote Core）之间的通信架构和流程图：</p>
+<h2 id="rpmsg整体通信流程分析（以STM32MP151为例）"><a href="#rpmsg整体通信流程分析（以STM32MP151为例）" class="headerlink" title="rpmsg整体通信流程分析（以STM32MP151为例）"></a>rpmsg整体通信流程分析（以STM32MP151为例）</h2><ul>
+<li>在stm32mp151.dtsi中找到m4_rproc</li>
+</ul>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">m4_rproc: m4@10000000 &#123;</span><br><span class="line">        compatible = &quot;st,stm32mp1-m4&quot;;//记住这个对应的名称</span><br><span class="line">        reg = &lt;0x10000000 0x40000&gt;,</span><br><span class="line">              &lt;0x30000000 0x40000&gt;,</span><br><span class="line">              &lt;0x38000000 0x10000&gt;;</span><br><span class="line">        resets = &lt;&amp;rcc MCU_R&gt;;</span><br><span class="line">        st,syscfg-holdboot = &lt;&amp;rcc 0x10C 0x1&gt;;</span><br><span class="line">        st,syscfg-tz = &lt;&amp;rcc 0x000 0x1&gt;;</span><br><span class="line">        st,syscfg-pdds = &lt;&amp;pwr_mcu 0x0 0x1&gt;;</span><br><span class="line">        status = &quot;disabled&quot;;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>drivers&#x2F;remoteproc&#x2F; 目录下，找到 stm32_rproc.c 这个文件，找到stm32_rproc_probe进行分析</li>
+</ul>
+<h3 id="2-1-rpmsg启动流程"><a href="#2-1-rpmsg启动流程" class="headerlink" title="2.1. rpmsg启动流程"></a>2.1. rpmsg启动流程</h3><p><strong>host remoteproc</strong></p>
+<ol>
+<li>device的rsc_table会存放在device的.resource_table的elf段中，编译到firmware.elf</li>
+<li>烧录时会拷贝到flash</li>
+<li>通过sysfs启动时：echo start &gt; &#x2F;sys&#x2F;class&#x2F;…&#x2F;…&#x2F;state，remoteproc会将固件加载到dram</li>
+<li>设备树中启动remoteproc的probe函数，probe会启动auto_boot函数</li>
+<li>auto_boot函数会层层调用到rproc_fw_boot-&gt;rproc_handle_resources函数，rproc_handle_resources读取并解释dram中的rsc_table</li>
+<li>随后rporc_handle_vdev使用rproc_vdev_do_start启动device core(将各个段加到运行地址)，然后准备vring缓冲区</li>
+<li>remoteproc调用rproc_add_virtio_dev用于创建virtio设备，执行权转交到virtio</li>
+</ol>
+<p><strong>host virtio</strong></p>
+<ol>
+<li>virtio执行rproc_add_virtio_dev执行register_virtio_device，将virtio_device注册到总线上，并进行匹配是否有对应的driver</li>
+</ol>
+<p><strong>host rpmsg</strong></p>
+<ol>
+<li>在模块加载阶段时，rpmsg会执行rpmsg_init，然后调用virtio层的接口，执行register_virtio_driver，将virtio_driver注册到总线上</li>
+</ol>
+<p><strong>host virtio</strong></p>
+<ol>
+<li>如果匹配成功，则会调用rpmsg_probe函数，创建用于同device收发信息的通道，同时定义__rpmsg_create_ept，其中包含rpmsg_ns_cb但不会执行，同时把执行权给到rpmsg</li>
+<li>virtio kick一下（设置mailbox中断），用于告知device，virtio的通道准备好了</li>
+</ol>
+<p><strong>host rpmsg</strong></p>
+<ol>
+<li>rpmsg_ns_cb会等待device触发rpmsg_ns_cb然后再继续执行</li>
+</ol>
+<p><strong>device</strong></p>
+<ol>
+<li>device被remoteproc启动后，会设置硬件、系统时钟、openAMP、Mailbox等</li>
+<li>rproc_virtio_create_vdev根据rsc_table获取端点信息并创建virtio_device，然后调用rproc_virtio_get_status等待device的kick信息</li>
+<li>中断触发后，清空中断状态后创建用于跟host收发信息的vring_rsc，并准备好环境</li>
+<li>先后调用OPENAMP_create_endpoint和rpmsg_create_ept后会触发host的rpmsg_ns_cb</li>
+<li>然后进入主循环while(1): OPENAMP_check_for_message()，VIRT_UART_Transmit()，等待中断触发，去内存读取host发送的消息</li>
+</ol>
+<p><strong>host rpmsg</strong></p>
+<ol>
+<li>触发rpmsg_ns_cb后rpmsg会执行，调用rpmsg_create_channel和rpmsg_register_device创建rpmsgr_device并注册到总线，并进行匹配是否有对应的driver</li>
+<li>rpmsg_char_init（用户自定义）会自动执行，调用register_rpmsg_driver创建rpmsgr_driver并注册到总线上</li>
+<li>匹配成功后调用rpmsg_chrdev_probe函数，rpmsg_create_ept会创建host与device的端点通道，然后使用device_add将字符设备添加&#x2F;dev</li>
+</ol>
+<p><strong>userspace</strong></p>
+<ol>
+<li>第11步和15步完成后，用户可对host侧&#x2F;dev&#x2F;rpmsgX设备进行读写操作</li>
+</ol>
+<h3 id="2-2-rpmsg通信流程（device回显）"><a href="#2-2-rpmsg通信流程（device回显）" class="headerlink" title="2.2. rpmsg通信流程（device回显）"></a>2.2. rpmsg通信流程（device回显）</h3><p><strong>userspace</strong></p>
+<ol>
+<li>用户对host侧&#x2F;dev&#x2F;rpmsgX设备进行读操作</li>
+</ol>
+<p><strong>host rpmsg</strong></p>
+<ol>
+<li>write 系统调用触发rpmsg_char 驱动中的rpmsg_eptdev_write_iter，随后rpmsg_eptdev_write_iter调用rpmsg_send</li>
+<li>rpmsg_send会调用virtio的接口rpmsg_send_offchannel_raw，从vring中获取可用缓冲区rpmsg_get_tx_buffer</li>
+<li>然后调用 virtqueue_add_outbuf 将包含用户数据的缓冲区添加到 virtqueue 中</li>
+<li>数据被放入队列后，内核调用 virtqueue_kick 来通知 device</li>
+<li>kick 操作最终会落实为对硬件寄存器的写操作，通过 virtio_mmio.c 的 writel 函数向 VIRTIO_MMIO_QUEUE_NOTIFY 寄存器写入，从而触发一个到 Device 侧的硬件中断</li>
+</ol>
+<p><strong>device</strong></p>
+<ol>
+<li>host 的 kick 触发了 device 侧的硬件中断，由 HAL_IPCC_RX_IRQHandler (STM32 IPCC 中断处理函数) 捕获。</li>
+<li>中断处理函数调用 stm32_ipcc_rx_callback，通知 OpenAMP 框架有事件发生</li>
+<li>OpenAMP 的主循环中的 OPENAMP_check_for_message 检测到通知，并调用 rpmsg_virtio_rx_callback 来处理接收,通过rpmsg_virtio_get_rx_buffer 和 virtqueue_get_buf 从 vring中取出 Host 发送过来的数据缓冲区</li>
+<li>接收到的数据通过回调函数（如图中的 VIRT_UART_RxCpltCallback）被递交给上层应用逻辑,执行“回显”操作：它直接调用 rpmsg_send 将刚刚收到的数据原封不动地发回</li>
+<li>回显数据的发送流程与 Host 类似：rpmsg_send -&gt; rpmsg_virtio_send_offchannel_raw -&gt; virtqueue_add_buffer 将数据放入发送队列</li>
+<li>最后调用 virtqueue_kick，通过写硬件 Mailbox 寄存器的方式，触发一个到 Host 侧的硬件中断</li>
+</ol>
+<p><strong>host virtio</strong></p>
+<ol>
+<li>device 的 kick 触发了 Host 侧的中断，由 virtio 驱动的顶层中断处理函数 vp_interrupt 捕获</li>
+<li>中断处理函数检查 VIRTIO_INTERRUPT_STATUS 状态，并调用 vring_interrupt 来处理 vring 相关的事件</li>
+<li>vring_interrupt 会执行 virtqueue 预先注册好的回调函数 vq-&gt;callback(vq)，rpmsg_recv_done (rpmsg_input_cb_t)。它负责从 vring 中取出 Device 发回的数据。</li>
+</ol>
+<p><strong>host rpmsg</strong></p>
+<ol>
+<li>rpmsg_recv_done 将数据向更上层的 rpmsg_char 驱动传递， 调用其注册的回调 rpmsg_eptdev_read_iter，使用copy_to_iter将接收到的数据放入 rpmsg_char 驱动的内部缓冲区</li>
+</ol>
+<p><strong>userspace</strong></p>
+<ol>
+<li>用户进程被唤醒后，其 read(fd, …) 调用从阻塞中返回</li>
+</ol>
+<h3 id="2-3-rpmsg通信流程（device主动通信）"><a href="#2-3-rpmsg通信流程（device主动通信）" class="headerlink" title="2.3. rpmsg通信流程（device主动通信）"></a>2.3. rpmsg通信流程（device主动通信）</h3><h2 id="框架学习（以Linux-4-14-143为例）"><a href="#框架学习（以Linux-4-14-143为例）" class="headerlink" title="框架学习（以Linux-4.14.143为例）"></a>框架学习（以Linux-4.14.143为例）</h2><h3 id="3-1-rpmsg子系统"><a href="#3-1-rpmsg子系统" class="headerlink" title="3.1. rpmsg子系统"></a>3.1. rpmsg子系统</h3><p>rpmsg框架位于virtio上层，rpmsg总线是一种基于virtio的消息总线。</p>
+<p>rpmsg子系统包含如下部分：</p>
+<ul>
+<li><p>rpmsg核心提供rpmsg_bus总线，以及rpmsg驱动和设备注册注销接口。</p>
+</li>
+<li><p>rpmsg通道提供主处理器和远程处理器之间的通信通道。这些通道通过文本名称和本地（源）及远程（目的）地址来标识。（注：这个地址一个 u32 整数，不是指针或内存地址），<strong>信道建立流程</strong>如下：</p>
+<ul>
+<li><strong>主处理器读取资源表</strong>：主处理器的remoteproc读取远程处理器固件中的资源表（rsc_table），学习并记录服务为B，地址为addrB_1，存放在主处理器的rpmsg_device（仅在启动时发生一次）</li>
+<li><strong>主处理器创建通信端点：</strong>若主处理器的客户端驱动（rpmsg_chrdev）想要与B通信，调用rpmsg_create_ept() 函数来创建它自己的通信端点。主处理器自动（remoteproc会创建rpmsg_device，rpmsg bus会遍历）匹配，然后调用probe函数将参数传给驱动（rpmsg_chrdev）<br>调用时提供rpmsg_channel_info：name&#x3D;B，scr(源地址)&#x3D;系统随机分配addrA_1，dst(目的地址)&#x3D;addrB_1</li>
+<li><strong>组合完整通信路径：</strong>RPMsg core在创建端点时，会把动态源地址和从 rpmsg_device 中得知的静态目标地址组合在一起，形成完整的 rpmsg_endpoint 结构体（endpoint 就代表了一条完整、可用的通信路径）</li>
+<li><strong>传递句柄进行通信：</strong>驱动程序想发送数据时，只需要调用 rpmsg_send(ept, …)，把数据和这个 endpoint 句柄传给 RPMsg core即可。</li>
+</ul>
+</li>
+<li><p>rpmsg端点每个端点都有一个唯一的源地址和相关联的回调函数。当应用程序创建一个端点时，所有目标地址等于端点本地地址的传入消息都会被路由到该回调函数。</p>
+</li>
+<li><p>remoteproc允许不同平台或架构控制远程处理器，同时抽象出硬件差异，为支持 RPMsg 协议的远程处理器添加virtio设备。</p>
+</li>
+</ul>
+<h4 id="3-1-1-rpmsg配置"><a href="#3-1-1-rpmsg配置" class="headerlink" title="3.1.1. rpmsg配置"></a>3.1.1. rpmsg配置</h4><h5 id="rpmsg子系统配置"><a href="#rpmsg子系统配置" class="headerlink" title="rpmsg子系统配置"></a>rpmsg子系统配置</h5><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">Device Drivers</span><br><span class="line">　　Rpmsg drivers</span><br><span class="line">　　　　Virtio RPMSG bus driver</span><br><span class="line">　　　　RPMSG tty driver</span><br></pre></td></tr></table></figure>
+
+<h5 id="rpmsg子系统相关文件"><a href="#rpmsg子系统相关文件" class="headerlink" title="rpmsg子系统相关文件"></a>rpmsg子系统相关文件</h5><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">drivers/rpmsg/</span><br><span class="line">├── rpmsg_core.c--rpmsg子系统初始化、设备驱动注册注销函数、消息收发函数。</span><br><span class="line">├── rpmsg_char.c--创建/dev/rpmsg_chrdevX设备。</span><br><span class="line">└── virtio_rpmsg_bus.c--基于virtio总线的消息处理。</span><br></pre></td></tr></table></figure>
+
+<h5 id="rpmsg-API和数据结构"><a href="#rpmsg-API和数据结构" class="headerlink" title="rpmsg API和数据结构"></a>rpmsg API和数据结构</h5><p>struct rpmsg_channel_info提供了有关 rpmsg 通道的信息，例如通道的源地址、目标地址、通道名称。它用于在 rpmsg 设备之间建立和识别通信通道。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">struct rpmsg_channel_info &#123;</span><br><span class="line">        char name[RPMSG_NAME_SIZE];</span><br><span class="line">        u32 src;</span><br><span class="line">        u32 dst;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>struct rpmsg_endpoint代表一个 rpmsg 端点，即通信的一端。它可能包含端点的标识符、端点名称、发送和接收缓冲区、以及与特定 rpmsg 设备相关联的指针等。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">struct rpmsg_endpoint &#123;</span><br><span class="line">        struct rpmsg_device *rpdev;</span><br><span class="line">        struct kref refcount;</span><br><span class="line">        rpmsg_rx_cb_t cb;</span><br><span class="line">        struct mutex cb_lock;</span><br><span class="line">        u32 addr;</span><br><span class="line">        void *priv;</span><br><span class="line"></span><br><span class="line">        const struct rpmsg_endpoint_ops *ops;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>struct rpmsg_device代表一个 rpmsg 设备，它是一个物理或虚拟的设备，用于 rpmsg 通信。它可能包含设备名称、设备编号、端点列表、以及与 rpmsg 通道相关的信息。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">struct rpmsg_device &#123;</span><br><span class="line">        struct device dev;</span><br><span class="line">        struct rpmsg_device_id id;</span><br><span class="line">        char *driver_override;</span><br><span class="line">        u32 src;</span><br><span class="line">        u32 dst;</span><br><span class="line">        struct rpmsg_endpoint *ept;</span><br><span class="line">        bool announce;</span><br><span class="line"></span><br><span class="line">        const struct rpmsg_device_ops *ops;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>struct rpmsg_driver定义了 rpmsg 驱动程序的特定操作：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">struct rpmsg_driver &#123;</span><br><span class="line">        struct device_driver drv;</span><br><span class="line">        const struct rpmsg_device_id *id_table;</span><br><span class="line">        int (*probe)(struct rpmsg_device *dev);</span><br><span class="line">        void (*remove)(struct rpmsg_device *dev);</span><br><span class="line">        int (*callback)(struct rpmsg_device *, void *, int, void *, u32);</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>驱动和设备的注册注销函数：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">int register_rpmsg_device(struct rpmsg_device *dev);</span><br><span class="line">void unregister_rpmsg_device(struct rpmsg_device *dev);</span><br><span class="line">int __register_rpmsg_driver(struct rpmsg_driver *drv, struct module *owner);</span><br><span class="line">void unregister_rpmsg_driver(struct rpmsg_driver *drv);</span><br><span class="line">void rpmsg_destroy_ept(struct rpmsg_endpoint *);</span><br></pre></td></tr></table></figure>
+
+<p>rpmsg通道创建销毁和消息收发：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">void rpmsg_destroy_ept(struct rpmsg_endpoint *);//创建和销毁用户传输rpmsg的endpoint。</span><br><span class="line">struct rpmsg_endpoint *rpmsg_create_ept(struct rpmsg_device *,</span><br><span class="line">                    rpmsg_rx_cb_t cb, void *priv,</span><br><span class="line">                    struct rpmsg_channel_info chinfo);</span><br><span class="line"></span><br><span class="line">int rpmsg_send(struct rpmsg_endpoint *ept, void *data, int len);</span><br><span class="line">int rpmsg_sendto(struct rpmsg_endpoint *ept, void *data, int len, u32 dst);</span><br><span class="line">int rpmsg_send_offchannel(struct rpmsg_endpoint *ept, u32 src, u32 dst,</span><br><span class="line">              void *data, int len);</span><br><span class="line"></span><br><span class="line">int rpmsg_trysend(struct rpmsg_endpoint *ept, void *data, int len);</span><br><span class="line">int rpmsg_trysendto(struct rpmsg_endpoint *ept, void *data, int len, u32 dst);</span><br><span class="line">int rpmsg_trysend_offchannel(struct rpmsg_endpoint *ept, u32 src, u32 dst,</span><br><span class="line">                 void *data, int len);</span><br><span class="line"></span><br><span class="line">__poll_t rpmsg_poll(struct rpmsg_endpoint *ept, struct file *filp,</span><br><span class="line">            poll_table *wait);</span><br></pre></td></tr></table></figure>
+
+<h4 id="3-1-2-rpmsg子系统初始化"><a href="#3-1-2-rpmsg子系统初始化" class="headerlink" title="3.1.2. rpmsg子系统初始化"></a>3.1.2. rpmsg子系统初始化</h4><h3 id="3-2-virtio子系统"><a href="#3-2-virtio子系统" class="headerlink" title="3.2. virtio子系统"></a>3.2. virtio子系统</h3><p>Virtio提供了一种标准化的设备接口，使得虚拟机（guest）可以在不同的虚拟化平台上使用相同的驱动程序，而不受底层硬件或虚拟化技术的限制。</p>
+<p>Virtio设计了高效的数据交换机制，如使用虚拟队列（virtqueues）进行数据传输，减少了虚拟化环境中的性能开销。</p>
+<p>Virtio是一种前后端架构，包括前端驱动（主处理器上）、后端设备（远程处理器上）、传输协议（vring）。</p>
+<p>virtio子系统包括如下部分：</p>
+<ul>
+<li><p><strong>virtio frontend driver</strong>：虚拟机内部的 virtio模拟设备对应的驱动。作用为接收用户态的请求，然后按照传输协议对请求进行封装，再写I&#x2F;O操作，发送通知到QEMU后端设备。基于virtio的前端驱动包括：</p>
+<ul>
+<li>virtio-blk:这是一个虚拟块设备，用于提供对虚拟硬盘的访问。它允许虚拟机或容器访问存储卷，就像访问物理硬盘一样。</li>
+<li>virtio-net:虚拟网络设备，提供对虚拟网络接口的访问。它允许虚拟机或容器连接到虚拟网络并与其他设备通信。</li>
+<li>virtio-psci:Power State Coordination Interface (PSCI) 是一种用于管理 CPU 电源状态的接口，包括 CPU 的启动、停止和电源状态转换。</li>
+<li>virtio-balloon:这个设备用于动态调整虚拟机的内存大小。它允许虚拟机根据需要“膨胀”或“收缩”，从而更有效地使用主机的内存资源。</li>
+<li>virtio-scsi:虚拟 SCSI 设备，提供对 SCSI 存储设备的虚拟化访问。它允许虚拟机使用 SCSI 协议与存储设备通信。</li>
+<li>virtio-rpmsg:这是 virtio 远程处理器消息传递设备，用于在异构多处理器系统中实现不同处理器核心之间的通信。它基于 virtio 框架，使用共享内存和 virtqueues 进行高效的消息交换。</li>
+</ul>
+</li>
+<li><p><strong>virtio core：</strong>负责virtio_bus总线、驱动和设备的注册注销等。</p>
+</li>
+<li><p><strong>virtio ring：</strong>负责virtio queue维护，使用virtio队列（virtio queue，virtqueue）完成。设备有若干个队列，每个队列处理不同的数据传输（如virtio-balloon包含ivq、dvq、svq三个）。virtqueue通过vring实现。Vring是虚拟机和QEMU之间共享的一段环形缓冲区，QEMU和前端设备都可以从vring中读取数据和放入数据。</p>
+</li>
+<li><p><strong>virtio backend device</strong>：在QEMU&#x2F;远程处理器中创建，用来接收前端驱动发送的I&#x2F;O请求。</p>
+</li>
+</ul>
+<p>VirtIO 通信模型可以分为两个主要阶段：初始化阶段（“握手建连”） 和 数据交换阶段（“收发数据”），<strong>virtio通信流程：</strong></p>
+<p>第一阶段<strong>初始化</strong>：</p>
+<ul>
+<li><p><strong>主处理器定义virtio_driver：</strong>virtio前端驱动定义一个virtio_driver，描述自己能处理哪种设备驱动和匹配成功后调用的函数（probe）等</p>
+</li>
+<li><p><strong>主处理器注册到virtio总线</strong>：调用register_virtio_driver把自己注册到virtio core(virtio_bus)总线上</p>
+</li>
+<li><p><strong>远程处理器启动：</strong>底层的传输驱动（remoteproc）扫描总线&#x2F;解析设备树 (DTS) 时，加载远程处理器固件并启动，然后从远程处理器中找到并解析rsc_table</p>
+</li>
+<li><p><strong>主处理器创建virtio_device</strong>：remoteproc发现了一个硬件设备并在 Linux 内核中创建并注册一个 struct virtio_device 实例到 VirtIO 总线 (virtio_bus) 上。</p>
+</li>
+<li><p><strong>主处理器总线检查是否匹配</strong>：VirtIO core总线发现有新driver和device后立即进行匹配，检查 virtio_device 的设备类型 ID 是否与 virtio_driver 的 id_table 相匹配，检查 virtio_device 的设备类型 ID 是否与 virtio_driver 的 id_table 相匹配</p>
+</li>
+<li><p><strong>主处理器调用 probe 函数：</strong>匹配成功，总线就会调用该驱动的 probe 函数：virtnet_probe(struct virtio_device *vdev)。参数 vdev 是指向那个匹配上的 virtio_device 的指针。</p>
+<ul>
+<li>特性协商：驱动通过 virtio_has_feature(vdev, …) 检查设备支持哪些功能特性</li>
+<li>查找队列：驱动需要找到用于通信的 virtqueue。它会调用vdev-&gt;config-&gt;find_vqs(…) 的函数</li>
+<li>回调函数注册：驱动会为需要接收中断通知的 <code>virtqueue</code> 注册一个回调函数。当设备处理完数据时，会通过中断触发这个回调。</li>
+</ul>
+</li>
+<li><p>第二阶段<strong>数据交换</strong>：</p>
+</li>
+<li><p>发送数据：</p>
+<ul>
+<li><strong>获取可用缓冲区</strong>：需要从 virtqueue 的“可用环” (avail ring) 中获取一个或多个空的描述符（struct vring_desc）。每个描述符指向一块可以用来存放数据的共享内存区域。</li>
+<li><strong>填充数据：</strong>driver将网络包的数据拷贝到描述符所指向的共享内存中。</li>
+<li><strong>通知设备：</strong>driver更新“可用环”的索引，表明有一个新的描述符已经准备好了。然后，驱动调用 virtqueue_kick(vq) 函数。这个函数会踢 (kick)一下设备<br>方式：通常是通过向设备的某个 MMIO 寄存器写入值，或通过 Mailbox 发送一个中断。</li>
+<li><strong>设备处理</strong>：设备（virtio_device）收到通知后，从“可用环”中找到那个描述符，读取其指向的共享内存中的数据，并进行处理</li>
+<li><strong>设备反馈</strong>：设备处理完毕后，会将这个描述符放回 virtqueue 的“已用环” (used ring) 中。然后，设备向驱动发送一个中断，通知驱动处理完了</li>
+<li><strong>设备回收</strong>：驱动的中断处理程序被触发（即初始化时注册的回调函数）。驱动调用 virtqueue_get_buf() ，检查“已用环”，找到设备处理完的那些描述符，并将它们标记为空闲，以便下次发送时可以重新使用。</li>
+</ul>
+</li>
+<li><p>接收数据：</p>
+</li>
+<li><p>接收数据的流程与发送类似，只是角色互换</p>
+</li>
+</ul>
+<h4 id="3-2-1-vitrio配置"><a href="#3-2-1-vitrio配置" class="headerlink" title="3.2.1. vitrio配置"></a>3.2.1. vitrio配置</h4><h5 id="rpmsg子系统配置-1"><a href="#rpmsg子系统配置-1" class="headerlink" title="rpmsg子系统配置"></a>rpmsg子系统配置</h5><ul>
+<li>当使能remoteproc、rpmsg_virtio时， virtio功能会被打开。同时还可以配置如下驱动：</li>
+<li></li>
+</ul>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">Device Drivers</span><br><span class="line">　　Virtio drivers</span><br><span class="line">　　　　Virtio balloon driver</span><br><span class="line">　　　　Virtio input driver</span><br><span class="line">　　　　Platform bus driver for memory mapped virtio devices</span><br><span class="line">　　　　　　Memory mapped virtio devices parameter parsing</span><br></pre></td></tr></table></figure>
+
+<h5 id="rpmsg子系统相关文件-1"><a href="#rpmsg子系统相关文件-1" class="headerlink" title="rpmsg子系统相关文件"></a>rpmsg子系统相关文件</h5><ul>
+<li>virtio子系统提供了：</li>
+<li>子系统初始化，设备和驱动管理API接口。</li>
+<li>virtqueue管理API。</li>
+<li>以及一系列预定义驱动：virtio balloon、virtio input、virtio mmio。</li>
+</ul>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">drivers/virtio/</span><br><span class="line">├── virtio.c--virtio子系统初始化，以及驱动和设备注册注销接口等。</span><br><span class="line">└── virtio_ring.c--virtqueue管理API。</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li></li>
+<li></li>
+</ul>
+<h5 id="rpmsg-API和数据结构-1"><a href="#rpmsg-API和数据结构-1" class="headerlink" title="rpmsg API和数据结构"></a>rpmsg API和数据结构</h5><ul>
+<li><code>virtqueue</code>（虚拟队列）是Virtio中用于实现设备驱动程序和虚拟设备之间的数据交换的核心数据结构。</li>
+<li></li>
+</ul>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">struct virtqueue &#123;</span><br><span class="line">        struct list_head list;</span><br><span class="line">        void (*callback)(struct virtqueue *vq);</span><br><span class="line">        const char *name;</span><br><span class="line">        struct virtio_device *vdev;</span><br><span class="line">        unsigned int index;</span><br><span class="line">        unsigned int num_free;</span><br><span class="line">        void *priv;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li></li>
+<li></li>
+<li><code>struct virtio_driver</code>定义了Virtio驱动程序的属性和操作函数：</li>
+<li></li>
+</ul>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">struct virtio_driver &#123;</span><br><span class="line">    struct device_driver driver;</span><br><span class="line">    const struct virtio_device_id *id_table;--驱动程序支持的设备ID列表。</span><br><span class="line">    const unsigned int *feature_table;--驱动程序支持的特性列表。</span><br><span class="line">    unsigned int feature_table_size;--特性表的大小。</span><br><span class="line">    const unsigned int *feature_table_legacy;</span><br><span class="line">    unsigned int feature_table_size_legacy;</span><br><span class="line">    int (*validate)(struct virtio_device *dev);--用于验证设备特性的回调函数。</span><br><span class="line">    int (*probe)(struct virtio_device *dev);--当驱动程序发现设备时被调用的函数。</span><br><span class="line">    void (*scan)(struct virtio_device *dev);</span><br><span class="line">    void (*remove)(struct virtio_device *dev);--当设备被移除时被调用的函数。</span><br><span class="line">    void (*config_changed)(struct virtio_device *dev);--当设备的配置发生变化时被调用的函数。</span><br><span class="line">#ifdef CONFIG_PM</span><br><span class="line">    int (*freeze)(struct virtio_device *dev);</span><br><span class="line">    int (*restore)(struct virtio_device *dev);</span><br><span class="line">#endif</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>注册和注销virtio驱动：</li>
+</ul>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">int register_virtio_driver(struct virtio_driver *drv);</span><br><span class="line">void unregister_virtio_driver(struct virtio_driver *drv);</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>virtio_device</code>表示一个Virtio设备，包含设备的状态、特性和配置。</li>
+</ul>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">struct virtio_device &#123;</span><br><span class="line">    int index;</span><br><span class="line">    bool failed;</span><br><span class="line">    bool config_enabled;</span><br><span class="line">    bool config_change_pending;</span><br><span class="line">    spinlock_t config_lock;</span><br><span class="line">    struct device dev;</span><br><span class="line">    struct virtio_device_id id;--设备的Virtio ID。</span><br><span class="line">    const struct virtio_config_ops *config;--指向设备的配置结构。</span><br><span class="line">    const struct vringh_config_ops *vringh_config;</span><br><span class="line">    struct list_head vqs;--包含设备所有虚拟队列的列表。</span><br><span class="line">    u64 features;</span><br><span class="line">    void *priv;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>注册或注销virtio设备：</li>
+</ul>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">int register_virtio_device(struct virtio_device *dev);</span><br><span class="line">void unregister_virtio_device(struct virtio_device *dev);</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-3-remoteproc子系统"><a href="#3-3-remoteproc子系统" class="headerlink" title="3.3. remoteproc子系统"></a>3.3. remoteproc子系统</h3><ul>
+<li><p>remoteproc 框架允许不同的平台&#x2F;架构控制（打开电源、加载固件、关闭电源）这些远程处理器，同时抽象硬件差异，因此不需要复制整个驱动程序。此外，该框架还为支持此类通信的远程处理器添加了 rpmsg virtio 设备。这样，特定于平台的 remoteproc 驱动程序只需要提供一些低级处理程序，然后所有 rpmsg 驱动程序就会正常工作。</p>
+</li>
+<li><p>整体流程如下图，中间部分为开发流程，左右两侧为通信流程：</p>
+</li>
+<li><p><strong>remoteproc 运行时启动（runtime）流程：</strong></p>
+</li>
+<li><p>整体分两个阶段，<strong>主处理器启动并配置远程处理器阶段</strong>和<strong>远程处理器被主处理器启动后，它自己内部的初始化和准备工作阶段</strong></p>
+</li>
+<li><p>第一阶段<strong>主处理器</strong>：</p>
+<ul>
+<li>初始化 Remoteproc 框架。</li>
+<li>读取由开发流程创建的 ELF 固件，并从中解析出资源表。</li>
+<li>根据资源表的要求，在内存中为副处理器划出专用区域。</li>
+<li>根据资源表的信息，在 Linux 内核中创建 virtio_device 代理，为通信做准备。</li>
+<li>调用启动 API。</li>
+<li>将固件的代码和数据加载到之前划出的内存区域。</li>
+<li>通过硬件操作，正式启动副处理器。</li>
+</ul>
+</li>
+<li><p>第二阶段<strong>远程处理器</strong>：</p>
+<ul>
+<li>执行自身的启动序列。</li>
+<li>初始化它自己的资源。</li>
+<li>根据它自己固件里的资源表内容，建立内存映射。</li>
+<li>初始化它自己的 VirtIO 后端和 RPMsg 通道。</li>
+<li>准备好自己的服务，等待主处理器来连接。</li>
+</ul>
+</li>
+<li><p><strong>remoteproc 远程固件创建（开发者）流程：</strong></p>
+<ul>
+<li><strong>定义资源表结构（rsc_table）：</strong>资源表必须至少包含IPC剥离和 virtio 设备资源的条目，内存剥离条目包含固件 ELF  image起始地址和大小等信息。virtio 设备资源包含 virtio 设备功能、vring 地址、大小和对齐信息。</li>
+<li><strong>创建remote ELF镜像：</strong>将远程应用程序与 RTOS 或裸机库和 OpenAMP 框架库链接，以创建一个能够从其预先确定的内存区域就地执行的远程固件 ELF image。</li>
+<li><strong>创建其他镜像</strong>：创建封装 Linux 内核 image、设备树 Blob （DTB） 和 initramfs 的 Linux 平面 image树 （FIT） image。</li>
+</ul>
+</li>
+</ul>
+<h4 id="3-3-1-remoteproc配置"><a href="#3-3-1-remoteproc配置" class="headerlink" title="3.3.1. remoteproc配置"></a>3.3.1. remoteproc配置</h4><h5 id="remoteproc子系统配置"><a href="#remoteproc子系统配置" class="headerlink" title="remoteproc子系统配置"></a>remoteproc子系统配置</h5><h5 id="remoteproc子系统相关文件"><a href="#remoteproc子系统相关文件" class="headerlink" title="remoteproc子系统相关文件"></a>remoteproc子系统相关文件</h5><ul>
+<li></li>
+</ul>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">drivers/remoteproc/</span><br><span class="line">├── remoteproc_elf_loader.c--固件加载器，专门负责解析和加载 ELF 格式的固件文件。</span><br><span class="line">├── remoteproc_sysfs.c--为用户空间提供 sysfs 接口，用于交互和调试。</span><br><span class="line">├── remoteproc_virtio.c--连接 Remoteproc 和 VirtIO 两个子系统。</span><br><span class="line">└── remoteproc_core.c--Remoteproc 框架的核心，负责管理远程处理器的生命周期和状态机。</span><br></pre></td></tr></table></figure>
+
+<h5 id="remoteproc-API和数据结构"><a href="#remoteproc-API和数据结构" class="headerlink" title="remoteproc API和数据结构"></a>remoteproc API和数据结构</h5><ul>
+<li>每个 remoteproc 实现至少应提供 -&gt;start 和 -&gt;stop 处理程序。如果还需要 rpmsg&#x2F;virtio 功能，则还应提供 -&gt;kick 处理程序。</li>
+</ul>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line">struct rproc_ops &#123;</span><br><span class="line">        int (*prepare)(struct rproc *rproc);</span><br><span class="line">        int (*unprepare)(struct rproc *rproc);</span><br><span class="line">        int (*start)(struct rproc *rproc);//打开设备电源并启动它</span><br><span class="line">        int (*stop)(struct rproc *rproc);//采用 rproc 句柄并关闭设备电源</span><br><span class="line">        int (*attach)(struct rproc *rproc);</span><br><span class="line">        int (*detach)(struct rproc *rproc);</span><br><span class="line">        void (*kick)(struct rproc *rproc, int vqid);//中断远程处理器，并让它知道它有挂起的消息。</span><br><span class="line">        void * (*da_to_va)(struct rproc *rproc, u64 da, size_t len, bool *is_iomem);</span><br><span class="line">        int (*parse_fw)(struct rproc *rproc, const struct firmware *fw);</span><br><span class="line">        int (*handle_rsc)(struct rproc *rproc, u32 rsc_type, void *rsc,</span><br><span class="line">                          int offset, int avail);</span><br><span class="line">        struct resource_table *(*find_loaded_rsc_table)(</span><br><span class="line">                                struct rproc *rproc, const struct firmware *fw);</span><br><span class="line">        struct resource_table *(*get_loaded_rsc_table)(</span><br><span class="line">                                struct rproc *rproc, size_t *size);</span><br><span class="line">        int (*load)(struct rproc *rproc, const struct firmware *fw);</span><br><span class="line">        int (*sanity_check)(struct rproc *rproc, const struct firmware *fw);</span><br><span class="line">        u64 (*get_boot_addr)(struct rproc *rproc, const struct firmware *fw);</span><br><span class="line">        unsigned long (*panic)(struct rproc *rproc);</span><br><span class="line">        void (*coredump)(struct rproc *rproc);</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>resource_table资源表包含远程处理器在打开电源之前所需的系统资，,除了系统资源之外，资源表还可以包含资源条目，这些条目发布远程处理器支持的功能或配置的存在。</li>
+</ul>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">struct resource_table &#123;</span><br><span class="line">        u32 ver;</span><br><span class="line">        u32 num;</span><br><span class="line">        u32 reserved[2];</span><br><span class="line">        u32 offset[];</span><br><span class="line">&#125; __packed;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>资源条目本身，每个条目都以以下资源条目标头开头</li>
+</ul>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">struct fw_rsc_hdr &#123;</span><br><span class="line">        u32 type;</span><br><span class="line">        u8 data[];</span><br><span class="line">&#125; __packed;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>一些资源条目只是公告，其中通知主机特定的 remoteproc 配置。其他条目要求主机执行某些动作。有时需要协商，固件请求资源，一旦分配，主机应返回其详细信息</li>
+<li>资源类型：</li>
+</ul>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">enum fw_resource_type &#123;</span><br><span class="line">        RSC_CARVEOUT                = 0,</span><br><span class="line">        RSC_DEVMEM                = 1,</span><br><span class="line">        RSC_TRACE                = 2,</span><br><span class="line">        RSC_VDEV                = 3,</span><br><span class="line">        RSC_LAST                = 4,</span><br><span class="line">        RSC_VENDOR_START        = 128,</span><br><span class="line">        RSC_VENDOR_END                = 512,</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h2 id="参考文档"><a href="#参考文档" class="headerlink" title="参考文档"></a>参考文档</h2><ul>
+<li><p>openAMP：</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://www.cnblogs.com/jiandahao/p/9310978.html">OpenAMP简介</a></li>
+<li><a target="_blank" rel="noopener" href="https://openamp.readthedocs.io/en/latest/index.html">Welcome to the OpenAMP Project Documentation — OpenAMP documentation</a></li>
+</ul>
+</li>
+<li><p>virtio：</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://blogs.oracle.com/linux/post/introduction-to-VirtIO">Introduction to VirtIO</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.cnblogs.com/liulianzhen99/articles/17553098.html">virtio —— 一种 Linux I&#x2F;O 半虚拟化框架 [译]</a></li>
+<li><a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/699017345">linux IO虚拟化 - virtio介绍及代码分析</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.cnblogs.com/edver/p/14684104.html">virtio简介（一）—— 框架分析</a></li>
+</ul>
+</li>
+<li><p>remoteproc：</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://openamp.readthedocs.io/en/latest/protocol_details/lifecyclemgmt.html">Life Cycle Management — OpenAMP documentation</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.kernel.org/doc/html/latest/staging/remoteproc.html#binary-firmware-structure">Remote Processor Framework — The Linux Kernel</a></li>
+</ul>
+</li>
+<li><p>rpmsg：</p>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://openamp.readthedocs.io/en/latest/protocol_details/rpmsg.html">RPMsg Messaging Protocol — OpenAMP documentation</a></li>
+<li><a target="_blank" rel="noopener" href="https://openamp.readthedocs.io/en/latest/protocol_details/rpmsg_comms.html">RPMsg Communication Flow — OpenAMP documentation</a></li>
+</ul>
+</li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          
+
+<div class="post-copyright">
+<ul>
+  <li class="post-copyright-author">
+      <strong>本文作者： </strong>CharXL
+  </li>
+  <li class="post-copyright-link">
+      <strong>本文链接：</strong>
+      <a href="https://charxl.github.io/2026/12/21/rpmsg-%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86%E4%B8%8ELinux%E5%8E%9F%E7%94%9F%E6%A1%86%E6%9E%B6%E9%80%9A%E4%BF%A1%E6%B5%81%E7%A8%8B%E5%AD%A6%E4%B9%A0/" title="rpmsg：基础知识与Linux原生框架通信流程学习">https://charxl.github.io/2026/12/21/rpmsg-基础知识与Linux原生框架通信流程学习/</a>
+  </li>
+  <li class="post-copyright-license">
+      <strong>版权声明： </strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans" rel="noopener" target="_blank"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-SA</a> 许可协议。转载请注明出处！
+  </li>
+</ul>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/RPMsg/" rel="tag"><i class="fa fa-tag"></i> RPMsg</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/21/zephyr-RTOS-%E9%A9%B1%E5%8A%A8%E6%A1%86%E6%9E%B6%E5%AD%A6%E4%B9%A0/" rel="prev" title="zephyr：RTOS 驱动框架学习">
+                  <i class="fa fa-angle-left"></i> zephyr：RTOS 驱动框架学习
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/21/memory-%E5%A4%9A%E7%A7%8D%E5%86%85%E5%AD%98%E5%88%86%E7%B1%BB%E7%90%86%E8%A7%A3/" rel="next" title="memory：多种内存分类理解">
+                  memory：多种内存分类理解 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-code"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">CharXL Tech Notes</span>
+  </div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">198k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">8:15</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+
+</body>
+</html>
